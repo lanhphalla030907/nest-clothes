@@ -379,11 +379,57 @@ describe('InventoryRepository', () => {
   });
 
   describe('commitReserved', () => {
+    let movementCreate: ReturnType<typeof vi.fn>;
+
+    const lockedRow = (overrides: Record<string, unknown> = {}) => ({
+      id: 'inv-1',
+      variantId: 'v-1',
+      quantity: 10,
+      reservedQuantity: 5,
+      ...overrides,
+    });
+
+    const lockStatement = (callIndex = 0) => {
+      const [strings, ...values] = queryRaw.mock.calls[callIndex] as [
+        TemplateStringsArray,
+        ...unknown[],
+      ];
+      return { sql: strings.join('?'), values };
+    };
+
+    const updateStatement = (callIndex = 0) => {
+      const [strings, ...values] = executeRaw.mock.calls[callIndex] as [
+        TemplateStringsArray,
+        ...unknown[],
+      ];
+      return { sql: strings.join('?'), values };
+    };
+
+    beforeEach(() => {
+      movementCreate = vi.fn().mockResolvedValue({ id: 'mov-1' });
+      (repository as unknown as { prisma: { inventoryMovement: { create: typeof movementCreate } } }).prisma.inventoryMovement = {
+        create: movementCreate,
+      };
+      queryRaw.mockResolvedValue([lockedRow()]);
+      executeRaw.mockResolvedValue(1);
+    });
+
+    it('locks the inventory row for the variant before updating', async () => {
+      await repository.commitReserved('v-1', 3);
+
+      expect(queryRaw).toHaveBeenCalledTimes(1);
+      const { sql, values } = lockStatement();
+      expect(sql).toContain('FROM "inventory"');
+      expect(sql).toContain('WHERE "variant_id" = ?::uuid');
+      expect(sql).toContain('FOR UPDATE');
+      expect(values).toEqual(['v-1']);
+      expect(queryRaw.mock.invocationCallOrder[0]).toBeLessThan(executeRaw.mock.invocationCallOrder[0]);
+    });
+
     it('subtracts from both counters in the SET clause', async () => {
       await repository.commitReserved('v-1', 3);
 
-      const { sql } = executedStatement();
-
+      const { sql } = updateStatement();
       expect(sql).toContain('"quantity" = "quantity" - ?');
       expect(sql).toContain('"reserved_quantity" = "reserved_quantity" - ?');
     });
@@ -391,23 +437,18 @@ describe('InventoryRepository', () => {
     it('requires both physical stock and reserved stock to cover the movement', async () => {
       await repository.commitReserved('v-1', 3);
 
-      const { sql, values } = executedStatement();
-
+      const { sql, values } = updateStatement();
       expect(sql).toContain('"quantity" >= ?');
       expect(sql).toContain('"reserved_quantity" >= ?');
       expect(values).toEqual([3, 3, 'v-1', 3, 3]);
     });
 
-    it('updates updated_at explicitly', async () => {
+    it('updates updated_at explicitly and addresses the row by variant id', async () => {
       await repository.commitReserved('v-1', 3);
 
-      expect(executedStatement().sql).toContain('"updated_at" = now()');
-    });
-
-    it('addresses the row by its unique variant id', async () => {
-      await repository.commitReserved('v-1', 3);
-
-      expect(executedStatement().sql).toContain('WHERE "variant_id" = ?::uuid');
+      const { sql } = updateStatement();
+      expect(sql).toContain('"updated_at" = now()');
+      expect(sql).toContain('WHERE "variant_id" = ?::uuid');
     });
 
     it('reports 1 when the commitment was applied', async () => {
@@ -416,35 +457,133 @@ describe('InventoryRepository', () => {
       await expect(repository.commitReserved('v-1', 3)).resolves.toBe(1);
     });
 
-    it('reports 0 when the guard refused it', async () => {
-      executeRaw.mockResolvedValue(0);
+    it('returns 0 when the inventory row does not exist and does not update or create movement', async () => {
+      queryRaw.mockResolvedValue([]);
 
       await expect(repository.commitReserved('v-1', 3)).resolves.toBe(0);
-    });
 
-    it('rejects zero, negative and fractional quantities before any SQL', async () => {
-      await expect(repository.commitReserved('v-1', 0)).rejects.toBeInstanceOf(
-        RangeError,
-      );
-      await expect(repository.commitReserved('v-1', -1)).rejects.toBeInstanceOf(
-        RangeError,
-      );
-      await expect(
-        repository.commitReserved('v-1', 1.5),
-      ).rejects.toBeInstanceOf(RangeError);
       expect(executeRaw).not.toHaveBeenCalled();
+      expect(movementCreate).not.toHaveBeenCalled();
     });
 
-    it('uses the transaction client when one is supplied', async () => {
-      const txExecuteRaw = vi.fn().mockResolvedValue(1);
+    it('reports 0 when the guarded update refused it and does not create a movement', async () => {
+      executeRaw.mockResolvedValue(0);
+      const txMovementCreate = vi.fn().mockResolvedValue({ id: 'mov-1' });
+      const client = {
+        $queryRaw: queryRaw,
+        $executeRaw: executeRaw,
+        inventoryMovement: { create: txMovementCreate },
+      };
+
+      await expect(
+        repository.commitReserved('v-1', 3, client as never, {
+          orderId: 'order-1',
+          orderNumber: 'ORD-1',
+          adminId: 'admin-1',
+          adminName: 'Admin User',
+          adminEmail: 'admin@test.com',
+        }),
+      ).resolves.toBe(0);
+
+      expect(txMovementCreate).not.toHaveBeenCalled();
+      expect(movementCreate).not.toHaveBeenCalled();
+    });
+
+    it('creates exactly one ORDER_FULFILLMENT OUT movement with correct audit context when commit succeeds', async () => {
+      queryRaw.mockResolvedValue([lockedRow({ id: 'inv-9', variantId: 'v-1', quantity: 10, reservedQuantity: 5 })]);
+      executeRaw.mockResolvedValue(1);
 
       await expect(
         repository.commitReserved('v-1', 3, {
-          $executeRaw: txExecuteRaw,
-        } as never),
+          $queryRaw: queryRaw,
+          $executeRaw: executeRaw,
+          inventoryMovement: { create: movementCreate },
+        } as never, {
+          orderId: 'order-1',
+          orderNumber: 'ORD-2026-0001',
+          adminId: 'admin-1',
+          adminName: 'Admin User',
+          adminEmail: 'admin@test.com',
+        }),
       ).resolves.toBe(1);
-      expect(txExecuteRaw).toHaveBeenCalledTimes(1);
+
+      expect(movementCreate).toHaveBeenCalledTimes(1);
+      expect(movementCreate).toHaveBeenCalledWith({
+        data: {
+          inventoryId: 'inv-9',
+          variantId: 'v-1',
+          productId: null,
+          movementType: 'OUT',
+          quantity: 3,
+          previousPhysicalQuantity: 10,
+          newPhysicalQuantity: 7,
+          previousReservedQuantity: 5,
+          reason: 'ORDER_FULFILLMENT',
+          note: 'Order ORD-2026-0001 shipped',
+          createdByAdminId: 'admin-1',
+          createdByAdminName: 'Admin User',
+          createdByAdminEmail: 'admin@test.com',
+          variantSkuSnapshot: null,
+          productNameSnapshot: null,
+        },
+      });
+    });
+
+    it('does not create a movement when no context is provided', async () => {
+      executeRaw.mockResolvedValue(1);
+
+      await expect(repository.commitReserved('v-1', 3)).resolves.toBe(1);
+
+      expect(movementCreate).not.toHaveBeenCalled();
+    });
+
+    it('rejects zero, negative and fractional quantities before any SQL', async () => {
+      await expect(repository.commitReserved('v-1', 0)).rejects.toBeInstanceOf(RangeError);
+      await expect(repository.commitReserved('v-1', -1)).rejects.toBeInstanceOf(RangeError);
+      await expect(repository.commitReserved('v-1', 1.5)).rejects.toBeInstanceOf(RangeError);
+      expect(queryRaw).not.toHaveBeenCalled();
       expect(executeRaw).not.toHaveBeenCalled();
+      expect(movementCreate).not.toHaveBeenCalled();
+    });
+
+    it('uses the transaction client when one is supplied', async () => {
+      const txQueryRaw = vi.fn().mockResolvedValue([lockedRow()]);
+      const txExecuteRaw = vi.fn().mockResolvedValue(1);
+      const txMovementCreate = vi.fn().mockResolvedValue({ id: 'mov-1' });
+
+      await expect(
+        repository.commitReserved(
+          'v-1',
+          3,
+          {
+            $queryRaw: txQueryRaw,
+            $executeRaw: txExecuteRaw,
+            inventoryMovement: { create: txMovementCreate },
+          } as never,
+          {
+            orderId: 'order-1',
+            orderNumber: 'ORD-1',
+            adminId: 'admin-1',
+            adminName: 'Admin User',
+            adminEmail: 'admin@test.com',
+          } as never,
+        ),
+      ).resolves.toBe(1);
+
+      expect(txQueryRaw).toHaveBeenCalledTimes(1);
+      expect(txExecuteRaw).toHaveBeenCalledTimes(1);
+      expect(txMovementCreate).toHaveBeenCalledTimes(1);
+      expect(queryRaw).not.toHaveBeenCalled();
+      expect(executeRaw).not.toHaveBeenCalled();
+      expect(movementCreate).not.toHaveBeenCalled();
+    });
+
+    it('propagates transaction/client failures', async () => {
+      queryRaw.mockRejectedValue(new Error('db lock failed'));
+
+      await expect(repository.commitReserved('v-1', 3)).rejects.toThrow('db lock failed');
+      expect(executeRaw).not.toHaveBeenCalled();
+      expect(movementCreate).not.toHaveBeenCalled();
     });
   });
 

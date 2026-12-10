@@ -255,11 +255,11 @@ describe('OrderInventoryService', () => {
     });
 
     it('commits grouped quantities for every variant in ascending order', async () => {
-      await service.commitReservedForOrder(ORDER_ID, TRANSACTION);
+      await service.commitReservedForOrder(ORDER_ID, TRANSACTION, undefined);
 
       expect(inventoryCommitReserved.mock.calls).toEqual([
-        [VARIANT_A, 2, TRANSACTION],
-        [VARIANT_B, 3, TRANSACTION],
+        [VARIANT_A, 2, TRANSACTION, undefined],
+        [VARIANT_B, 3, TRANSACTION, undefined],
       ]);
       expect(inventoryReleaseReserved).not.toHaveBeenCalled();
     });
@@ -270,13 +270,14 @@ describe('OrderInventoryService', () => {
         { variantId: VARIANT_A, quantity: 4 },
       ]);
 
-      await service.commitReservedForOrder(ORDER_ID, TRANSACTION);
+      await service.commitReservedForOrder(ORDER_ID, TRANSACTION, undefined);
 
       expect(inventoryCommitReserved).toHaveBeenCalledTimes(1);
       expect(inventoryCommitReserved).toHaveBeenCalledWith(
         VARIANT_A,
         5,
         TRANSACTION,
+        undefined,
       );
     });
 
@@ -284,7 +285,7 @@ describe('OrderInventoryService', () => {
       inventoryCommitReserved.mockResolvedValue(0);
 
       await expect(
-        service.commitReservedForOrder(ORDER_ID, TRANSACTION),
+        service.commitReservedForOrder(ORDER_ID, TRANSACTION, undefined),
       ).rejects.toBeInstanceOf(ConflictException);
     });
 
@@ -292,7 +293,7 @@ describe('OrderInventoryService', () => {
       inventoryFindByVariantIds.mockResolvedValue([buildInventory(VARIANT_A)]);
 
       await expect(
-        service.commitReservedForOrder(ORDER_ID, TRANSACTION),
+        service.commitReservedForOrder(ORDER_ID, TRANSACTION, undefined),
       ).rejects.toBeInstanceOf(ConflictException);
       expect(inventoryCommitReserved).not.toHaveBeenCalled();
     });
@@ -304,7 +305,7 @@ describe('OrderInventoryService', () => {
       ]);
 
       await expect(
-        service.commitReservedForOrder(ORDER_ID, TRANSACTION),
+        service.commitReservedForOrder(ORDER_ID, TRANSACTION, undefined),
       ).rejects.toBeInstanceOf(ConflictException);
       expect(inventoryCommitReserved).not.toHaveBeenCalled();
     });

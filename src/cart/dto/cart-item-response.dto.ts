@@ -52,27 +52,7 @@ export class CartItemProductDto {
   }
 }
 
-/**
- * Outbound representation of one cart line.
- *
- * The stored columns are joined by the *current* variant, product and inventory
- * rather than a snapshot taken when the item was added: a cart records intent,
- * not a frozen quote, so a price change must be visible immediately.
- *
- * `available` is the sellable amount read at response time and is derived, never
- * stored. `exceedsAvailable` is the derived warning that the line is no longer
- * buyable as it stands — the cart does **not** reserve stock, so this is the only
- * signal a client gets that its quantity has to come down. It is a flag, not a
- * rejection: checkout is where an unfulfillable line becomes an error.
- *
- * `lineTotal` is `unitPrice * quantity`, computed with `Decimal` so the
- * multiplication never passes through a float, and returned as a two-decimal
- * string like every other amount in this project.
- *
- * The nested `variant` and `product` objects are built field by field by
- * `fromCatalog`, so no unexpected column — a password hash, an internal flag, a
- * raw Prisma object — can leak into a response.
- */
+
 export class CartItemResponseDto {
   id: string;
   cartId: string;
@@ -112,15 +92,7 @@ export class CartItemResponseDto {
   }
 }
 
-/**
- * The sellable amount for a line's variant, or `null` when the variant has no
- * inventory row at all.
- *
- * `null` is distinct from `0` on purpose: `0` means "stocked and sold out",
- * while `null` means "this variant is not stocked", and a storefront shows those
- * differently. It should not happen for a line that exists — the service refuses
- * to create one — but the read must not invent a number if it ever does.
- */
+
 function availableStockOrNull(
   inventory: CartItemCatalog['variant']['inventory'],
 ): number | null {

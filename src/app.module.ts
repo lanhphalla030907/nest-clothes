@@ -39,22 +39,10 @@ import { LomorThrottlerGuard } from './common/rate-limit/lomor-throttler.guard.j
   imports: [
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot(createThrottlerOptions()),
-    /**
-     * CloudinaryModule is @Global and comes first so its validated credentials
-     * and configured client exist before anything that could depend on them. It
-     * throws at construction when the CLOUDINARY_* variables are absent, which is
-     * what makes a misconfigured deployment fail at startup.
-     */
     CloudinaryModule,
     PrismaModule,
     AuthModule,
     UsersModule,
-    /**
-     * AdminModule comes after AuthModule and UsersModule because it mounts the
-     * role-guarded routes: it needs JwtAuthGuard/RolesGuard from the former's
-     * JwtAuthModule and UsersService from the latter. It is a consumer of both, so
-     * neither imports it.
-     */
     AdminModule,
     CategoriesModule,
     CodAreasModule,
@@ -71,39 +59,12 @@ import { LomorThrottlerGuard } from './common/rate-limit/lomor-throttler.guard.j
     ShippingProvidersModule,
     PromotionsModule,
     PostersModule,
-    /**
-     * CartModule comes last because it depends on UsersModule,
-     * ProductVariantsModule and InventoryModule for their repositories.
-     */
     CartModule,
-    /**
-     * WishlistModule comes after ProductsModule because it depends on
-     * UsersModule and ProductsModule for their repositories.
-     */
     WishlistModule,
-    /**
-     * AddressesModule comes after UsersModule because it depends on
-     * UsersRepository to confirm the temporary identity is a real user.
-     */
     AddressesModule,
     OrderModule,
     DeliveryModule,
-    /**
-     * CheckoutModule depends on all of the cart, addresses, inventory and orders at
-     * once — it is what those four aggregate into.
-     */
     CheckoutModule,
-    /**
-     * PaymentsModule comes after CheckoutModule and OrderModule because it
-     * depends on OrderRepository: confirming a verified payment promotes the order
-     * from PENDING to CONFIRMED, and that write has to share a transaction with the
-     * payment's own PAID update.
-     *
-     * It is imported last because it is the only consumer of every earlier phase — an
-     * order, a priced total, and the inventory that total was computed against. It
-     * reaches none of them directly, only OrderRepository, so the dependency edges
-     * stay one way.
-     */
     PaymentsModule,
     ReceiptModule,
   ],

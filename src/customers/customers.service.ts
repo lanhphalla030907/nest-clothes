@@ -15,30 +15,9 @@ import { AdminCustomerStatsResponseDto } from './dto/admin-customer-stats-respon
 import { AdminCustomerDetailResponseDto } from './dto/admin-customer-detail-response.dto.js';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
-
-/**
- * Administrative customer reading service.
- *
- * The repository aggregates in PostgreSQL; this service validates the
- * cross-field query rules, resolves defaults, and maps rows to the response
- * DTOs. It performs no money arithmetic beyond the per-currency average the
- * detail response documents, and it changes nothing: every method is a read.
- *
- * **Reached only from `GET /admin/customers*`**, whose controller carries
- * `@Roles(Role.ADMIN)` on the class.
- */
 @Injectable()
 export class CustomersService {
   constructor(private readonly repository: CustomersRepository) {}
-
-  /**
-   * Returns one page of the customer listing.
-   *
-   * The date range is validated as two independently well-formed timestamps by
-   * the DTO; their relative order is checked here because it is a cross-field
-   * rule. `registeredFrom` and `registeredTo` are inclusive, which is what an
-   * operator expects when they type a day boundary.
-   */
   async listCustomers(
     query: AdminCustomerListQueryDto,
   ): Promise<AdminCustomerListResponseDto> {
@@ -83,14 +62,6 @@ export class CustomersService {
     );
   }
 
-  /**
-   * Returns the four headline customer counters.
-   *
-   * The "new customer" cutoff is computed here rather than in the repository
-   * so the window constant and the moment it is anchored to stay visible in
-   * one place; the response echoes the window so the client can label the
-   * figure.
-   */
   async getStats(): Promise<AdminCustomerStatsResponseDto> {
     const newCustomersSince = new Date(
       Date.now() - NEW_CUSTOMER_WINDOW_DAYS * MILLISECONDS_PER_DAY,
@@ -100,16 +71,6 @@ export class CustomersService {
 
     return AdminCustomerStatsResponseDto.fromCounts(counts);
   }
-
-  /**
-   * Returns one customer, read-only, with order statistics, their most recent
-   * orders and their address book.
-   *
-   * A missing customer is a 404 — and so is an `ADMIN` or `DELIVERY_STAFF`
-   * id, because the repository's customer filter is in the query itself:
-   * internal accounts are not customer records, and one message keeps that
-   * from being probeable.
-   */
   async getCustomer(
     id: string,
   ): Promise<AdminCustomerDetailResponseDto> {
@@ -127,14 +88,6 @@ export class CustomersService {
     return AdminCustomerDetailResponseDto.fromResult(row, recentOrders, addresses);
   }
 
-  /**
-   * Turns one validated ISO-8601 query value into a `Date`.
-   *
-   * The DTO has already refused a malformed timestamp, so the `Number.isNaN`
-   * branch only protects an internal caller that bypasses HTTP validation. It is
-   * still a 400 rather than a 500: the value is caller-shaped input even when
-   * it arrives through the service.
-   */
   private parseRegisteredDate(
     value: string | undefined,
     field: string,

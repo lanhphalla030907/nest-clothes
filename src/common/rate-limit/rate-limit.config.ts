@@ -13,12 +13,7 @@ export const RATE_LIMIT_POLICIES = {
 } as const;
 
 export function createThrottlerOptions(): ThrottlerModuleOptions {
-  // Only the baseline limiter is registered globally. Per-endpoint policies are
-  // applied as @Throttle({ default: ... }) overrides on their own handlers, so
-  // unrelated routes do not inherit restrictive limits such as 3/15m or 5/60s.
-  // This is in-process storage by default. It is correct for the current
-  // single-instance deployment; multi-instance deployments require shared
-  // storage such as Redis so counters are not divided between processes.
+
   return {
     throttlers: [
       {

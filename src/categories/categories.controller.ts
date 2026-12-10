@@ -20,11 +20,6 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { Role } from '../generated/prisma/enums.js';
 
-/**
- * HTTP routing only: parse the request through a DTO, delegate to
- * `CategoriesService`, return its result. No business rules and no database
- * access live here.
- */
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
@@ -41,11 +36,7 @@ export class CategoriesController {
     return this.categoriesService.findAll();
   }
 
-  /**
-   * `ParseUUIDPipe` rejects a malformed id with 400 before it reaches the
-   * service, so the service only ever sees a well-formed identifier and 404
-   * stays reserved for a well-formed id that does not exist.
-   */
+
   @Get(':id')
   findOne(
     @Param('id', ParseUUIDPipe) id: string,

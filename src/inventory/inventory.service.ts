@@ -20,6 +20,14 @@ import {
 } from './dto/bulk-inventory.dto.js';
 import { InventoryResponseDto } from './dto/inventory-response.dto.js';
 import { UpdateInventoryDto } from './dto/update-inventory.dto.js';
+import { CreateInventoryMovementDto } from './dto/create-inventory-movement.dto.js';
+import { InventoryMovementQueryDto } from './dto/inventory-movement-query.dto.js';
+import {
+  InventoryMovementItemDto,
+  InventoryMovementListResponseDto,
+  InventoryMovementResultDto,
+} from './dto/inventory-movement-response.dto.js';
+import { InventoryMovementReason, InventoryMovementType } from '../generated/prisma/enums.js';
 import {
   StockAlertItemDto,
   StockAlertSummaryDto,
@@ -27,6 +35,13 @@ import {
   StockAlertsResponseDto,
 } from './dto/stock-alerts-response.dto.js';
 import { StockAlertsQueryDto } from './dto/stock-alerts-query.dto.js';
+
+import { InventoryAnalyticsQueryDto } from './dto/inventory-analytics-query.dto.js';
+import {
+  InventoryAnalyticsResponseDto,
+  InventoryMovementTrendPointDto,
+  InventoryTopMovementVariantDto,
+} from './dto/inventory-analytics-response.dto.js';
 import {
   InventoryRepository,
   type InventoryWithVariant,
@@ -48,6 +63,23 @@ const MAX_INVENTORY_QUANTITY = 2_147_483_647;
 const MAX_BULK_VARIANTS = 500;
 const STALE_BULK_INVENTORY_MESSAGE =
   'Stock changed after the preview. Refresh the matrix and review the changes again.';
+
+const IN_REASONS = new Set<InventoryMovementReason>([
+  InventoryMovementReason.RESTOCK,
+  InventoryMovementReason.SUPPLIER_RECEIPT,
+  InventoryMovementReason.RETURN_TO_STOCK,
+  InventoryMovementReason.MANUAL_CORRECTION,
+  InventoryMovementReason.ADJUSTMENT,
+  InventoryMovementReason.OTHER,
+]);
+
+const OUT_REASONS = new Set<InventoryMovementReason>([
+  InventoryMovementReason.DAMAGE,
+  InventoryMovementReason.LOSS,
+  InventoryMovementReason.MANUAL_CORRECTION,
+  InventoryMovementReason.ADJUSTMENT,
+  InventoryMovementReason.OTHER,
+]);
 
 /**
  * Reads one option pair by name, case-insensitively.
@@ -188,12 +220,42 @@ export class InventoryService {
     response.summary.lowStock = result.lowStock;
     response.summary.outOfStock = result.outOfStock;
     response.summary.total = result.total;
+    response.summary.totalOnHand = result.totalOnHand;
+    response.summary.totalReserved = result.totalReserved;
+    response.summary.totalAvailable = result.totalAvailable;
     response.items = result.items.map((row) => this.toStockAlertItem(row));
     response.pagination = new StockAlertsPaginationDto();
     response.pagination.page = page;
     response.pagination.limit = limit;
     response.pagination.total = result.total;
     response.pagination.totalPages = Math.ceil(result.total / limit);
+    return response;
+  }
+
+  async getMovementAnalytics(
+    query: InventoryAnalyticsQueryDto,
+  ): Promise<InventoryAnalyticsResponseDto> {
+    const result = await this.inventoryRepository.getMovementAnalytics(query.days ?? 30);
+    const response = new InventoryAnalyticsResponseDto();
+    response.rangeDays = query.days ?? 30;
+    response.trend = result.trend.map((point) => {
+      const dto = new InventoryMovementTrendPointDto();
+      dto.date = point.date;
+      dto.inQuantity = point.inQuantity;
+      dto.outQuantity = point.outQuantity;
+      return dto;
+    });
+    response.topVariants = result.topVariants.map((row) => {
+      const dto = new InventoryTopMovementVariantDto();
+      dto.variantId = row.variantId;
+      dto.productId = row.productId;
+      dto.productName = row.productName;
+      dto.sku = row.sku;
+      dto.inQuantity = row.inQuantity;
+      dto.outQuantity = row.outQuantity;
+      dto.totalQuantity = row.totalQuantity;
+      return dto;
+    });
     return response;
   }
 
@@ -265,6 +327,144 @@ export class InventoryService {
     return result.response;
   }
 
+
+  async createMovement(
+    productId: string,
+    variantId: string,
+    dto: CreateInventoryMovementDto,
+    adminUser: { id: string },
+  ): Promise<InventoryMovementResultDto> {
+    await this.requireProduct(productId);
+    await this.requireOwnedVariant(productId, variantId);
+
+    const quantity = dto.quantity;
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new BadRequestException('Movement quantity must be a positive whole number.');
+    }
+    if (quantity > MAX_INVENTORY_QUANTITY) {
+      throw new BadRequestException('Movement quantity exceeds the supported inventory range.');
+    }
+
+    const allowed = dto.movementType === InventoryMovementType.IN ? IN_REASONS : OUT_REASONS;
+    if (!allowed.has(dto.reason)) {
+      throw new BadRequestException('The selected reason is not valid for this movement type.');
+    }
+
+    const note = dto.note?.trim() ? dto.note.trim() : null;
+    const admin = await this.inventoryRepository.getAdminSnapshot(adminUser.id);
+    if (!admin) {
+      throw new NotFoundException('Authenticated admin user was not found.');
+    }
+
+    const variant = await this.productVariantsRepository.findByIdAndProductId(variantId, productId);
+    // variant existence already validated by requireOwnedVariant, but we need sku/product snapshot
+    const sku = (variant as any)?.sku ?? null;
+    // get product name snapshot
+    const product = await this.productsRepository.findById(productId);
+    const productName = (product as any)?.name ?? null;
+    const adminName = `${admin.firstName} ${admin.lastName}`.trim();
+
+    const result = await this.inventoryRepository.runInTransaction(async (tx) => {
+      const current = await this.inventoryRepository.lockByVariantId(variantId, tx);
+      if (current === null) {
+        throw new NotFoundException(
+          `Inventory for product variant ${variantId} does not exist`,
+        );
+      }
+
+      const previousPhysicalQuantity = current.quantity;
+      const previousReservedQuantity = current.reservedQuantity;
+      const newPhysicalQuantity =
+        dto.movementType === InventoryMovementType.IN
+          ? previousPhysicalQuantity + quantity
+          : previousPhysicalQuantity - quantity;
+
+      if (newPhysicalQuantity > MAX_INVENTORY_QUANTITY) {
+        throw new BadRequestException(
+          'This movement would exceed the supported inventory range.',
+        );
+      }
+      if (dto.movementType === InventoryMovementType.OUT && newPhysicalQuantity < previousReservedQuantity) {
+        throw new BadRequestException(
+          'Stock out cannot reduce physical quantity below reserved quantity.',
+        );
+      }
+      if (newPhysicalQuantity < 0) {
+        throw new BadRequestException('Resulting physical quantity cannot be negative.');
+      }
+
+      const updated = await this.inventoryRepository.update(
+        variantId,
+        { quantity: newPhysicalQuantity },
+        tx,
+      );
+
+      const movement = await this.inventoryRepository.createMovement(
+        {
+          inventoryId: current.id,
+          variantId,
+          productId,
+          movementType: dto.movementType,
+          quantity,
+          previousPhysicalQuantity,
+          newPhysicalQuantity,
+          previousReservedQuantity,
+          reason: dto.reason,
+          note,
+          createdByAdminId: admin.id,
+          createdByAdminName: adminName,
+          createdByAdminEmail: admin.email,
+          variantSkuSnapshot: sku,
+          productNameSnapshot: productName,
+        },
+        tx,
+      );
+
+      return { updated, movement, previous: current };
+    });
+
+    void this.notificationsService.notifyStockTransition(
+      variantId,
+      stockStatusFor(availableStock(result.previous)),
+      stockStatusFor(availableStock(result.updated)),
+    );
+
+    const response = new InventoryMovementResultDto();
+    response.movement = InventoryMovementItemDto.fromEntity(result.movement);
+    response.inventory = InventoryResponseDto.fromEntity(result.updated);
+    return response;
+  }
+
+  async listMovements(
+    productId: string,
+    variantId: string,
+    query: InventoryMovementQueryDto,
+  ): Promise<InventoryMovementListResponseDto> {
+    await this.requireProduct(productId);
+    await this.requireOwnedVariant(productId, variantId);
+    const inventory = await this.inventoryRepository.findByVariantId(variantId);
+    if (inventory === null) {
+      throw new NotFoundException(
+        `Inventory for product variant ${variantId} does not exist`,
+      );
+    }
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const { items, total } = await this.inventoryRepository.findMovementsByVariantId({
+      variantId,
+      page,
+      limit,
+    });
+
+    const response = new InventoryMovementListResponseDto();
+    response.items = items.map((m) => InventoryMovementItemDto.fromEntity(m));
+    response.page = page;
+    response.limit = limit;
+    response.total = total;
+    response.totalPages = Math.ceil(total / limit);
+    return response;
+  }
   async bulkUpdate(
     productId: string,
     dto: BulkInventoryDto,

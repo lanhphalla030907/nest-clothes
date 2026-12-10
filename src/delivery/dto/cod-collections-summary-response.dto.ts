@@ -40,16 +40,6 @@ export class PeriodBreakdownDto {
     return dto;
   }
 }
-
-/**
- * Outbound representation of `GET /delivery/staff/cod-collections/summary`.
- *
- * Amounts are never aggregated across currencies: `totalsByCurrency` carries the
- * authoritative per-currency breakdown, and each `periodBreakdown` row keeps its
- * own currency so mixed-currency periods stay separated. There is deliberately no
- * single top-level money total, because adding amounts in different currencies
- * would be meaningless.
- */
 export class CodCollectionsSummaryResponseDto {
   totalCollections: number;
   totalsByCurrency: CurrencyTotalDto[];

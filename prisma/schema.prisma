@@ -86,6 +86,7 @@ model User {
   roleChangesReceived UserRoleChange[] @relation("RoleChangeTarget")
   /// Role changes this administrator made for other users.
   roleChangesMade     UserRoleChange[] @relation("RoleChangeActor")
+  inventoryMovementsCreated InventoryMovement[] @relation("InventoryMovementsCreatedBy")
 
   @@index([status])
   @@index([role])
@@ -559,6 +560,7 @@ model Product {
   variants      ProductVariant[]    @relation("ProductVariants")
   options       ProductOption[]     @relation("ProductOptions")
   attributes    ProductAttribute[]  @relation("ProductAttributes")
+  inventoryMovements InventoryMovement[] @relation("ProductInventoryMovements")
   wishlistItems WishlistItem[]      @relation("WishlistItemProduct")
   collections   CollectionProduct[]
 
@@ -658,6 +660,7 @@ model ProductVariant {
   cartItems           CartItem[]           @relation("CartItemVariant")
   orderItems          OrderItem[]          @relation("OrderItemVariant")
   costHistory         VariantCostHistory[] @relation("VariantCostHistory")
+  inventoryMovements  InventoryMovement[]  @relation("VariantInventoryMovements")
 
   @@unique([id, productId])
   @@unique([productId, combinationKey])
@@ -853,9 +856,59 @@ model Inventory {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  variant ProductVariant @relation("VariantInventory", fields: [variantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  variant   ProductVariant      @relation("VariantInventory", fields: [variantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  movements InventoryMovement[] @relation("InventoryMovements")
 
   @@map("inventory")
+}
+
+/// Manual stock movement audit record (append-only).
+enum InventoryMovementType {
+  IN
+  OUT
+}
+
+enum InventoryMovementReason {
+  RESTOCK
+  SUPPLIER_RECEIPT
+  RETURN_TO_STOCK
+  DAMAGE
+  LOSS
+  MANUAL_CORRECTION
+  ADJUSTMENT
+  OTHER
+  ORDER_FULFILLMENT
+}
+
+model InventoryMovement {
+  id                       String                  @id @default(uuid()) @db.Uuid
+  inventoryId              String?                 @map("inventory_id") @db.Uuid
+  variantId                String?                 @map("variant_id") @db.Uuid
+  productId                String?                 @map("product_id") @db.Uuid
+  movementType             InventoryMovementType   @map("movement_type")
+  quantity                 Int
+  previousPhysicalQuantity Int                     @map("previous_physical_quantity")
+  newPhysicalQuantity      Int                     @map("new_physical_quantity")
+  previousReservedQuantity Int                     @map("previous_reserved_quantity")
+  reason                   InventoryMovementReason
+  note                     String?                 @db.VarChar(500)
+  createdByAdminId         String?                 @map("created_by_admin_id") @db.Uuid
+  createdByAdminName       String                  @map("created_by_admin_name") @db.VarChar(201)
+  createdByAdminEmail      String                  @map("created_by_admin_email") @db.VarChar(255)
+  variantSkuSnapshot       String?                 @map("variant_sku_snapshot") @db.VarChar(100)
+  productNameSnapshot      String?                 @map("product_name_snapshot") @db.VarChar(200)
+  createdAt                DateTime                @default(now()) @map("created_at") @db.Timestamptz
+
+  inventory Inventory?      @relation("InventoryMovements", fields: [inventoryId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  variant   ProductVariant? @relation("VariantInventoryMovements", fields: [variantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  product   Product?        @relation("ProductInventoryMovements", fields: [productId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdByAdmin User?      @relation("InventoryMovementsCreatedBy", fields: [createdByAdminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([variantId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([productId, createdAt(sort: Desc)])
+  @@index([inventoryId, createdAt(sort: Desc)])
+  @@index([createdByAdminId, createdAt(sort: Desc)])
+  @@map("inventory_movements")
 }
 
 /// The mutable list of things one user intends to buy.

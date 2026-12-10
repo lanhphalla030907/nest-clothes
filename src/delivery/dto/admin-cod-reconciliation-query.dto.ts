@@ -66,15 +66,6 @@ const toSortOrder = ({ value }: { value: unknown }): unknown =>
   COD_RECONCILIATION_SORT_ORDER.includes(value as CodReconciliationSortOrder)
     ? value
     : undefined;
-
-/**
- * Query contract for `GET /admin/cod-reconciliation`.
- *
- * Every value arrives as a query string, so each one is coerced and validated
- * before it reaches Prisma. `whitelist` plus `forbidNonWhitelisted` on the
- * global `ValidationPipe` refuses unknown parameters rather than silently
- * ignoring them.
- */
 export class AdminCodReconciliationQueryDto {
   /** One-based page number. */
   @Type(() => Number)

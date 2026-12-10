@@ -22,19 +22,7 @@ import { ReconciliationService } from '../../delivery/reconciliation.service.js'
 import type { CodReconciliationRun } from '../../generated/prisma/client.js';
 import { Role } from '../../generated/prisma/enums.js';
 
-/**
- * Administrative COD financial reconciliation: read-only.
- *
- * Every handler inherits `JwtAuthGuard` then `RolesGuard` with `@Roles(Role.ADMIN)`
- * from the class decorators. `RolesGuard` authorises against the database-backed
- * user row loaded by `JwtAuthGuard`, never against token claims, so delivery staff
- * and customers are refused before a service method runs.
- *
- * The controller is deliberately thin: it validates the query through
- * `AdminCodReconciliationQueryDto`, delegates to `DeliveryService`, and returns
- * the service's response DTOs. It never reads Prisma, a repository, or monetary
- * values for calculation.
- */
+
 @Controller('admin/cod-reconciliation')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -44,67 +32,37 @@ export class AdminCodReconciliationController {
     private readonly reconciliationService: ReconciliationService,
   ) {}
 
-  /**
-   * `GET /admin/cod-reconciliation` — paginated COD reconciliation records.
-   *
-   * Filters cover the authoritative delivery date (`startDate`/`endDate`), staff,
-   * order, order number, order status and currency. Sorting is limited by the DTO
-   * to the accepted columns and directions.
-   */
+
   @Get()
   findAll(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getCodReconciliationRecords(query);
   }
 
-  /**
-   * `GET /admin/cod-reconciliation/summary` — currency-separated reconciliation
-   * totals, discrepancy count, collection timestamps and the period/staff
-   * breakdowns.
-   */
+
   @Get('summary')
   summary(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getCodReconciliationSummary(query);
   }
 
-  /**
-   * `GET /admin/cod-reconciliation/uncollected` — delivered COD orders that have
-   * no recorded collection.
-   *
-   * `uncollected-orders` is kept as an alternate static path for clients that use
-   * the longer name.
-   */
+
   @Get(['uncollected', 'uncollected-orders'])
   uncollected(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getUncollectedDeliveredCodOrders(query);
   }
 
-  /**
-   * `GET /admin/cod-reconciliation/discrepancies` — missing collections, amount
-   * mismatches and currency mismatches classified by the repository.
-   */
+ 
   @Get('discrepancies')
   discrepancies(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getCodReconciliationDiscrepancies(query);
   }
 
-  /**
-   * `GET /admin/cod-reconciliation/by-staff` — collected, expected and
-   * outstanding totals grouped by staff member and kept separate per currency.
-   *
-   * `staff` is kept as an alternate static path.
-   */
+  
   @Get(['by-staff', 'staff'])
   byStaff(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getCodReconciliationByStaff(query);
   }
 
-  /**
-   * `GET /admin/cod-reconciliation/by-period` — collected, expected and
-   * outstanding totals grouped by UTC calendar period and kept separate per
-   * currency. `period` selects daily, weekly or monthly buckets.
-   *
-   * `period` is also accepted as an alternate static path.
-   */
+
   @Get(['by-period', 'period'])
   byPeriod(@Query() query: AdminCodReconciliationQueryDto) {
     return this.deliveryService.getCodReconciliationByPeriod(query);

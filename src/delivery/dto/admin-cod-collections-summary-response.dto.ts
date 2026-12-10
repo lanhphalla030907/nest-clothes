@@ -73,13 +73,6 @@ export class StaffBreakdownDto {
   }
 }
 
-/**
- * The administrative COD collection summary.
- *
- * Amounts are aggregated per currency and never mixed: `totalsByCurrency` is
- * authoritative, and every `periodBreakdown`/`staffBreakdown` row keeps its own
- * currency so mixed-currency periods and staff stay separated.
- */
 export class AdminCodCollectionsSummaryResponseDto {
   totalCollections: number;
   totalsByCurrency: CurrencyTotalDto[];

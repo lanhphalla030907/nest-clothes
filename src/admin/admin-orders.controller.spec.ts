@@ -277,7 +277,7 @@ describe('AdminOrdersController (HTTP)', () => {
       const res = await post(`/admin/orders/${ORDER_ID}/ship`, ADMIN_ID);
 
       expect(res.status).toBe(HttpStatus.OK);
-      expect(orderService.shipOrderForAdmin).toHaveBeenCalledWith(ORDER_ID);
+      expect(orderService.shipOrderForAdmin).toHaveBeenCalledWith(ORDER_ID, expect.objectContaining({ id: ADMIN_ID, role: 'ADMIN' }));
     });
   });
 

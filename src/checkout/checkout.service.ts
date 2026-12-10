@@ -51,14 +51,6 @@ import {
   type StockStatus,
 } from '../common/utils/available-stock.js';
 
-/**
- * A Prisma client bound to an interactive transaction.
- *
- * Every repository checkout touches declares its own alias for this same type. They
- * are all `Prisma.TransactionClient`, which is what allows a single transaction
- * client to be handed to all four of them — one connection, one transaction, one
- * commit.
- */
 export type CheckoutTransactionClient = Prisma.TransactionClient;
 
 type StockReservationTransition = {
@@ -67,21 +59,6 @@ type StockReservationTransition = {
   next: StockStatus;
 };
 
-/**
- * How many times the whole checkout is retried after losing a race it cannot win.
- *
- * Two retryable conditions exist, and both are retried by re-running the entire
- * transaction from the outside — never by re-issuing a statement inside it:
- *
- * 1. the generated order number lost the `UNIQUE` race (the `P2002` that
- *    {@link OrderService.isOrderNumberCollision} recognises), and
- * 2. PostgreSQL aborted the transaction with a serialization failure (`40001`) or a
- *    deadlock (`40P01`) — the two errors that mean "your transaction was fine, try
- *    again", as opposed to a constraint violation, which means it was not fine.
- *
- * Three attempts against a ~2.18-billion-per-day number space is not a bound anyone
- * should rely on; it is here so the method terminates instead of retrying forever.
- */
 const CHECKOUT_ATTEMPTS = 3;
 
 const PRISMA_TRANSACTION_CONFLICT = 'P2034';
@@ -110,70 +87,6 @@ class CheckoutIdempotencyRaceError extends Error {
   }
 }
 
-/**
- * Turns a cart into an order, atomically.
- *
- * ## The one invariant everything else serves
- *
- * A checkout either produces a complete order **and** holds exactly the stock it
- * needs **and** leaves an empty cart, or it changes nothing at all. There is no
- * third outcome. Concretely, never any of these:
- *
- * - an order whose lines were not all written;
- * - stock held for an order that does not exist (the customer's intent silently
- *   removed from the sellable pool forever);
- * - an order for stock nobody held, so two customers can be told the same unit is
- *   theirs;
- * - a cart emptied of items that were never bought;
- * - a cart left full because the order went through.
- *
- * That is achieved with one database transaction and nothing else clever. Every
- * step below runs against the same client: validate, resolve and price, reserve
- * stock, write the order, empty the cart. Any failure throws, and a throw inside
- * {@link OrderRepository}'s transaction rolls the whole thing back — including the
- * reservations, which is why no compensating "release" path exists or is needed.
- *
- * ## Why stock is reserved *inside* the transaction, after pricing
- *
- * The order of the steps is deliberate.
- *
- * *Validate and price first*, so a business rule that cannot be satisfied (an
- * inactive variant, a withdrawn product, a variant with no price) fails before any
- * row lock is taken. Failing early means fewer locks held for shorter, which is the
- * cheapest way to be a good citizen of the connection pool.
- *
- * *Reserve after pricing, before writing.* Reserving first would hold stock for a
- * line that might turn out to be unbuyable. Writing first would record an order for
- * stock that was never secured — the one failure mode that is actually dangerous.
- * In between, both halves of the promise are still true or still false together.
- *
- * *Empty the cart last*, because clearing it is the only step whose loss is visible
- * to the customer. If any earlier step fails, the cart is exactly as it was and the
- * customer can simply try again.
- *
- * ## How stock is reserved
- *
- * Not by reading `available` and writing it back — that races, and with stock 5 and
- * concurrent requests for 4 and 3 it oversells. The reservation is a single guarded
- * statement, {@link InventoryRepository.reserve}, which PostgreSQL evaluates against
- * the row it locks: `SET reserved_quantity = reserved_quantity + n WHERE
- * quantity - reserved_quantity >= n`. The loser of any race is told so by the
- * statement affecting zero rows, which is what produces the 409. `quantity` is never
- * written: reserving is not restocking.
- *
- * Reservations are taken in a fixed order — variant id ascending — for every
- * checkout. Two customers checking out overlapping baskets in opposite line order
- * would otherwise be able to grab each other's rows in opposite orders and deadlock;
- * a consistent global order makes that impossible. The order the lines are *written*
- * in is untouched, because it is part of the receipt.
- *
- * Quote-backed checkout snapshots an active provider's configured base fee and the
- * selected payment method, and evaluates coupons and automatic promotions inside
- * the same Serializable transaction that writes the order and its usage ledger.
- * It does not collect COD or calculate tax. The legacy address-only request remains
- * compatible and still uses the order defaults. Inventory reservation remains a
- * hold, not a deduction.
- */
 @Injectable()
 export class CheckoutService {
   private readonly logger = new Logger(CheckoutService.name);
@@ -263,10 +176,6 @@ export class CheckoutService {
           tx,
         );
 
-        // A supplied code that did not produce a coupon is a rejected input, not
-        // a silently ignored one. The evaluator deliberately treats every reason
-        // (unknown, paused, archived, expired, exhausted, below minimum) the same
-        // so a customer cannot probe which rule failed.
         if (requestedCouponCode !== null && evaluation.coupon === null) {
           throw new BadRequestException(
             PROMOTION_MESSAGES.COUPON_NOT_APPLICABLE,
@@ -328,21 +237,6 @@ export class CheckoutService {
     );
   }
 
-  /**
-   * Converts the caller's cart into an order and reserves the stock for it.
-   *
-   * @param userId The authenticated caller's id, from the verified access token.
-   * @param dto The address to ship to; verified to belong to that user.
-   * @returns The order just written, read back inside the same transaction.
-   * @throws BadRequest 400 when the cart is empty, a quantity is not a positive
-   *   whole number, or a variant or product is not sellable.
-   * @throws NotFound 404 when the user or the address does not exist, or when the
-   *   address belongs to somebody else — the same 404 for both, so neither is
-   *   probeable.
-   * @throws Conflict 409 when a variant is not stocked at all, or when the guarded
-   *   reservation statement refused the hold because another checkout got there
-   *   first.
-   */
   async checkout(
     userId: string,
     dto: CheckoutDto,
@@ -383,12 +277,6 @@ export class CheckoutService {
       if (replay !== null) return CheckoutResponseDto.fromOrder(replay);
     }
 
-    // The retry loop is outside the transaction, deliberately. In PostgreSQL a
-    // failed statement leaves the transaction aborted — every later statement in it
-    // fails with "current transaction is aborted" — so the only way to retry is to
-    // roll back and start again. Each attempt below is a whole, independent
-    // transaction, and a failed attempt leaves no order, no stock hold and no
-    // emptied cart behind it.
     for (let attempt = 1; attempt <= CHECKOUT_ATTEMPTS; attempt += 1) {
       const orderNumber = await this.orderService.drawOrderNumber();
       const stockTransitions: StockReservationTransition[] = [];
@@ -413,8 +301,6 @@ export class CheckoutService {
                 transactionOptions,
               );
 
-        // Enqueue post-commit only for a successfully created/committed checkout.
-        // Replays/idempotent hits return earlier and must not trigger duplicates.
         void this.telegramOrderAlertsService
           .enqueueNewOrderAlert(order.id)
           .catch((error: unknown) => {
@@ -425,8 +311,6 @@ export class CheckoutService {
             );
           });
 
-        // The order is now durable. The notification handler owns its own
-        // idempotency and absorbs failures, so this cannot affect checkout.
         void this.notificationsService.notifyNewOrder(order.id);
         for (const transition of stockTransitions) {
           void this.notificationsService.notifyStockTransition(
@@ -477,14 +361,6 @@ export class CheckoutService {
     throw new BadRequestException(CHECKOUT_RETRIED_MESSAGE);
   }
 
-  /**
-   * The whole checkout, in one transaction.
-   *
-   * Runs in the exact order documented on the class: read the cart, copy the
-   * address, price the lines, reserve the stock, write the order, empty the cart.
-   * Called once per attempt by {@link checkout}, and it holds no retry logic of its
-   * own, because a retry in here would run against an aborted transaction.
-   */
   private async checkoutInTransaction(
     userId: string,
     dto: CheckoutDto,
@@ -512,9 +388,6 @@ export class CheckoutService {
     const lines = this.cartLines(cart);
     const input = this.buildOrderInput(userId, address, lines);
 
-    // Priced from the catalogue on this transaction's view, and snapshotted onto the
-    // lines: from here on the order's figures cannot change, whatever the catalogue
-    // does next.
     const resolved = await this.orderService.resolveOrderLines(
       lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
       tx,
@@ -535,8 +408,6 @@ export class CheckoutService {
       tx,
     );
 
-    // Last, and only now: the order exists on this transaction, so emptying the cart
-    // can no longer lose a purchase.
     await this.cartRepository.deleteItemsByCart(cart.id, tx);
 
     return order;
@@ -664,18 +535,10 @@ export class CheckoutService {
       tx,
     );
 
-    // The quote pinned a coupon at quote time. If it is no longer eligible —
-    // expired, paused, archived, or its usage limit was reached — the quote is
-    // not an offer the server can honour. A generic quote-expired response would
-    // hide a problem the customer can act on, so this case is named.
     if (quote.couponCode !== null && evaluation.coupon === null) {
       throw new ConflictException(PROMOTION_MESSAGES.COUPON_NO_LONGER_VALID);
     }
 
-    // Recompute from the catalogue and current promotions, then compare the whole
-    // priced outcome with what the quote promised. This is the check that makes a
-    // tampered quote, a repriced cart, an ended automatic promotion or a newly
-    // exhausted usage limit fail rather than silently changing the order total.
     if (
       !evaluation.subtotal.equals(quote.subtotal) ||
       !evaluation.shippingFee.equals(quote.shippingFee) ||
@@ -716,10 +579,6 @@ export class CheckoutService {
       tx,
     );
 
-    // Written inside the order's transaction, after the order row exists and
-    // before the cart or quote is touched. The ledger and the order commit or
-    // roll back together; usage is counted when the order is created, and a
-    // later cancellation deliberately does not restore it.
     await this.recordPromotionUsages(
       order.id,
       userId,
@@ -879,13 +738,6 @@ export class CheckoutService {
     }));
   }
 
-  /**
-   * The exact JSON written to `checkout_quotes.applied_promotions`.
-   *
-   * The evaluator already produced fixed two-decimal strings; this maps the
-   * snapshot to plain JSON so no `Prisma.Decimal` can reach the JSONB column,
-   * where it would be serialised differently.
-   */
   private promotionSnapshotJson(
     snapshots: AppliedPromotionSnapshot[],
   ): Prisma.InputJsonArray {
@@ -901,15 +753,6 @@ export class CheckoutService {
     }));
   }
 
-  /**
-   * Writes one `PromotionUsage` row per promotion applied to this order.
-   *
-   * Runs on the checkout transaction, so the order, the ledger rows, the quote
-   * consumption and the cart clear all commit or roll back together. The
-   * evaluator has already re-checked both usage limits inside this same
-   * Serializable transaction, which is what makes two concurrent checkouts
-   * unable to both consume the final use.
-   */
   private async recordPromotionUsages(
     orderId: string,
     userId: string,
@@ -954,24 +797,6 @@ export class CheckoutService {
     return JSON.stringify(canonicalize(left)) === JSON.stringify(canonicalize(right));
   }
 
-  /**
-   * Holds stock for every line, or holds nothing at all.
-   *
-   * Two rejections are distinguished, and the difference is worth a read:
-   *
-   * - **no inventory row** means the variant is not tracked for stock at all. The
-   *   guarded update cannot tell that apart from "not enough", because both change
-   *   zero rows, and "we do not stock this" is a different thing to tell a customer
-   *   than "we are out of it". The read that distinguishes them happens *inside* the
-   *   transaction and is not load-bearing for correctness — {@link
-   *   InventoryRepository.reserve} is still the only thing that decides whether stock
-   *   is actually held.
-   * - **not enough stock** is the guarded update refusing, and it is authoritative:
-   *   it means another checkout took the remainder between the read and the write.
-   *
-   * Lines are visited in variant-id order regardless of the order they appear in the
-   * cart, so overlapping baskets cannot deadlock against each other.
-   */
   private async reserveStockForLines(
     lines: ResolvedOrderLine[],
     tx: CheckoutTransactionClient,
@@ -1010,14 +835,6 @@ export class CheckoutService {
     }
   }
 
-  /**
-   * The caller's cart, with its lines.
-   *
-   * A cart row is created lazily by the cart feature on first read, so "no cart" is a
-   * real state a client can reach by never having used one. It is a 404 rather than
-   * a 400 because the request named a resource that does not exist — the cart a
-   * checkout needs is simply not there yet.
-   */
   private async requireCartWithItems(
     userId: string,
     tx: CheckoutTransactionClient,
@@ -1038,14 +855,6 @@ export class CheckoutService {
     return cart;
   }
 
-  /**
-   * The cart's lines as order lines.
-   *
-   * Carries the variant id and the quantity and nothing else. In particular no price:
-   * a client cannot state what it pays, because there is nowhere in this type for it
-   * to put one. `(cart_id, variant_id)` is unique, so a cart cannot hold the same
-   * variant twice and this cannot silently drop a line.
-   */
   private cartLines(cart: CartWithItems): PlaceOrderLine[] {
     return cart.items.map((item) => ({
       variantId: item.variantId,
@@ -1053,18 +862,6 @@ export class CheckoutService {
     }));
   }
 
-  /**
-   * Assembles the order-to-be from the stored address and the catalogue defaults.
-   *
-   * The address is **copied** from the address book row, not referenced. That is what
-   * makes the order a receipt: editing or deleting the saved address afterwards must
-   * not rewrite where a parcel was sent, so every field is read once, here, and
-   * frozen onto the order.
-   *
-   * Quote-backed checkout supplies the persisted fee and payment/shipping snapshots
-   * after this address snapshot is assembled. The compatibility path leaves those
-   * fields unset and uses the existing zero-fee order defaults.
-   */
   private buildOrderInput(
     userId: string,
     address: {
@@ -1103,13 +900,6 @@ export class CheckoutService {
     return { userId, lines, shipping };
   }
 
-  /**
-   * Confirms the authenticated caller is a real user.
-   *
-   * `JwtAuthGuard` already resolved the bearer token to a real, active user, so this is
-   * a second line of defence rather than the primary one. It runs before the transaction
-   * opens because it cannot succeed or fail depending on anything inside it.
-   */
   private async requireUser(userId: string): Promise<void> {
     const user = await this.usersRepository.findById(userId);
 
@@ -1118,14 +908,6 @@ export class CheckoutService {
     }
   }
 
-  /**
-   * The shipping address, or 404.
-   *
-   * Delegates to `AddressesService` so the ownership rule stays in one place: this
-   * service never sees another user's address, and cannot accidentally skip the
-   * check by reading the row itself. The read runs on the checkout transaction, so
-   * "you may ship here" and "we shipped here" are decided on one view.
-   */
   private requireOwnedAddress(
     userId: string,
     addressId: string,
@@ -1145,13 +927,6 @@ export class CheckoutService {
     return this.addressesService.findOne(userId, addressId, tx);
   }
 
-  /**
-   * Runs one attempt inside a single interactive transaction.
-   *
-   * `OrderRepository` owns the helper, and checkout borrows it rather than opening a
-   * second transaction of its own: two helpers would be two chances to commit half a
-   * checkout, and Nest's provider graph is the only place that decision belongs.
-   */
   private orderRepositoryTransaction<T>(
     work: (tx: CheckoutTransactionClient) => Promise<T>,
     options?: { isolationLevel?: Prisma.TransactionIsolationLevel },
@@ -1161,22 +936,6 @@ export class CheckoutService {
       : this.cartRepository.runInTransaction((tx) => work(tx), options);
   }
 
-  /**
-   * Whether this failure means "run the whole thing again".
-   *
-   * Exactly two families qualify, and both are the database saying *retry*, not
-   * *your request was wrong*:
-   *
-   * - the order number lost the `UNIQUE` race — {@link
-   *   OrderService.isOrderNumberCollision}, which also insists the constraint was
-   *   `order_number` so an unrelated uniqueness failure is not mistaken for one;
-   * - a serialization failure (`40001`) or deadlock (`40P01`), which PostgreSQL
-   *   raises when concurrent transactions could not be ordered.
-   *
-   * A `CHECK` violation is *not* retryable: it means the arithmetic was wrong, and
-   * running it again would produce the same wrong answer more slowly. Neither is a
-   * 409 for stock, which is a fact rather than a fault.
-   */
   private isRetryable(error: unknown): boolean {
     if (this.orderService.isOrderNumberCollision(error)) {
       return true;
@@ -1186,11 +945,6 @@ export class CheckoutService {
       return false;
     }
 
-    // These three reach us in different shapes depending on the driver adapter in
-    // use, so all of them are recognised rather than the one this build happens to
-    // produce: Prisma normalises them to `P2034`, some paths pass the raw SQLSTATE
-    // through as the code, and some only surface it inside the message text. Missing
-    // one shape would turn a retryable conflict into a 500 for a client.
     return (
       error.code === PRISMA_TRANSACTION_CONFLICT ||
       error.code === PG_SERIALIZATION_FAILURE ||
@@ -1200,15 +954,6 @@ export class CheckoutService {
     );
   }
 
-  /**
-   * Rethrows a failure that is not worth retrying.
-   *
-   * `HttpException`s — every 400, 404 and 409 this service raises — pass straight
-   * through, so the client's answer is the one the check that failed intended. A
-   * Nest-internal error (`HttpException` from the framework, not from here) is passed
-   * through too. Anything else is a bug rather than a rejected request, so it is
-   * reported as a 500 instead of leaking a driver's message.
-   */
   private throwMapped(error: unknown): never {
     if (error instanceof HttpException) {
       throw error;

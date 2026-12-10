@@ -266,6 +266,7 @@ export type UserWhereInput = {
   pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   roleChangesReceived?: Prisma.UserRoleChangeListRelationFilter
   roleChangesMade?: Prisma.UserRoleChangeListRelationFilter
+  inventoryMovementsCreated?: Prisma.InventoryMovementListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type UserOrderByWithRelationInput = {
   pushSubscriptions?: Prisma.PushSubscriptionOrderByRelationAggregateInput
   roleChangesReceived?: Prisma.UserRoleChangeOrderByRelationAggregateInput
   roleChangesMade?: Prisma.UserRoleChangeOrderByRelationAggregateInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -341,6 +343,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   roleChangesReceived?: Prisma.UserRoleChangeListRelationFilter
   roleChangesMade?: Prisma.UserRoleChangeListRelationFilter
+  inventoryMovementsCreated?: Prisma.InventoryMovementListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -415,6 +418,7 @@ export type UserCreateInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -451,6 +455,7 @@ export type UserUncheckedCreateInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUpdateInput = {
@@ -487,6 +492,7 @@ export type UserUpdateInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -523,6 +529,7 @@ export type UserUncheckedUpdateInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -807,6 +814,22 @@ export type UserUpdateOneWithoutVariantCostChangesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutVariantCostChangesInput, Prisma.UserUpdateWithoutVariantCostChangesInput>, Prisma.UserUncheckedUpdateWithoutVariantCostChangesInput>
 }
 
+export type UserCreateNestedOneWithoutInventoryMovementsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedCreateWithoutInventoryMovementsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInventoryMovementsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutInventoryMovementsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedCreateWithoutInventoryMovementsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInventoryMovementsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutInventoryMovementsCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInventoryMovementsCreatedInput, Prisma.UserUpdateWithoutInventoryMovementsCreatedInput>, Prisma.UserUncheckedUpdateWithoutInventoryMovementsCreatedInput>
+}
+
 export type UserCreateNestedOneWithoutCartInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCartInput, Prisma.UserUncheckedCreateWithoutCartInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCartInput
@@ -966,6 +989,7 @@ export type UserCreateWithoutRoleChangesMadeInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutRoleChangesMadeInput = {
@@ -1001,6 +1025,7 @@ export type UserUncheckedCreateWithoutRoleChangesMadeInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutRoleChangesMadeInput = {
@@ -1041,6 +1066,7 @@ export type UserCreateWithoutRoleChangesReceivedInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutRoleChangesReceivedInput = {
@@ -1076,6 +1102,7 @@ export type UserUncheckedCreateWithoutRoleChangesReceivedInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutRoleChangesReceivedInput = {
@@ -1127,6 +1154,7 @@ export type UserUpdateWithoutRoleChangesMadeInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleChangesMadeInput = {
@@ -1162,6 +1190,7 @@ export type UserUncheckedUpdateWithoutRoleChangesMadeInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUpsertWithoutRoleChangesReceivedInput = {
@@ -1208,6 +1237,7 @@ export type UserUpdateWithoutRoleChangesReceivedInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleChangesReceivedInput = {
@@ -1243,6 +1273,7 @@ export type UserUncheckedUpdateWithoutRoleChangesReceivedInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -1278,6 +1309,7 @@ export type UserCreateWithoutNotificationsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -1313,6 +1345,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -1364,6 +1397,7 @@ export type UserUpdateWithoutNotificationsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -1399,6 +1433,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutPushSubscriptionsInput = {
@@ -1434,6 +1469,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -1469,6 +1505,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -1520,6 +1557,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -1555,6 +1593,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutFeedbackInput = {
@@ -1590,6 +1629,7 @@ export type UserCreateWithoutFeedbackInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutFeedbackInput = {
@@ -1625,6 +1665,7 @@ export type UserUncheckedCreateWithoutFeedbackInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutFeedbackInput = {
@@ -1676,6 +1717,7 @@ export type UserUpdateWithoutFeedbackInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFeedbackInput = {
@@ -1711,6 +1753,7 @@ export type UserUncheckedUpdateWithoutFeedbackInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutIdentitiesInput = {
@@ -1746,6 +1789,7 @@ export type UserCreateWithoutIdentitiesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -1781,6 +1825,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -1832,6 +1877,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -1867,6 +1913,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1902,6 +1949,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1937,6 +1985,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1988,6 +2037,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -2023,6 +2073,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutRefreshSessionsInput = {
@@ -2058,6 +2109,7 @@ export type UserCreateWithoutRefreshSessionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutRefreshSessionsInput = {
@@ -2093,6 +2145,7 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutRefreshSessionsInput = {
@@ -2144,6 +2197,7 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -2179,6 +2233,7 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutRefreshRotationResultsInput = {
@@ -2214,6 +2269,7 @@ export type UserCreateWithoutRefreshRotationResultsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutRefreshRotationResultsInput = {
@@ -2249,6 +2305,7 @@ export type UserUncheckedCreateWithoutRefreshRotationResultsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutRefreshRotationResultsInput = {
@@ -2300,6 +2357,7 @@ export type UserUpdateWithoutRefreshRotationResultsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshRotationResultsInput = {
@@ -2335,6 +2393,7 @@ export type UserUncheckedUpdateWithoutRefreshRotationResultsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutRefreshOperationTombstonesInput = {
@@ -2370,6 +2429,7 @@ export type UserCreateWithoutRefreshOperationTombstonesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutRefreshOperationTombstonesInput = {
@@ -2405,6 +2465,7 @@ export type UserUncheckedCreateWithoutRefreshOperationTombstonesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutRefreshOperationTombstonesInput = {
@@ -2456,6 +2517,7 @@ export type UserUpdateWithoutRefreshOperationTombstonesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshOperationTombstonesInput = {
@@ -2491,6 +2553,7 @@ export type UserUncheckedUpdateWithoutRefreshOperationTombstonesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutVariantCostChangesInput = {
@@ -2526,6 +2589,7 @@ export type UserCreateWithoutVariantCostChangesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutVariantCostChangesInput = {
@@ -2561,6 +2625,7 @@ export type UserUncheckedCreateWithoutVariantCostChangesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutVariantCostChangesInput = {
@@ -2612,6 +2677,7 @@ export type UserUpdateWithoutVariantCostChangesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVariantCostChangesInput = {
@@ -2641,6 +2707,167 @@ export type UserUncheckedUpdateWithoutVariantCostChangesInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
   assignmentsMade?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutCollectedByNestedInput
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
+  roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+}
+
+export type UserCreateWithoutInventoryMovementsCreatedInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  status: string
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
+  cart?: Prisma.CartCreateNestedOneWithoutUserInput
+  wishlist?: Prisma.WishlistCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutDeliveryStaffInput
+  assignmentsMade?: Prisma.DeliveryAssignmentCreateNestedManyWithoutAssignedByInput
+  codCollections?: Prisma.CodCollectionCreateNestedManyWithoutCollectedByInput
+  variantCostChanges?: Prisma.VariantCostHistoryCreateNestedManyWithoutCreatedByInput
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
+  roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  status: string
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
+  cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
+  wishlist?: Prisma.WishlistUncheckedCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutDeliveryStaffInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutCollectedByInput
+  variantCostChanges?: Prisma.VariantCostHistoryUncheckedCreateNestedManyWithoutCreatedByInput
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
+  roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutInventoryMovementsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedCreateWithoutInventoryMovementsCreatedInput>
+}
+
+export type UserUpsertWithoutInventoryMovementsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedUpdateWithoutInventoryMovementsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedCreateWithoutInventoryMovementsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInventoryMovementsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInventoryMovementsCreatedInput, Prisma.UserUncheckedUpdateWithoutInventoryMovementsCreatedInput>
+}
+
+export type UserUpdateWithoutInventoryMovementsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
+  cart?: Prisma.CartUpdateOneWithoutUserNestedInput
+  wishlist?: Prisma.WishlistUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutDeliveryStaffNestedInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUpdateManyWithoutAssignedByNestedInput
+  codCollections?: Prisma.CodCollectionUpdateManyWithoutCollectedByNestedInput
+  variantCostChanges?: Prisma.VariantCostHistoryUpdateManyWithoutCreatedByNestedInput
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
+  roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
+  cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
+  wishlist?: Prisma.WishlistUncheckedUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutCollectedByNestedInput
+  variantCostChanges?: Prisma.VariantCostHistoryUncheckedUpdateManyWithoutCreatedByNestedInput
   identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
   feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutCustomerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2682,6 +2909,7 @@ export type UserCreateWithoutCartInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutCartInput = {
@@ -2717,6 +2945,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutCartInput = {
@@ -2768,6 +2997,7 @@ export type UserUpdateWithoutCartInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCartInput = {
@@ -2803,6 +3033,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutWishlistInput = {
@@ -2838,6 +3069,7 @@ export type UserCreateWithoutWishlistInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutWishlistInput = {
@@ -2873,6 +3105,7 @@ export type UserUncheckedCreateWithoutWishlistInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutWishlistInput = {
@@ -2924,6 +3157,7 @@ export type UserUpdateWithoutWishlistInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWishlistInput = {
@@ -2959,6 +3193,7 @@ export type UserUncheckedUpdateWithoutWishlistInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutAddressesInput = {
@@ -2994,6 +3229,7 @@ export type UserCreateWithoutAddressesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutAddressesInput = {
@@ -3029,6 +3265,7 @@ export type UserUncheckedCreateWithoutAddressesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutAddressesInput = {
@@ -3080,6 +3317,7 @@ export type UserUpdateWithoutAddressesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAddressesInput = {
@@ -3115,6 +3353,7 @@ export type UserUncheckedUpdateWithoutAddressesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -3150,6 +3389,7 @@ export type UserCreateWithoutOrdersInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -3185,6 +3425,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -3236,6 +3477,7 @@ export type UserUpdateWithoutOrdersInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -3271,6 +3513,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutDeliveryAssignmentsInput = {
@@ -3306,6 +3549,7 @@ export type UserCreateWithoutDeliveryAssignmentsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutDeliveryAssignmentsInput = {
@@ -3341,6 +3585,7 @@ export type UserUncheckedCreateWithoutDeliveryAssignmentsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutDeliveryAssignmentsInput = {
@@ -3381,6 +3626,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
@@ -3416,6 +3662,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutAssignmentsMadeInput = {
@@ -3467,6 +3714,7 @@ export type UserUpdateWithoutDeliveryAssignmentsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeliveryAssignmentsInput = {
@@ -3502,6 +3750,7 @@ export type UserUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUpsertWithoutAssignmentsMadeInput = {
@@ -3548,6 +3797,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
@@ -3583,6 +3833,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutCheckoutQuotesInput = {
@@ -3618,6 +3869,7 @@ export type UserCreateWithoutCheckoutQuotesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutCheckoutQuotesInput = {
@@ -3653,6 +3905,7 @@ export type UserUncheckedCreateWithoutCheckoutQuotesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutCheckoutQuotesInput = {
@@ -3704,6 +3957,7 @@ export type UserUpdateWithoutCheckoutQuotesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCheckoutQuotesInput = {
@@ -3739,6 +3993,7 @@ export type UserUncheckedUpdateWithoutCheckoutQuotesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutCodCollectionsInput = {
@@ -3774,6 +4029,7 @@ export type UserCreateWithoutCodCollectionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutCodCollectionsInput = {
@@ -3809,6 +4065,7 @@ export type UserUncheckedCreateWithoutCodCollectionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutCodCollectionsInput = {
@@ -3860,6 +4117,7 @@ export type UserUpdateWithoutCodCollectionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCodCollectionsInput = {
@@ -3895,6 +4153,7 @@ export type UserUncheckedUpdateWithoutCodCollectionsInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserCreateWithoutPromotionUsagesInput = {
@@ -3930,6 +4189,7 @@ export type UserCreateWithoutPromotionUsagesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserUncheckedCreateWithoutPromotionUsagesInput = {
@@ -3965,6 +4225,7 @@ export type UserUncheckedCreateWithoutPromotionUsagesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
 }
 
 export type UserCreateOrConnectWithoutPromotionUsagesInput = {
@@ -4016,6 +4277,7 @@ export type UserUpdateWithoutPromotionUsagesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPromotionUsagesInput = {
@@ -4051,6 +4313,7 @@ export type UserUncheckedUpdateWithoutPromotionUsagesInput = {
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
   roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
 }
 
 
@@ -4077,6 +4340,7 @@ export type UserCountOutputType = {
   pushSubscriptions: number
   roleChangesReceived: number
   roleChangesMade: number
+  inventoryMovementsCreated: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4098,6 +4362,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
   roleChangesReceived?: boolean | UserCountOutputTypeCountRoleChangesReceivedArgs
   roleChangesMade?: boolean | UserCountOutputTypeCountRoleChangesMadeArgs
+  inventoryMovementsCreated?: boolean | UserCountOutputTypeCountInventoryMovementsCreatedArgs
 }
 
 /**
@@ -4236,6 +4501,13 @@ export type UserCountOutputTypeCountRoleChangesMadeArgs<ExtArgs extends runtime.
   where?: Prisma.UserRoleChangeWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInventoryMovementsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryMovementWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4271,6 +4543,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   roleChangesReceived?: boolean | Prisma.User$roleChangesReceivedArgs<ExtArgs>
   roleChangesMade?: boolean | Prisma.User$roleChangesMadeArgs<ExtArgs>
+  inventoryMovementsCreated?: boolean | Prisma.User$inventoryMovementsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4344,6 +4617,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   roleChangesReceived?: boolean | Prisma.User$roleChangesReceivedArgs<ExtArgs>
   roleChangesMade?: boolean | Prisma.User$roleChangesMadeArgs<ExtArgs>
+  inventoryMovementsCreated?: boolean | Prisma.User$inventoryMovementsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4402,6 +4676,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Role changes this administrator made for other users.
      */
     roleChangesMade: Prisma.$UserRoleChangePayload<ExtArgs>[]
+    inventoryMovementsCreated: Prisma.$InventoryMovementPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4835,6 +5110,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   pushSubscriptions<T extends Prisma.User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roleChangesReceived<T extends Prisma.User$roleChangesReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roleChangesReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRoleChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roleChangesMade<T extends Prisma.User$roleChangesMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roleChangesMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRoleChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryMovementsCreated<T extends Prisma.User$inventoryMovementsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inventoryMovementsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5737,6 +6013,30 @@ export type User$roleChangesMadeArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.UserRoleChangeScalarFieldEnum | Prisma.UserRoleChangeScalarFieldEnum[]
+}
+
+/**
+ * User.inventoryMovementsCreated
+ */
+export type User$inventoryMovementsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryMovement
+   */
+  select?: Prisma.InventoryMovementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryMovement
+   */
+  omit?: Prisma.InventoryMovementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryMovementInclude<ExtArgs> | null
+  where?: Prisma.InventoryMovementWhereInput
+  orderBy?: Prisma.InventoryMovementOrderByWithRelationInput | Prisma.InventoryMovementOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryMovementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryMovementScalarFieldEnum | Prisma.InventoryMovementScalarFieldEnum[]
 }
 
 /**

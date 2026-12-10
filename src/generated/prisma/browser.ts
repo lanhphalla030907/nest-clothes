@@ -355,6 +355,11 @@ export type ProductAttribute = Prisma.ProductAttributeModel
  */
 export type Inventory = Prisma.InventoryModel
 /**
+ * Model InventoryMovement
+ * 
+ */
+export type InventoryMovement = Prisma.InventoryMovementModel
+/**
  * Model Cart
  * The mutable list of things one user intends to buy.
  * 

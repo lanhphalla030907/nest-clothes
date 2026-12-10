@@ -15,62 +15,7 @@ interface VariantQuantity {
   quantity: number;
 }
 
-/**
- * Turns an order's persisted lines into safe inventory movements.
- *
- * ## Why this exists
- *
- * Cancelling an order releases the stock it holds; shipping it commits that stock
- * out of the warehouse. Both are multi-line operations, and doing them naively is
- * unsafe in three separate ways:
- *
- * 1. **The quantity must not come from the caller.** A request body, an admin form
- *    or a frontend can say anything. The requirement is read from `order_items`
- *    inside the caller's transaction, so the movement always matches what the order
- *    actually recorded.
- * 2. **Duplicate lines must be merged.** `order_items` has no
- *    `(order_id, variant_id)` uniqueness on purpose — two lines of the same variant
- *    may have been priced differently. Moving stock once per line would still be
- *    correct only if each per-line guarded update happened to succeed; merging them
- *    into one total per variant makes the operation depend on the order's real
- *    requirement instead of the accidental shape of its receipt.
- * 3. **Variants must be visited in one global order.** Two multi-variant orders
- *    processed in opposite line order could take each other's row locks in opposite
- *    orders and deadlock. Grouping by variant and sorting the ids makes every caller
- *    take the same locks in the same sequence.
- *
- * ## Transaction ownership
- *
- * Neither method opens a transaction. Each takes the caller's
- * {@link OrderTransactionClient} and passes it to the order read and every counter
- * update. A failure on any variant therefore throws out of the caller's transaction,
- * which rolls back the updates that already succeeded. That is the only acceptable
- * outcome: an order cannot be half-cancelled, with some of its stock returned and
- * the rest still held.
- *
- * ## What is checked before any update
- *
- * The order's lines are read and grouped first, then every variant's inventory row
- * is fetched in one query. A missing row, a non-positive persisted quantity or an
- * incoherent pair (`reservedQuantity > quantity`, or a negative counter) is a
- * conflict raised before the first counter moves. Those are data-integrity faults,
- * not races, and there is nothing to roll back if they are found first.
- *
- * The guarded update is still the authority on whether the stock is *sufficient*.
- * This service does not pre-compute "is there enough" and then write, because that
- * is exactly the read-modify-write race the repository's SQL exists to remove. It
- * asks the statement to move the stock and treats an affected-row count other than
- * `1` as a conflict.
- *
- * ## What this service deliberately does not do
- *
- * It does not decide *whether* an order may be cancelled or shipped, and it does
- * not choose the resulting status. The customer cancellation, administrator
- * cancellation and shipment paths in `OrderService` own those rules and call these
- * methods inside the same transaction as their guarded status update. That guard
- * is what makes a repeated request a conflict before inventory moves, rather than
- * a second movement.
- */
+
 @Injectable()
 export class OrderInventoryService {
   constructor(
@@ -78,16 +23,7 @@ export class OrderInventoryService {
     private readonly inventoryRepository: InventoryRepository,
   ) {}
 
-  /**
-   * Releases every reservation held by `orderId`.
-   *
-   * `reservedQuantity` falls by the order's per-variant total and `quantity` is
-   * untouched: the physical stock never left the warehouse.
-   *
-   * @throws Conflict when the order has no lines, a persisted quantity is not a
-   *   positive whole number, a variant has no inventory row, a row is incoherent,
-   *   or the guarded release finds less reserved than the order requires.
-   */
+
   releaseReservedForOrder(
     orderId: string,
     tx: OrderTransactionClient,
@@ -108,8 +44,15 @@ export class OrderInventoryService {
   commitReservedForOrder(
     orderId: string,
     tx: OrderTransactionClient,
+    context?: {
+      orderId?: string;
+      orderNumber?: string;
+      adminId?: string;
+      adminName?: string;
+      adminEmail?: string;
+    },
   ): Promise<void> {
-    return this.applyForOrder(orderId, 'commit', tx);
+    return this.applyForOrder(orderId, 'commit', tx, context);
   }
 
   /** Runs one movement for every variant of the order, in ascending id order. */
@@ -117,6 +60,13 @@ export class OrderInventoryService {
     orderId: string,
     movement: StockMovement,
     tx: OrderTransactionClient,
+    context?: {
+      orderId?: string;
+      orderNumber?: string;
+      adminId?: string;
+      adminName?: string;
+      adminEmail?: string;
+    },
   ): Promise<void> {
     const requirements = await this.requirementsForOrder(orderId, movement, tx);
 
@@ -132,6 +82,7 @@ export class OrderInventoryService {
               variantId,
               quantity,
               tx,
+              context,
             );
 
       if (changed !== 1) {
@@ -142,13 +93,6 @@ export class OrderInventoryService {
     }
   }
 
-  /**
-   * Reads the order's persisted lines, validates them, merges duplicate variants
-   * and returns the requirements in ascending variant-id order.
-   *
-   * The inventory rows for those variants are fetched and checked here too, in one
-   * query, so a missing or incoherent row fails before any counter is changed.
-   */
   private async requirementsForOrder(
     orderId: string,
     movement: StockMovement,
@@ -194,16 +138,7 @@ export class OrderInventoryService {
     return requirements;
   }
 
-  /**
-   * Fetches every required variant's inventory row and rejects a missing or
-   * incoherent one before any movement starts.
-   *
-   * `reservedQuantity > quantity` and a negative counter cannot be produced through
-   * the table's `CHECK` constraints, but reading them as impossible rather than
-   * assuming it is how a damaged row is prevented from being silently "repaired" by
-   * the arithmetic of a release or commitment. The guarded statements remain the
-   * authority on sufficiency; this is only the integrity check.
-   */
+
   private async assertInventoryReady(
     requirements: VariantQuantity[],
     tx: OrderTransactionClient,
@@ -241,7 +176,6 @@ export class OrderInventoryService {
     }
   }
 
-  /** The one message shape a failed guarded movement produces. */
   private insufficientMessage(
     movement: StockMovement,
     variantId: string,

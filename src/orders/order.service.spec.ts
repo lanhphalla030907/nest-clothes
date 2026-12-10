@@ -1004,6 +1004,7 @@ describe('OrderService', () => {
         id: ORDER_ID,
         status: 'CONFIRMED',
         paymentMethod: 'ABA_PAYWAY',
+        orderNumber: 'ORD-20261112-XJ3RSL',
       });
       orderHasPaidPayment.mockResolvedValue(true);
       orderFindAdminById.mockResolvedValue(
@@ -1011,8 +1012,13 @@ describe('OrderService', () => {
       );
     });
 
+    const mockAdminUser = {
+      id: 'admin-123',
+      email: 'admin@test.com',
+    };
+
     it('claims the CONFIRMED transition, commits the stock, then returns the updated order', async () => {
-      const result = await service.shipOrderForAdmin(ORDER_ID);
+      const result = await service.shipOrderForAdmin(ORDER_ID, mockAdminUser);
 
       expect(orderRunInTransaction).toHaveBeenCalledTimes(1);
       expect(orderLockShippingStateById).toHaveBeenCalledWith(
@@ -1033,13 +1039,19 @@ describe('OrderService', () => {
       expect(inventoryCommitReserved).toHaveBeenCalledWith(
         ORDER_ID,
         TRANSACTION,
+        expect.objectContaining({
+          orderId: ORDER_ID,
+          orderNumber: 'ORD-20261112-XJ3RSL',
+          adminId: 'admin-123',
+          adminEmail: 'admin@test.com',
+        }),
       );
       expect(orderFindAdminById).toHaveBeenCalledWith(ORDER_ID, TRANSACTION);
       expect(result.status).toBe('SHIPPED');
     });
 
     it('moves the status before committing inventory', async () => {
-      await service.shipOrderForAdmin(ORDER_ID);
+      await service.shipOrderForAdmin(ORDER_ID, mockAdminUser);
 
       expect(orderTransitionStatus.mock.invocationCallOrder[0]).toBeLessThan(
         inventoryCommitReserved.mock.invocationCallOrder[0],
@@ -1049,7 +1061,7 @@ describe('OrderService', () => {
     it('404s an unknown order without moving anything', async () => {
       orderLockShippingStateById.mockResolvedValue(null);
 
-      await expect(service.shipOrderForAdmin(ORDER_ID)).rejects.toBeInstanceOf(
+      await expect(service.shipOrderForAdmin(ORDER_ID, mockAdminUser)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(orderTransitionStatus).not.toHaveBeenCalled();
@@ -1061,10 +1073,11 @@ describe('OrderService', () => {
         id: ORDER_ID,
         status: 'CONFIRMED',
         paymentMethod: 'COD',
+        orderNumber: 'ORD-20261112-XJ3RSL',
       });
       orderHasActiveDeliveryAssignment.mockResolvedValue(false);
 
-      await expect(service.shipOrderForAdmin(ORDER_ID)).rejects.toBeInstanceOf(
+      await expect(service.shipOrderForAdmin(ORDER_ID, mockAdminUser)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(orderTransitionStatus).not.toHaveBeenCalled();
@@ -1085,10 +1098,11 @@ describe('OrderService', () => {
           id: ORDER_ID,
           status,
           paymentMethod,
+          orderNumber: 'ORD-20261112-XJ3RSL',
         });
 
         await expect(
-          service.shipOrderForAdmin(ORDER_ID),
+          service.shipOrderForAdmin(ORDER_ID, mockAdminUser),
         ).rejects.toBeInstanceOf(ConflictException);
         expect(orderTransitionStatus).not.toHaveBeenCalled();
         expect(inventoryCommitReserved).not.toHaveBeenCalled();
@@ -1098,7 +1112,7 @@ describe('OrderService', () => {
     it('refuses a CONFIRMED order with no verified payment', async () => {
       orderHasPaidPayment.mockResolvedValue(false);
 
-      await expect(service.shipOrderForAdmin(ORDER_ID)).rejects.toBeInstanceOf(
+      await expect(service.shipOrderForAdmin(ORDER_ID, mockAdminUser)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(orderTransitionStatus).not.toHaveBeenCalled();
@@ -1110,6 +1124,7 @@ describe('OrderService', () => {
         id: ORDER_ID,
         status: 'CONFIRMED',
         paymentMethod: 'COD',
+        orderNumber: 'ORD-20261112-XJ3RSL',
       });
       orderHasPaidPayment.mockResolvedValue(false);
       orderFindAdminById.mockResolvedValue(
@@ -1120,7 +1135,7 @@ describe('OrderService', () => {
         }),
       );
 
-      const result = await service.shipOrderForAdmin(ORDER_ID);
+      const result = await service.shipOrderForAdmin(ORDER_ID, mockAdminUser);
 
       expect(result.status).toBe('SHIPPED');
       expect(orderHasPaidPayment).not.toHaveBeenCalled();
@@ -1138,10 +1153,11 @@ describe('OrderService', () => {
         id: ORDER_ID,
         status: 'CONFIRMED',
         paymentMethod: 'COD',
+        orderNumber: 'ORD-20261112-XJ3RSL',
       });
       orderHasPaidPayment.mockResolvedValue(false);
 
-      await service.shipOrderForAdmin(ORDER_ID);
+      await service.shipOrderForAdmin(ORDER_ID, mockAdminUser);
 
       expect(orderHasPaidPayment).not.toHaveBeenCalled();
       expect(inventoryCommitReserved).toHaveBeenCalledTimes(1);
@@ -1150,7 +1166,7 @@ describe('OrderService', () => {
     it('refuses when a concurrent writer already claimed the transition', async () => {
       orderTransitionStatus.mockResolvedValue(false);
 
-      await expect(service.shipOrderForAdmin(ORDER_ID)).rejects.toBeInstanceOf(
+      await expect(service.shipOrderForAdmin(ORDER_ID, mockAdminUser)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(inventoryCommitReserved).not.toHaveBeenCalled();
@@ -1162,7 +1178,7 @@ describe('OrderService', () => {
         new ConflictException('inconsistent inventory'),
       );
 
-      await expect(service.shipOrderForAdmin(ORDER_ID)).rejects.toBeInstanceOf(
+      await expect(service.shipOrderForAdmin(ORDER_ID, mockAdminUser)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(orderFindAdminById).not.toHaveBeenCalled();

@@ -23,28 +23,11 @@ import { AdminUserListQueryDto } from '../users/dto/admin-user-list-query.dto.js
 import { AdminUserListResponseDto } from '../users/dto/admin-user-list-response.dto.js';
 import { UsersService } from '../users/users.service.js';
 
-/**
- * The administrative surface.
- *
- * The administrative user surface: read a user by id and create delivery staff.
- *
- * It reads a user **other than the caller**, which is the one place in this application
- * where that is legitimate — and it is legitimate precisely because the caller's role is
- * checked first. Every other route derives its subject from the authenticated identity
- * and never from the request.
- *
- * The guard order is load-bearing: `JwtAuthGuard` establishes who the caller is, and
- * `RolesGuard` then asks whether that identity is allowed here. Swapping them turns
- * every authenticated request into a 401.
- */
 @Controller('admin')
 export class AdminController {
   constructor(private readonly usersService: UsersService) {}
 
-  /**
-   * `GET /admin/users` — the user list behind the admin role-management table.
-   * Every row is a `UserResponseDto`, so no authentication material is returned.
-   */
+
   @Get('users')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -54,13 +37,7 @@ export class AdminController {
     return this.usersService.findPage(query);
   }
 
-  /**
-   * `GET /admin/users/:id` — read any user.
-   *
-   * `401` without a valid token, `403` for an authenticated `CUSTOMER`, `200` for an
-   * `ADMIN`, `404` for an id that does not exist. The 403 body names no role, so a
-   * rejected caller learns nothing beyond the fact that it was refused.
-   */
+
   @Get('users/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -77,13 +54,6 @@ export class AdminController {
     return this.usersService.createDeliveryStaff(dto);
   }
 
-  /**
-   * `PATCH /admin/users/:id/role` — assign or change a role.
-   *
-   * The actor comes from `JwtAuthGuard` via `@CurrentUser`, never from the body or
-   * the URL. `RolesGuard` has already established that the actor is an ADMIN; the
-   * service additionally refuses self-changes and demotion of the last admin.
-   */
   @Patch('users/:id/role')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -95,7 +65,6 @@ export class AdminController {
     return this.usersService.changeRole(actor.id, id, dto.role);
   }
 
-  /** Changes account access only; roles and related records are retained. */
   @Patch('users/:id/status')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)

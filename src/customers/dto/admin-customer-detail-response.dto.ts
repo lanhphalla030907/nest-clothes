@@ -18,11 +18,7 @@ export class AdminCustomerRecentOrderDto {
   /** Total units across the order's lines. */
   itemCount: number;
   createdAt: Date;
-  /**
-   * Whether money moved for this order: some payment attempt reached `PAID`,
-   * or cash was collected for a COD order. An unpaid pending order and a
-   * cancelled order with no collection are both `false`.
-   */
+
   isPaid: boolean;
 
   static fromRow(order: CustomerRecentOrderRow): AdminCustomerRecentOrderDto {
@@ -83,20 +79,6 @@ export class AdminCustomerAddressDto {
   }
 }
 
-/**
- * One customer, read-only, for the administrative detail view.
- *
- * Everything here is observation: the profile the customer registered with,
- * the contact details, the account status, the registration and sign-in
- * facts, and the order aggregates. There is deliberately no editable field
- * and no action — this feature never changes a customer.
- *
- * Money is per currency and never combined. `averageOrderValueByCurrency` is
- * the spendable spend in a currency divided by that currency's spendable order
- * count, so `amount = totalSpentByCurrency / spendingOrders` per entry; it is
- * absent for a currency with no spendable orders rather than zero, and it is
- * rounded half-up to the two-decimal money convention.
- */
 export class AdminCustomerDetailResponseDto {
   id: string;
   firstName: string;

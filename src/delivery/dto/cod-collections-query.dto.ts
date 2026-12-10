@@ -26,14 +26,6 @@ const toOptionalTrimmed = ({ value }: { value: unknown }): unknown => {
 const toCurrencyCode = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim().toUpperCase() : value;
 
-/**
- * Query contract for `GET /delivery/staff/cod-collections`.
- *
- * `page`/`limit` follow the existing `DeliveryQueryDto` pagination shape.
- * `startDate`/`endDate` are inclusive calendar-day bounds on `collectedAt`.
- * A supplied `startDate` after `endDate` is rejected in the service layer,
- * because class-validator cannot express a cross-field comparison.
- */
 export class CodCollectionsQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' ? undefined : value))

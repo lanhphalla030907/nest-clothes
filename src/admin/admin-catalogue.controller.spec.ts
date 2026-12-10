@@ -19,7 +19,6 @@ import { ProductVariantsService } from '../product-variants/product-variants.ser
 import { VariantOptionsService } from '../variant-options/variant-options.service.js';
 import { AdminCategoriesController } from './controllers/admin-categories.controller.js';
 import {
-  AdminBulkInventoryController,
   AdminInventoryController,
 } from './controllers/admin-inventory.controller.js';
 import { AdminProductImagesController } from './controllers/admin-product-images.controller.js';
@@ -130,8 +129,7 @@ describe('Admin catalogue controllers (HTTP)', () => {
         AdminProductVariantsController,
         AdminVariantOptionsController,
         AdminInventoryController,
-        AdminBulkInventoryController,
-      ],
+            ],
       providers: [
         ...identities.providers(),
         { provide: CategoriesService, useValue: stub.categoriesService },

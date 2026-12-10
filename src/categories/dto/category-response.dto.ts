@@ -1,14 +1,6 @@
 import type { Category } from '../../generated/prisma/client.js';
 
-/**
- * Outbound representation of a category.
- *
- * Only the public catalog fields are listed. Anything that is a storage detail
- * rather than part of the published shape (for example the related `parent` and
- * `children` rows Prisma can eagerly join) is absent, so a category can never
- * leak internal structure into an API response. Categories must always be
- * mapped through this DTO.
- */
+
 export class CategoryResponseDto {
   id: string;
   name: string;

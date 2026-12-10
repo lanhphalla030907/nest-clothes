@@ -466,11 +466,12 @@ export class OrderRepository {
     id: string;
     status: string;
     paymentMethod: string | null;
+    orderNumber: string;
   } | null> {
     const rows = await client.$queryRaw<
-      Array<{ id: string; status: string; payment_method: string | null }>
+      Array<{ id: string; status: string; payment_method: string | null; order_number: string }>
     >`
-      SELECT "id", "status", "payment_method"
+      SELECT "id", "status", "payment_method", "order_number"
       FROM "orders"
       WHERE "id" = ${id}::uuid
       FOR UPDATE
@@ -481,6 +482,7 @@ export class OrderRepository {
           id: order.id,
           status: order.status,
           paymentMethod: order.payment_method,
+          orderNumber: order.order_number,
         }
       : null;
   }

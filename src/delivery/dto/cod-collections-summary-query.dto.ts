@@ -23,18 +23,8 @@ const toOptionalTrimmed = ({ value }: { value: unknown }): unknown => {
   return trimmed.length === 0 ? undefined : trimmed;
 };
 
-/** Trims and upper-cases a currency before the shape check runs. */
 const toCurrencyCode = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim().toUpperCase() : value;
-
-/**
- * Query contract for `GET /delivery/staff/cod-collections/summary`.
- *
- * Amounts are never aggregated across currencies: when `currency` is omitted the
- * response breaks totals down per currency in `totalsByCurrency`, and each
- * `periodBreakdown` row carries its own currency so mixed-currency periods stay
- * separated.
- */
 export class CodCollectionsSummaryQueryDto {
   @IsOptional()
   @Transform(toOptionalTrimmed)

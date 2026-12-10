@@ -75,3 +75,26 @@ export const PushDeliveryStatus = {
 } as const
 
 export type PushDeliveryStatus = (typeof PushDeliveryStatus)[keyof typeof PushDeliveryStatus]
+
+
+export const InventoryMovementType = {
+  IN: 'IN',
+  OUT: 'OUT'
+} as const
+
+export type InventoryMovementType = (typeof InventoryMovementType)[keyof typeof InventoryMovementType]
+
+
+export const InventoryMovementReason = {
+  RESTOCK: 'RESTOCK',
+  SUPPLIER_RECEIPT: 'SUPPLIER_RECEIPT',
+  RETURN_TO_STOCK: 'RETURN_TO_STOCK',
+  DAMAGE: 'DAMAGE',
+  LOSS: 'LOSS',
+  MANUAL_CORRECTION: 'MANUAL_CORRECTION',
+  ADJUSTMENT: 'ADJUSTMENT',
+  OTHER: 'OTHER',
+  ORDER_FULFILLMENT: 'ORDER_FULFILLMENT'
+} as const
+
+export type InventoryMovementReason = (typeof InventoryMovementReason)[keyof typeof InventoryMovementReason]

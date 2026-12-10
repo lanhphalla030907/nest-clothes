@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -13,12 +14,15 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
 import { UserIdentityRepository } from '../users/repositories/user-identity.repository.js';
 import { UsersRepository } from '../users/repositories/users.repository.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { GoogleLoginDto } from './dto/google-login.dto.js';
 import { LoginResponseDto } from './dto/login-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { GoogleAuthService } from './google/google-auth.service.js';
 import { PasswordService } from './password/password.service.js';
 import { AuthSessionService } from './refresh/auth-session.service.js';
+import { RefreshTokenService } from './refresh/refresh-token.service.js';
 
 const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 const TIMING_EQUALISATION_SECRET = 'auth-timing-equalisation-placeholder-secret';
@@ -35,6 +39,7 @@ export class AuthService {
     private readonly authSessionService: AuthSessionService,
     private readonly googleAuthService: GoogleAuthService,
     private readonly prisma: PrismaService,
+    private readonly refreshTokens: RefreshTokenService,
   ) {}
 
   /**
@@ -372,6 +377,96 @@ export class AuthService {
     }
 
     return UserResponseDto.fromEntity(user);
+  }
+
+  /**
+   * Updates the authenticated caller's own profile fields.
+   *
+   * The identity is the verified token subject, never a client-supplied id.
+   * Only allowlisted fields are written; role, status, credentials and
+   * verification timestamps are never accepted or mutated.
+   */
+  async updateProfile(
+    userId: string,
+    dto: UpdateProfileDto,
+  ): Promise<UserResponseDto> {
+    const data: Prisma.UserUpdateInput = {};
+    if (dto.firstName !== undefined) data.firstName = dto.firstName;
+    if (dto.lastName !== undefined) data.lastName = dto.lastName;
+    if (dto.phone !== undefined) data.phone = dto.phone;
+
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('No profile fields were provided.');
+    }
+
+    const existing = await this.usersRepository.findById(userId);
+    if (!existing) {
+      throw new NotFoundException('User does not exist');
+    }
+
+    const updated = await this.usersRepository.updateProfile(userId, data);
+    return UserResponseDto.fromEntity(updated);
+  }
+
+  /**
+   * Changes the authenticated caller's local password.
+   *
+   * The current password proves possession of the account. The new password is
+   * hashed before the transaction so row locks stay short. The password write
+   * and refresh-session revocation are atomic: either the password changes and
+   * existing refresh sessions are revoked, or neither happens.
+   */
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    const user = await this.usersRepository.findById(userId);
+
+    if (!user || user.status !== ACTIVE_USER_STATUS) {
+      throw new UnauthorizedException('Unauthorized');
+    }
+
+    const currentPasswordMatches = await this.passwordService.verify(
+      user.passwordHash,
+      dto.currentPassword,
+    );
+    if (!currentPasswordMatches) {
+      throw new BadRequestException('Current password is incorrect.');
+    }
+
+    const sameAsCurrent = await this.passwordService.verify(
+      user.passwordHash,
+      dto.newPassword,
+    );
+    if (sameAsCurrent) {
+      throw new BadRequestException(
+        'New password must be different from the current password.',
+      );
+    }
+
+    const passwordHash = await this.passwordService.hash(dto.newPassword);
+    const passwordChangedAt = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.usersRepository.updatePassword(
+        user.id,
+        {
+          passwordHash,
+          passwordChangedAt,
+          emailVerifiedAt: user.emailVerifiedAt ?? passwordChangedAt,
+        },
+        tx,
+      );
+
+      await this.refreshTokens.revokeUserSessions(
+        user.id,
+        'password_change',
+        passwordChangedAt,
+        tx,
+      );
+    });
+
+    return { message: 'Your password has been changed.' };
   }
 
   private isUniqueConstraintViolation(error: unknown): boolean {

@@ -497,6 +497,40 @@ export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
 }
 
+export type EnumInventoryMovementTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementType | Prisma.EnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel> | $Enums.InventoryMovementType
+}
+
+export type EnumInventoryMovementReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementReason | Prisma.EnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel> | $Enums.InventoryMovementReason
+}
+
+export type EnumInventoryMovementTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementType | Prisma.EnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementTypeWithAggregatesFilter<$PrismaModel> | $Enums.InventoryMovementType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel>
+}
+
+export type EnumInventoryMovementReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementReason | Prisma.EnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementReasonWithAggregatesFilter<$PrismaModel> | $Enums.InventoryMovementReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel>
+}
+
 export type BoolNullableFilter<$PrismaModel = never> = {
   equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
@@ -963,6 +997,40 @@ export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumInventoryMovementTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementType | Prisma.EnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel> | $Enums.InventoryMovementType
+}
+
+export type NestedEnumInventoryMovementReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementReason | Prisma.EnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel> | $Enums.InventoryMovementReason
+}
+
+export type NestedEnumInventoryMovementTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementType | Prisma.EnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementType[] | Prisma.ListEnumInventoryMovementTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementTypeWithAggregatesFilter<$PrismaModel> | $Enums.InventoryMovementType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInventoryMovementTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumInventoryMovementReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InventoryMovementReason | Prisma.EnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InventoryMovementReason[] | Prisma.ListEnumInventoryMovementReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInventoryMovementReasonWithAggregatesFilter<$PrismaModel> | $Enums.InventoryMovementReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInventoryMovementReasonFilter<$PrismaModel>
 }
 
 export type NestedBoolNullableFilter<$PrismaModel = never> = {

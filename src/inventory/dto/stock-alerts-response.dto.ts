@@ -43,6 +43,12 @@ export class StockAlertSummaryDto {
   outOfStock!: number;
   /** Variants with a stock row. Variants without one are not counted. */
   total!: number;
+  /** Total physical stock units across variants with a stock row. */
+  totalOnHand!: number;
+  /** Total reserved units across variants with a stock row. */
+  totalReserved!: number;
+  /** Total available units (on hand - reserved) across variants with a stock row. */
+  totalAvailable!: number;
 }
 
 export class StockAlertsResponseDto {

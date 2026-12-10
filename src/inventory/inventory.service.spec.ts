@@ -257,3 +257,170 @@ describe('InventoryService.findStockAlerts', () => {
     expect(result.items.map((item) => item.sku)).toEqual(['GAMMA', 'DELTA', 'BETA']);
   });
 });
+
+
+describe('InventoryService.createMovement', () => {
+  let inventoryRepository: any;
+  let productVariantsRepository: any;
+  let productsRepository: any;
+  let notificationsService: any;
+  let service: InventoryService;
+
+  const productId = '11111111-1111-4111-8111-111111111111';
+  const variantId = '22222222-2222-4222-8222-222222222222';
+  const admin = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' };
+
+  beforeEach(() => {
+    inventoryRepository = {
+      runInTransaction: vi.fn(async (cb: any) => cb(tx)),
+      lockByVariantId: vi.fn(),
+      update: vi.fn(),
+      createMovement: vi.fn(),
+      findByVariantId: vi.fn(),
+      getAdminSnapshot: vi.fn().mockResolvedValue({
+        id: admin.id,
+        firstName: 'Admin',
+        lastName: 'User',
+        email: 'admin@example.com',
+      }),
+    };
+    productVariantsRepository = {
+      findByIdAndProductId: vi.fn().mockResolvedValue({ id: variantId, productId, sku: 'SKU-1' }),
+    };
+    productsRepository = {
+      findById: vi.fn().mockResolvedValue({ id: productId, name: 'Tee' }),
+    };
+    notificationsService = { notifyStockTransition: vi.fn() };
+    service = new InventoryService(
+      inventoryRepository,
+      productVariantsRepository,
+      productsRepository,
+      notificationsService,
+    );
+  });
+
+  const tx = {} as any;
+
+  it('Stock IN increases physical quantity and keeps reserved unchanged', async () => {
+    inventoryRepository.lockByVariantId.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 10, reservedQuantity: 3, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.update.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 15, reservedQuantity: 3, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.createMovement.mockResolvedValue({
+      id: 'mov-1', inventoryId: 'inv-1', variantId, productId, movementType: 'IN', quantity: 5,
+      previousPhysicalQuantity: 10, newPhysicalQuantity: 15, previousReservedQuantity: 3,
+      reason: 'RESTOCK', note: null, createdByAdminId: admin.id, createdByAdminName: 'Admin User',
+      createdByAdminEmail: 'admin@example.com', variantSkuSnapshot: 'SKU-1', productNameSnapshot: 'Tee', createdAt: new Date(),
+    });
+
+    const result = await service.createMovement(productId, variantId, { movementType: 'IN' as any, quantity: 5, reason: 'RESTOCK' as any }, admin);
+
+    expect(inventoryRepository.update).toHaveBeenCalledWith(variantId, { quantity: 15 }, tx);
+    expect(result.movement.previousPhysicalQuantity).toBe(10);
+    expect(result.movement.newPhysicalQuantity).toBe(15);
+    expect(result.movement.previousReservedQuantity).toBe(3);
+    expect(result.inventory.quantity).toBe(15);
+    expect(result.inventory.reservedQuantity).toBe(3);
+  });
+
+  it('Stock OUT decreases physical quantity and keeps reserved unchanged', async () => {
+    inventoryRepository.lockByVariantId.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 10, reservedQuantity: 3, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.update.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 6, reservedQuantity: 3, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.createMovement.mockResolvedValue({
+      id: 'mov-2', inventoryId: 'inv-1', variantId, productId, movementType: 'OUT', quantity: 4,
+      previousPhysicalQuantity: 10, newPhysicalQuantity: 6, previousReservedQuantity: 3,
+      reason: 'DAMAGE', note: 'torn', createdByAdminId: admin.id, createdByAdminName: 'Admin User',
+      createdByAdminEmail: 'admin@example.com', variantSkuSnapshot: 'SKU-1', productNameSnapshot: 'Tee', createdAt: new Date(),
+    });
+
+    const result = await service.createMovement(productId, variantId, { movementType: 'OUT' as any, quantity: 4, reason: 'DAMAGE' as any, note: 'torn' }, admin);
+
+    expect(inventoryRepository.update).toHaveBeenCalledWith(variantId, { quantity: 6 }, tx);
+    expect(result.inventory.quantity).toBe(6);
+    expect(result.inventory.reservedQuantity).toBe(3);
+  });
+
+  it('rejects Stock OUT when result would go below reserved quantity', async () => {
+    inventoryRepository.lockByVariantId.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 10, reservedQuantity: 8, createdAt: new Date(), updatedAt: new Date(),
+    });
+
+    await expect(
+      service.createMovement(productId, variantId, { movementType: 'OUT' as any, quantity: 3, reason: 'DAMAGE' as any }, admin),
+    ).rejects.toMatchObject({ status: 400 });
+
+    expect(inventoryRepository.update).not.toHaveBeenCalled();
+    expect(inventoryRepository.createMovement).not.toHaveBeenCalled();
+  });
+
+  it('rejects zero, negative, fractional and oversized quantities', async () => {
+    for (const quantity of [0, -1, 1.5, 2_147_483_648]) {
+      await expect(
+        service.createMovement(productId, variantId, { movementType: 'IN' as any, quantity: quantity as any, reason: 'RESTOCK' as any }, admin),
+      ).rejects.toMatchObject({ status: 400 });
+    }
+    expect(inventoryRepository.runInTransaction).not.toHaveBeenCalled();
+  });
+
+  it('rejects wrong product/variant relationship', async () => {
+    productVariantsRepository.findByIdAndProductId.mockResolvedValue(null);
+    await expect(
+      service.createMovement(productId, variantId, { movementType: 'IN' as any, quantity: 1, reason: 'RESTOCK' as any }, admin),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('rejects reason not allowed for movement type', async () => {
+    await expect(
+      service.createMovement(productId, variantId, { movementType: 'IN' as any, quantity: 1, reason: 'DAMAGE' as any }, admin),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('is atomic: movement insert failure bubbles up (transaction rolls back)', async () => {
+    inventoryRepository.lockByVariantId.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 10, reservedQuantity: 0, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.update.mockResolvedValue({
+      id: 'inv-1', variantId, quantity: 12, reservedQuantity: 0, createdAt: new Date(), updatedAt: new Date(),
+    });
+    inventoryRepository.createMovement.mockRejectedValue(new Error('db fail'));
+
+    await expect(
+      service.createMovement(productId, variantId, { movementType: 'IN' as any, quantity: 2, reason: 'RESTOCK' as any }, admin),
+    ).rejects.toThrow('db fail');
+  });
+});
+
+describe('InventoryService.listMovements', () => {
+  it('returns paginated movements newest-first metadata', async () => {
+    const inventoryRepository: any = {
+      findByVariantId: vi.fn().mockResolvedValue({ id: 'inv-1', variantId: 'v1', quantity: 1, reservedQuantity: 0 }),
+      findMovementsByVariantId: vi.fn().mockResolvedValue({
+        items: [{
+          id: 'm1', inventoryId: 'inv-1', variantId: 'v1', productId: 'p1', movementType: 'IN', quantity: 1,
+          previousPhysicalQuantity: 0, newPhysicalQuantity: 1, previousReservedQuantity: 0, reason: 'RESTOCK', note: null,
+          createdByAdminId: 'a1', createdByAdminName: 'Admin User', createdByAdminEmail: 'admin@example.com',
+          variantSkuSnapshot: 'SKU', productNameSnapshot: 'P', createdAt: new Date('2026-01-01T00:00:00Z'),
+        }],
+        total: 1,
+      }),
+    };
+    const service = new InventoryService(
+      inventoryRepository,
+      { findByIdAndProductId: vi.fn().mockResolvedValue({ id: 'v1' }) } as any,
+      { findById: vi.fn().mockResolvedValue({ id: 'p1' }) } as any,
+      { notifyStockTransition: vi.fn() } as any,
+    );
+
+    const res = await service.listMovements('p1', 'v1', { page: 1, limit: 20 } as any);
+    expect(inventoryRepository.findMovementsByVariantId).toHaveBeenCalledWith({ variantId: 'v1', page: 1, limit: 20 });
+    expect(res.total).toBe(1);
+    expect(res.items[0].movementType).toBe('IN');
+    expect(res.items[0].createdByAdmin.name).toBe('Admin User');
+  });
+});

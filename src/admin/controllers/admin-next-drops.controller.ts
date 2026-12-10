@@ -18,13 +18,7 @@ import { Role } from '../../generated/prisma/enums.js';
 import { NextDropService } from '../../next-drops/next-drops.service.js';
 import { CreateNextDropDto, UpdateNextDropDto } from '../../next-drops/next-drops.dto.js';
 
-/**
- * Administrative management of next drops.
- *
- * Every handler is behind `JwtAuthGuard` and `RolesGuard(Role.ADMIN)`. The
- * single-published rule is enforced by the service inside a transaction and by
- * a database partial unique index, so two published drops can never coexist.
- */
+
 @Controller('admin/next-drops')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)

@@ -77,6 +77,7 @@ export const ModelName = {
   VariantOption: 'VariantOption',
   ProductAttribute: 'ProductAttribute',
   Inventory: 'Inventory',
+  InventoryMovement: 'InventoryMovement',
   Cart: 'Cart',
   CartItem: 'CartItem',
   Wishlist: 'Wishlist',
@@ -496,6 +497,29 @@ export const InventoryScalarFieldEnum = {
 } as const
 
 export type InventoryScalarFieldEnum = (typeof InventoryScalarFieldEnum)[keyof typeof InventoryScalarFieldEnum]
+
+
+export const InventoryMovementScalarFieldEnum = {
+  id: 'id',
+  inventoryId: 'inventoryId',
+  variantId: 'variantId',
+  productId: 'productId',
+  movementType: 'movementType',
+  quantity: 'quantity',
+  previousPhysicalQuantity: 'previousPhysicalQuantity',
+  newPhysicalQuantity: 'newPhysicalQuantity',
+  previousReservedQuantity: 'previousReservedQuantity',
+  reason: 'reason',
+  note: 'note',
+  createdByAdminId: 'createdByAdminId',
+  createdByAdminName: 'createdByAdminName',
+  createdByAdminEmail: 'createdByAdminEmail',
+  variantSkuSnapshot: 'variantSkuSnapshot',
+  productNameSnapshot: 'productNameSnapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryMovementScalarFieldEnum = (typeof InventoryMovementScalarFieldEnum)[keyof typeof InventoryMovementScalarFieldEnum]
 
 
 export const CartScalarFieldEnum = {

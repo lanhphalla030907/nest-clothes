@@ -21,11 +21,13 @@ import { GoogleAuthService } from './google/google-auth.service.js';
 import { AccessTokenService } from './jwt/access-token.service.js';
 import { PasswordService } from './password/password.service.js';
 import { AuthSessionService } from './refresh/auth-session.service.js';
+import { RefreshTokenService } from './refresh/refresh-token.service.js';
 
 const VALID_EMAIL = 'ada.lovelace@example.com';
 const OTHER_EMAIL = 'grace.hopper@example.com';
 const VALID_PASSWORD = 'Str0ng!Passw0rd';
 const WRONG_PASSWORD = 'Wr0ng!Passw0rd';
+const USER_ID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 
 const buildLoginDto = (overrides: Partial<LoginDto> = {}): LoginDto =>
   Object.assign(new LoginDto(), {
@@ -65,11 +67,14 @@ describe('AuthService', () => {
   let createUser: ReturnType<typeof vi.fn>;
   let updateLastLoginAt: ReturnType<typeof vi.fn>;
   let updateEmailVerifiedAt: ReturnType<typeof vi.fn>;
+  let updatePassword: ReturnType<typeof vi.fn>;
+  let updateProfile: ReturnType<typeof vi.fn>;
   let findByProviderSubject: ReturnType<typeof vi.fn>;
   let findIdentitiesByUserId: ReturnType<typeof vi.fn>;
   let createIdentity: ReturnType<typeof vi.fn>;
   let verifyGoogleToken: ReturnType<typeof vi.fn>;
   let prismaTransaction: ReturnType<typeof vi.fn>;
+  let revokeUserSessions: ReturnType<typeof vi.fn>;
   let passwordHash: string;
 
   beforeEach(async () => {
@@ -78,11 +83,14 @@ describe('AuthService', () => {
     createUser = vi.fn();
     updateLastLoginAt = vi.fn();
     updateEmailVerifiedAt = vi.fn();
+    updatePassword = vi.fn();
+    updateProfile = vi.fn();
     findByProviderSubject = vi.fn();
     findIdentitiesByUserId = vi.fn();
     createIdentity = vi.fn();
     verifyGoogleToken = vi.fn();
-    prismaTransaction = vi.fn(async (cb: (tx: any) => Promise<any>) => cb({}));
+    revokeUserSessions = vi.fn().mockResolvedValue(1);
+    prismaTransaction = vi.fn(async (cb: (tx: any) => Promise<any>) => cb({ tx: true }));
     accessTokenService = testAccessTokenService();
     const authSessionService = {
       issue: vi.fn(async (user: any) =>
@@ -100,6 +108,7 @@ describe('AuthService', () => {
         PasswordService,
         { provide: AccessTokenService, useValue: accessTokenService },
         { provide: AuthSessionService, useValue: authSessionService },
+        { provide: RefreshTokenService, useValue: { revokeUserSessions } },
         {
           provide: UsersRepository,
           useValue: {
@@ -108,6 +117,8 @@ describe('AuthService', () => {
             create: createUser,
             updateLastLoginAt,
             updateEmailVerifiedAt,
+            updatePassword,
+            updateProfile,
           },
         },
         {
@@ -756,6 +767,131 @@ describe('AuthService', () => {
         },
       ]);
       expect(findIdentitiesByUserId).toHaveBeenCalledWith('user-1');
+    });
+  });
+
+  describe('updateProfile', () => {
+    it.each([Role.CUSTOMER, Role.ADMIN])('updates allowed fields for %s', async (role) => {
+      const user = buildUser({ id: USER_ID, role });
+      const updated = buildUser({ id: USER_ID, role, firstName: 'Grace', lastName: 'Hopper', phone: '+85512345678' });
+      findById.mockResolvedValue(user);
+      updateProfile.mockResolvedValue(updated);
+
+      const result = await service.updateProfile(USER_ID, {
+        firstName: 'Grace',
+        lastName: 'Hopper',
+        phone: '+85512345678',
+      } as any);
+
+      expect(updateProfile).toHaveBeenCalledWith(USER_ID, {
+        firstName: 'Grace',
+        lastName: 'Hopper',
+        phone: '+85512345678',
+      });
+      expect(result).toBeInstanceOf(UserResponseDto);
+      expect(result.firstName).toBe('Grace');
+      expect(result.role).toBe(role);
+      expect((result as unknown as Record<string, unknown>).passwordHash).toBeUndefined();
+    });
+
+    it('updates only explicitly provided allowed fields', async () => {
+      const user = buildUser({ id: USER_ID });
+      const updated = buildUser({ id: USER_ID, firstName: 'Grace' });
+      findById.mockResolvedValue(user);
+      updateProfile.mockResolvedValue(updated);
+
+      await service.updateProfile(USER_ID, { firstName: 'Grace' } as any);
+
+      expect(updateProfile).toHaveBeenCalledWith(USER_ID, { firstName: 'Grace' });
+    });
+
+    it('rejects an empty profile update', async () => {
+      await expect(service.updateProfile(USER_ID, {} as any)).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(updateProfile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changePassword', () => {
+    it('changes password, revokes refresh sessions atomically, and updates passwordChangedAt', async () => {
+      const user = buildUser({ id: USER_ID, passwordHash });
+      findById.mockResolvedValue(user);
+      updatePassword.mockResolvedValue({ ...user, passwordChangedAt: new Date() });
+      const tx = { tx: true };
+      prismaTransaction.mockImplementation(async (cb: (t: any) => Promise<any>) => cb(tx));
+
+      const result = await service.changePassword(USER_ID, {
+        currentPassword: VALID_PASSWORD,
+        newPassword: 'N3w!Passw0rd',
+        confirmPassword: 'N3w!Passw0rd',
+      } as any);
+
+      expect(result).toEqual({ message: 'Your password has been changed.' });
+      expect(prismaTransaction).toHaveBeenCalledTimes(1);
+      expect(updatePassword).toHaveBeenCalledTimes(1);
+      const updateArgs = updatePassword.mock.calls[0];
+      expect(updateArgs[0]).toBe(USER_ID);
+      expect(updateArgs[1].passwordHash).toEqual(expect.any(String));
+      expect(updateArgs[1].passwordHash).not.toBe(passwordHash);
+      expect(updateArgs[1].passwordChangedAt).toBeInstanceOf(Date);
+      expect(updateArgs[2]).toBe(tx);
+      expect(await passwordService.verify(updateArgs[1].passwordHash, 'N3w!Passw0rd')).toBe(true);
+
+      expect(revokeUserSessions).toHaveBeenCalledTimes(1);
+      expect(revokeUserSessions).toHaveBeenCalledWith(
+        USER_ID,
+        'password_change',
+        updateArgs[1].passwordChangedAt,
+        tx,
+      );
+      // same transaction client was used for both operations
+      expect(updatePassword.mock.calls[0][2]).toBe(tx);
+      expect(revokeUserSessions.mock.calls[0][3]).toBe(tx);
+    });
+
+    it('rejects an incorrect current password', async () => {
+      const user = buildUser({ id: USER_ID, passwordHash });
+      findById.mockResolvedValue(user);
+
+      await expect(
+        service.changePassword(USER_ID, {
+          currentPassword: WRONG_PASSWORD,
+          newPassword: 'N3w!Passw0rd',
+          confirmPassword: 'N3w!Passw0rd',
+        } as any),
+      ).rejects.toMatchObject({ status: 400, message: 'Current password is incorrect.' });
+
+      expect(updatePassword).not.toHaveBeenCalled();
+      expect(revokeUserSessions).not.toHaveBeenCalled();
+      expect(prismaTransaction).not.toHaveBeenCalled();
+    });
+
+    it('rejects reusing the current password', async () => {
+      const user = buildUser({ id: USER_ID, passwordHash });
+      findById.mockResolvedValue(user);
+
+      await expect(
+        service.changePassword(USER_ID, {
+          currentPassword: VALID_PASSWORD,
+          newPassword: VALID_PASSWORD,
+          confirmPassword: VALID_PASSWORD,
+        } as any),
+      ).rejects.toMatchObject({ status: 400 });
+
+      expect(updatePassword).not.toHaveBeenCalled();
+      expect(revokeUserSessions).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the user is missing or inactive', async () => {
+      findById.mockResolvedValue(null);
+      await expect(
+        service.changePassword(USER_ID, {
+          currentPassword: VALID_PASSWORD,
+          newPassword: 'N3w!Passw0rd',
+          confirmPassword: 'N3w!Passw0rd',
+        } as any),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
     });
   });
 });

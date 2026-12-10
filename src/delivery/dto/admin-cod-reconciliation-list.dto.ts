@@ -58,13 +58,6 @@ export class ReconciliationListRowDto {
     return dto;
   }
 }
-
-/**
- * The administrative COD reconciliation listing response.
- *
- * `items` is the page and `pagination.total` describes the same filtered result
- * set the page was drawn from.
- */
 export class AdminCodReconciliationListDto {
   items: ReconciliationListRowDto[];
   pagination: {

@@ -16,12 +16,6 @@ import {
 } from './delivery.repository.js';
 
 export type ReconciliationTriggerType = 'cron' | 'manual';
-
-/**
- * Reconciliation data is read inside a transaction with a 60-second timeout.
- * Fifteen minutes leaves ample headroom for the query, completion write, and
- * network/process pauses before a running row is treated as abandoned.
- */
 export const RECONCILIATION_STALE_RUN_THRESHOLD_MS = 15 * 60 * 1000;
 export const RECONCILIATION_STALE_RUN_ERROR =
   'Reconciliation run exceeded the 15-minute stale threshold';

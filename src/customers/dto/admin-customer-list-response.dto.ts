@@ -10,18 +10,6 @@ export class AdminCustomerPaginationDto {
   totalPages: number;
 }
 
-/**
- * One row of the administrative customer listing.
- *
- * The row is a summary: identity, contact, status, registration date and the
- * order aggregates an operator needs to recognise and rank a customer. The
- * full profile — address book, recent orders, per-order statistics — is the
- * detail response, fetched on demand.
- *
- * `totalOrders` counts every order in any status, including `CANCELLED`; the
- * spending rule behind `totalSpentByCurrency` is documented on
- * `CustomersRepository`.
- */
 export class AdminCustomerSummaryResponseDto {
   id: string;
   firstName: string;
@@ -32,10 +20,7 @@ export class AdminCustomerSummaryResponseDto {
   createdAt: Date;
   /** Every order, in any status, including `CANCELLED`. */
   totalOrders: number;
-  /**
-   * Spendable spend per currency, one entry per currency. Never combined
-   * across currencies; empty when the customer has no spendable orders.
-   */
+ 
   totalSpentByCurrency: AdminCustomerMoneyDto[];
   /** When the customer's most recent order was placed, any status. */
   lastOrderAt: Date | null;

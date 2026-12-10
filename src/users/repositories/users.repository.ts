@@ -106,6 +106,23 @@ export class UsersRepository {
   }
 
   /**
+   * Updates a user's own profile fields and nothing else.
+   *
+   * The data object is built by the service from an allowlisted DTO, so this
+   * method never touches role, status, credentials, or verification timestamps.
+   */
+  updateProfile(
+    userId: string,
+    data: Prisma.UserUpdateInput,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<User> {
+    return client.user.update({
+      where: { id: userId },
+      data,
+    });
+  }
+
+  /**
    * Runs `work` in one interactive transaction. Role changes read before writing,
    * so the read, the update and the audit insert must never be observed apart.
    */

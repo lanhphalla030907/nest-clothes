@@ -53,6 +53,8 @@ describe('AuthController', () => {
     googleLogin: ReturnType<typeof vi.fn>;
     linkGoogle: ReturnType<typeof vi.fn>;
     getLinkedIdentities: ReturnType<typeof vi.fn>;
+    updateProfile: ReturnType<typeof vi.fn>;
+    changePassword: ReturnType<typeof vi.fn>;
   };
   let passwordResetService: {
     requestReset: ReturnType<typeof vi.fn>;
@@ -66,6 +68,8 @@ describe('AuthController', () => {
       googleLogin: vi.fn(),
       linkGoogle: vi.fn(),
       getLinkedIdentities: vi.fn(),
+      updateProfile: vi.fn(),
+      changePassword: vi.fn(),
     };
     passwordResetService = {
       requestReset: vi.fn(),
@@ -180,7 +184,12 @@ describe('AuthController', () => {
  */
 describe('AuthController (HTTP)', () => {
   let app: INestApplication;
-  let authService: { login: ReturnType<typeof vi.fn>; currentUser: ReturnType<typeof vi.fn> };
+  let authService: {
+    login: ReturnType<typeof vi.fn>;
+    currentUser: ReturnType<typeof vi.fn>;
+    updateProfile: ReturnType<typeof vi.fn>;
+    changePassword: ReturnType<typeof vi.fn>;
+  };
   let passwordResetService: {
     requestReset: ReturnType<typeof vi.fn>;
     resetPassword: ReturnType<typeof vi.fn>;
@@ -192,6 +201,8 @@ describe('AuthController (HTTP)', () => {
     authService = {
       login: vi.fn().mockResolvedValue(buildLoginResponse()),
       currentUser: vi.fn().mockResolvedValue(buildUserResponse()),
+      updateProfile: vi.fn().mockResolvedValue(buildUserResponse()),
+      changePassword: vi.fn().mockResolvedValue({ message: 'Your password has been changed.' }),
     };
     passwordResetService = {
       requestReset: vi
@@ -363,6 +374,85 @@ describe('AuthController (HTTP)', () => {
       'google/link',
       'identities',
       'me',
+      'me',
+      'change-password',
     ]);
+  });
+
+  it('PATCH /auth/me updates the authenticated caller profile only', async () => {
+    const res = await fetch(`${base}/auth/me`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...identities.bearerHeaderFor(USER_ID),
+      },
+      body: JSON.stringify({ firstName: 'Grace', phone: '+85512345678' }),
+    });
+
+    expect(res.status).toBe(HttpStatus.OK);
+    expect(authService.updateProfile).toHaveBeenCalledWith(USER_ID, {
+      firstName: 'Grace',
+      phone: '+85512345678',
+    });
+  });
+
+  it('PATCH /auth/me rejects unauthenticated requests', async () => {
+    const res = await fetch(`${base}/auth/me`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ firstName: 'Grace' }),
+    });
+    expect(res.status).toBe(HttpStatus.UNAUTHORIZED);
+    expect(authService.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /auth/me rejects protected fields', async () => {
+    const res = await fetch(`${base}/auth/me`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...identities.bearerHeaderFor(USER_ID),
+      },
+      body: JSON.stringify({ role: 'ADMIN' }),
+    });
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST);
+    expect(authService.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('POST /auth/change-password changes password for the authenticated caller', async () => {
+    const res = await fetch(`${base}/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...identities.bearerHeaderFor(USER_ID),
+      },
+      body: JSON.stringify({
+        currentPassword: 'Str0ng!Passw0rd',
+        newPassword: 'N3w!Passw0rd',
+        confirmPassword: 'N3w!Passw0rd',
+      }),
+    });
+
+    expect(res.status).toBe(HttpStatus.OK);
+    await expect(res.json()).resolves.toEqual({ message: 'Your password has been changed.' });
+    expect(authService.changePassword).toHaveBeenCalledWith(USER_ID, {
+      currentPassword: 'Str0ng!Passw0rd',
+      newPassword: 'N3w!Passw0rd',
+      confirmPassword: 'N3w!Passw0rd',
+    });
+  });
+
+  it('POST /auth/change-password rejects unauthenticated requests', async () => {
+    const res = await fetch(`${base}/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        currentPassword: 'Str0ng!Passw0rd',
+        newPassword: 'N3w!Passw0rd',
+        confirmPassword: 'N3w!Passw0rd',
+      }),
+    });
+    expect(res.status).toBe(HttpStatus.UNAUTHORIZED);
+    expect(authService.changePassword).not.toHaveBeenCalled();
   });
 });

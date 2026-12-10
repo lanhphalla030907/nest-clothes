@@ -1,12 +1,5 @@
 import { toMoneyString } from '../../common/utils/money.js';
 
-/**
- * One row of the administrative COD collection listing.
- *
- * `amount` is a fixed two-decimal string so the figure cannot drift between the
- * database and the client. Only the delivery staff member's name is exposed —
- * no customer PII.
- */
 export class AdminCodCollectionListRowDto {
   collectionId: string;
   orderId: string;
@@ -44,13 +37,6 @@ export class AdminCodCollectionListRowDto {
     return dto;
   }
 }
-
-/**
- * The administrative COD collection listing response.
- *
- * `items` is the page and `pagination.total` describes the same filtered result
- * set the page was drawn from.
- */
 export class AdminCodCollectionsListResponseDto {
   items: AdminCodCollectionListRowDto[];
   pagination: {

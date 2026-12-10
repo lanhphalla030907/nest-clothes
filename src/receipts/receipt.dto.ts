@@ -66,17 +66,7 @@ export interface ReceiptOrderData {
   codCollection: ReceiptCodCollection | null;
 }
 
-/**
- * Determines the receipt payment status from an order's payment method and its
- * payment attempts.
- *
- * The payment status is the most recent attempt's status. `PAID` is authoritative:
- * a late callback can promote `FAILED`/`EXPIRED` to `PAID`, which is why the
- * newest attempt is always the one shown.
- *
- * COD orders normally have no `payments` rows at all; their collection authority
- * is `cod_collections`, handled separately in {@link ReceiptOrderData.codCollection}.
- */
+
 export function mapPaymentStatus(
   paymentMethod: string | null,
   attempts: Array<{ status: PaymentStatus; amount: unknown; currency: string; paidAt: Date | null }>,
@@ -92,7 +82,6 @@ export function mapPaymentStatus(
   };
 }
 
-/** Formats a Decimal or string amount as a fixed two-decimal string. */
 function formatDecimalAmount(value: unknown): string {
   return toMoneyString(value);
 }

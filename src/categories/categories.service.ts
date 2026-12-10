@@ -31,26 +31,6 @@ const DUPLICATE_SLUG_MESSAGE = 'A category with this slug already exists';
 const CATEGORY_HAS_CHILDREN_MESSAGE =
   'Category cannot be deleted while it still has child categories';
 
-/**
- * All category business rules live here; the repository only knows about SQL
- * and this controller only knows about HTTP.
- *
- * ## Error semantics
- *
- * The mapping below is applied consistently and is the only place where a
- * database error becomes an HTTP one. Anything not listed here propagates
- * untouched so that genuine faults are never disguised as client errors.
- *
- * | Condition                                | Status | Rationale                                                       |
- * | ---------------------------------------- | ------ | --------------------------------------------------------------- |
- * | Category does not exist                  | 404    | The addressed resource is absent.                               |
- * | `parentId` does not exist                | 404    | `parentId` references another resource, so it gets the same 404. |
- * | Duplicate `slug`                         | 409    | The request collides with an existing uniqueness constraint.     |
- * | `parentId` refers to an inactive parent  | 409    | Valid target, but it conflicts with the current state.           |
- * | Circular hierarchy                       | 409    | The hierarchy in the database already rules this out.           |
- * | Delete while children exist              | 409    | The request collides with stored rows.                           |
- * | `parentId` equals the category itself    | 400    | Self-referencing payload is malformed regardless of stored data. |
- */
 @Injectable()
 export class CategoriesService {
   constructor(
@@ -139,27 +119,6 @@ export class CategoriesService {
     }
   }
 
-  /**
-   * Uploads an image for `id` and records its Cloudinary metadata on the
-   * category.
-   *
-   * A remote upload and a local write cannot share a transaction, so the order
-   * of operations is the whole design:
-   *
-   * 1. The category is confirmed to exist — before anything is uploaded, so a
-   *    typo in the path costs a database read rather than a wasted asset.
-   * 2. The file is validated by `CloudinaryService`, which refuses an empty,
-   *    oversized or non-image payload before a single byte leaves the process.
-   * 3. The bytes go to Cloudinary.
-   * 4. `imageUrl` and `publicId` are read **off the upload result**, never off
-   *    the request. The client has no way to influence either.
-   * 5. The category record is updated with the new image metadata.
-   * 6. If step 5 throws, the asset uploaded in step 3 is deleted before the
-   *    error propagates, so no orphaned asset is left behind.
-   * 7. Only after the category record is updated is the previous Cloudinary
-   *    asset (if any) deleted. The category never points at a deleted asset:
-   *    the new row is in place before the old asset is removed.
-   */
   async uploadImage(
     id: string,
     file: UploadedCategoryImageFile | undefined,
@@ -190,12 +149,6 @@ export class CategoriesService {
       throw error;
     }
 
-    /**
-     * The previous Cloudinary asset is deleted only after the category record
-     * points at the new one. If this delete fails the category already holds the
-     * new asset, so the worst case is an orphaned old asset — visible and
-     * repairable — rather than a category that references a deleted image.
-     */
     if (previousPublicId && previousPublicId !== uploaded.publicId) {
       await this.cloudinaryService.deleteAsset(previousPublicId).catch((error) => {
         this.logger.error(
@@ -207,27 +160,6 @@ export class CategoriesService {
     return CategoryResponseDto.fromEntity(category);
   }
 
-  /**
-   * Removes a category's image: clears the database fields first, then deletes
-   * the Cloudinary asset.
-   *
-   * The order is deliberate. Clearing the database first means the category can
-   * never reference a deleted asset — even if Cloudinary deletion fails, the
-   * row no longer points at anything. Deleting the Cloudinary asset second
-   * means the worst case of a Cloudinary failure is an orphaned asset in the
-   * account (visible, repairable, billable) rather than a broken reference on
-   * the category row (invisible, unrecoverable through the API).
-   *
-   * If the database update fails, the Cloudinary asset is never touched: the
-   * category still references a live asset, which is consistent and safe.
-   *
-   * If Cloudinary deletion fails, the error is logged and swallowed. The
-   * `publicId` was already cleared from the category row, so the asset becomes
-   * an unrecoverable orphan in Cloudinary. This is the lesser of two evils:
-   * a billing leak is preferable to a dangling reference that no caller can
-   * repair. Operators can reclaim orphaned assets through the Cloudinary
-   * dashboard or a cleanup job.
-   */
   async removeImage(id: string): Promise<void> {
     const category = await this.requireCategory(id);
 
@@ -243,11 +175,6 @@ export class CategoriesService {
       altText: null,
     });
 
-    /**
-     * Delete the Cloudinary asset only after the database fields are cleared.
-     * A failure here leaves an orphaned asset in Cloudinary, but the category
-     * row no longer references it — so nothing is broken for callers.
-     */
     await this.cloudinaryService.deleteAsset(publicId).catch((error) => {
       this.logger.error(
         `Failed to remove Cloudinary asset ${publicId} after clearing category ${id} image fields; the asset must be deleted manually (error: ${this.describe(error)})`,
@@ -255,18 +182,6 @@ export class CategoriesService {
     });
   }
 
-  /**
-   * Builds the update payload from the fields the client actually sent.
-   *
-   * An absent key is left out of the object entirely so Prisma never writes an
-   * `undefined` column, while an explicit `null` is forwarded and therefore
-   * clears `description` or detaches `parentId`.
-   *
-   * Image fields (`imageUrl`, `publicId`, `altText`) are absent from this
-   * method on purpose: they are written only by {@link uploadImage} and
-   * {@link removeImage}, never by a metadata PATCH. The client cannot forge
-   * them through `PATCH /categories/:id`.
-   */
   private buildUpdateData(dto: UpdateCategoryDto): UpdateCategoryData {
     const data: UpdateCategoryData = {};
 
@@ -299,7 +214,6 @@ export class CategoriesService {
       : description.trim();
   }
 
-  /** Loads a category or rejects the request with 404. */
   private async requireCategory(id: string): Promise<Category> {
     const category = await this.categoriesRepository.findById(id);
 
@@ -310,16 +224,6 @@ export class CategoriesService {
     return category;
   }
 
-  /**
-   * Rejects a duplicate slug with 409.
-   *
-   * This is a pre-flight check so the client gets a deterministic message
-   * instead of a constraint violation. It cannot fully replace the `P2002`
-   * mapping in {@link rethrowAsHttpError}: two concurrent requests can both pass
-   * this check, and only the database can settle the race.
-   *
-   * `excludeId` lets an update keep its own slug without colliding with itself.
-   */
   private async assertSlugAvailable(slug: string, excludeId?: string): Promise<void> {
     const existing = await this.categoriesRepository.findBySlug(slug);
 
@@ -328,13 +232,6 @@ export class CategoriesService {
     }
   }
 
-  /**
-   * Validates a proposed `parentId`.
-   *
-   * `null` is always valid and produces a root category. Otherwise the parent
-   * must exist (404) and must be active (409) — nesting under a deactivated
-   * category would expose a child that its own parent hides.
-   */
   private async assertParentAssignable(
     parentId: string | null,
   ): Promise<void> {
@@ -355,21 +252,12 @@ export class CategoriesService {
     }
   }
 
-  /** Rejects `parentId === id`, which would make a category its own parent. */
   private assertNotSelfParent(categoryId: string, parentId: string | null): void {
     if (parentId === categoryId) {
       throw new BadRequestException('A category cannot be its own parent');
     }
   }
 
-  /**
-   * Rejects a re-parent that would close a cycle.
-   *
-   * `categoryId` would become an ancestor of the proposed parent, so the
-   * resulting chain `categoryId -> ... -> parentId -> categoryId` could never be
-   * walked. The repository returns the proposed parent's ancestors, so the check
-   * is a single membership test.
-   */
   private async assertNoCircularHierarchy(
     categoryId: string,
     parentId: string | null,
@@ -388,14 +276,6 @@ export class CategoriesService {
     }
   }
 
-  /**
-   * Translates the one Prisma error this feature can legitimately produce on a
-   * write into HTTP semantics, and rethrows everything else unchanged.
-   *
-   * Only `P2002` on the slug is mapped here. Any other known request error — a
-   * connection failure, a deadlock, a missing table — is a genuine fault and is
-   * allowed to surface as a 500 rather than being laundered into a 4xx.
-   */
   private rethrowAsHttpError(error: unknown): never {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -408,19 +288,6 @@ export class CategoriesService {
     throw error;
   }
 
-  /**
-   * Delete-specific mapping, on top of {@link rethrowAsHttpError}.
-   *
-   * `countChildren()` and `delete()` are not atomic: a child inserted between
-   * the two would slip past the pre-check. PostgreSQL still refuses the delete
-   * because `categories.parent_id` is `ON DELETE RESTRICT`, and that refusal
-   * arrives as `P2003`.
-   *
-   * `P2003` is deliberately translated *only* here. On a create or an update it
-   * means something else entirely — most likely the parent row was deleted in a
-   * concurrent request — and reporting it as "cannot delete while it has
-   * children" would send the caller chasing the wrong problem.
-   */
   private rethrowDeleteError(error: unknown): never {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -432,15 +299,6 @@ export class CategoriesService {
     this.rethrowAsHttpError(error);
   }
 
-  /**
-   * Detects a unique constraint violation on `categories.slug`.
-   *
-   * Prisma only populates `meta.target` for engines that report it. With driver
-   * adapters such as `@prisma/adapter-pg` the meta object carries only
-   * `modelName` and `driverAdapterError`, so the model name is used as the
-   * fallback. `slug` is currently the only unique constraint on `categories`;
-   * if another one is added this check must be narrowed accordingly.
-   */
   private isSlugUniqueViolation(error: Prisma.PrismaClientKnownRequestError): boolean {
     const meta = error.meta;
     const target = meta?.['target'];
@@ -456,10 +314,6 @@ export class CategoriesService {
     return meta?.['modelName'] === CATEGORY_MODEL;
   }
 
-  /**
-   * Rejects a request that carried no usable file part, and returns the file so
-   * the caller does not have to narrow the type itself.
-   */
   private assertFileIsPresent(
     file: UploadedCategoryImageFile | undefined,
   ): UploadedCategoryImageFile {
@@ -472,17 +326,6 @@ export class CategoriesService {
     return file;
   }
 
-  /**
-   * Deletes an orphaned asset after its database update failed, then rethrows
-   * the original error.
-   *
-   * Without this, a rejected update leaves the file uploaded in Cloudinary with
-   * no category row referencing it. The `publicId` is the only pointer, and it
-   * was never stored, so nothing else would ever find it.
-   *
-   * The compensation failure is logged and swallowed, never propagated. The
-   * caller needs the *original* database error.
-   */
   private async compensateFailedUpload(
     publicId: string,
     originalError: unknown,
@@ -496,7 +339,6 @@ export class CategoriesService {
     }
   }
 
-  /** Renders an unknown thrown value for a log line, without assuming a shape. */
   private describe(error: unknown): string {
     if (error instanceof Error) {
       return error.message;

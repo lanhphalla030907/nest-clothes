@@ -1,48 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type Inventory } from '../../generated/prisma/client.js';
+import type { InventoryMovementReason, InventoryMovementType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { StockAlertFilter } from '../../inventory/dto/stock-alerts-response.dto.js';
 
-/**
- * The exact columns `InventoryRepository.create` is allowed to write.
- *
- * `id`, `createdAt` and `updatedAt` are absent because they are database-owned
- * and must never be reachable from a request payload.
- *
- * `variantId` is present because inventory cannot exist without an owner; the
- * service always fills it from the URL rather than from the body.
- *
- * `quantity` and `reservedQuantity` are required here — the service applies the
- * zero defaults before calling — so the repository never has to decide what an
- * omitted counter means.
- */
 export interface CreateInventoryData {
   variantId: string;
   quantity: number;
   reservedQuantity: number;
 }
 
-/**
- * The subset of columns a `PATCH` may write. Absent keys are left untouched, so
- * a request that changes only `quantity` does not also rewrite
- * `reservedQuantity` (and vice versa).
- *
- * `variantId` is missing on purpose: ownership is fixed at creation, so no public
- * write can move an inventory row to another variant.
- */
 export interface UpdateInventoryData {
   quantity?: number;
   reservedQuantity?: number;
 }
 
-/**
- * A Prisma client bound to an interactive transaction.
- *
- * Repository methods accept one so the service can run a read followed by a
- * write against the *same* connection and transaction. That is what makes a
- * read-modify-write sequence atomic instead of racing another writer between the
- * two statements.
- */
 export type InventoryTransactionClient = Prisma.TransactionClient;
 
 /** Parameters for the paginated stock alert query. */
@@ -53,15 +25,7 @@ export interface StockAlertsPageParams {
   status: StockAlertFilter;
 }
 
-/**
- * The relations a stock alert row needs: the owning variant, its product (for the
- * name and the primary image) and the variant's option pairs (for colour/size).
- *
- * A single query rather than three: the alert table is one row per variant and
- * every column it renders lives on this path. The image ordering matches the
- * storefront's "primary first, then sort order" rule so the thumbnail is the one
- * a customer would see.
- */
+
 const STOCK_ALERT_INCLUDE = {
   variant: {
     include: {
@@ -110,10 +74,7 @@ export type InventoryWithVariant = Prisma.InventoryGetPayload<{
 export class InventoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Runs `work` in a single interactive transaction and hands it a client bound
-   * to that transaction. Use it for every read-modify-write stock mutation.
-   */
+
   runInTransaction<T>(
     work: (tx: InventoryTransactionClient) => Promise<T>,
   ): Promise<T> {
@@ -128,13 +89,7 @@ export class InventoryRepository {
     return client.inventory.create({ data });
   }
 
-  /**
-   * Returns the single inventory row for `variantId`, or `null` when the variant
-   * has none.
-   *
-   * `variantId` is unique, so `findUnique` addresses the row directly and the
-   * lookup is scoped to its owner without a join.
-   */
+  
   findByVariantId(
     variantId: string,
     client: InventoryTransactionClient = this.prisma,
@@ -142,18 +97,7 @@ export class InventoryRepository {
     return client.inventory.findUnique({ where: { variantId } });
   }
 
-  /**
-   * Returns the inventory rows for `variantIds` in one query.
-   *
-   * The order-level release and commit operations need to know which variants have
-   * no inventory row at all *before* they start moving counters, so they can fail
-   * fast on a missing row instead of discovering it halfway through a multi-line
-   * order. One `IN` query does that for the whole order; a lookup per line would be
-   * N+1 and would still need the same validation.
-   *
-   * An unknown id is simply absent from the result. The caller decides what that
-   * means; this repository method does not invent a row.
-   */
+ 
   findByVariantIds(
     variantIds: string[],
     client: InventoryTransactionClient = this.prisma,
@@ -167,26 +111,6 @@ export class InventoryRepository {
     });
   }
 
-  /**
-   * Returns one page of the stock alert rows plus the summary counts and the
-   * matching total.
-   *
-   * The page, the count and the summary are produced from one shared `where`
-   * clause, so they can never describe different filters. Filtering happens in
-   * the database before pagination: the `WHERE` clause (search plus the derived
-   * stock status) is evaluated first, then the result is ordered and sliced with
-   * `LIMIT`/`OFFSET`. Only variants that have an inventory row are returned.
-   *
-   * `available = quantity - reserved_quantity` and the stock status are derived
-   * in SQL, so the same thresholds the service applies elsewhere (`available >
-   * 10` in stock, `1..10` low, `<= 0` out of stock) drive both the filter and
-   * the summary. The summary covers every record matching the search filter,
-   * not only the current page.
-   *
-   * The ids are fetched in their final database order and hydrated through a
-   * single typed Prisma query, so the variant/product/image/option relations
-   * are loaded without N+1 queries.
-   */
   async findStockAlertsPage(
     params: StockAlertsPageParams,
   ): Promise<{
@@ -195,6 +119,9 @@ export class InventoryRepository {
     inStock: number;
     lowStock: number;
     outOfStock: number;
+    totalOnHand: number;
+    totalReserved: number;
+    totalAvailable: number;
   }> {
     const { page, limit, search, status } = params;
     const skip = (page - 1) * limit;
@@ -224,12 +151,18 @@ export class InventoryRepository {
       in_stock: string;
       low_stock: string;
       out_of_stock: string;
+      total_on_hand: string;
+      total_reserved: string;
+      total_available: string;
     }[]>`
       SELECT
         COUNT(*) AS total,
         COUNT(*) FILTER (WHERE i.quantity - i.reserved_quantity > 10) AS in_stock,
         COUNT(*) FILTER (WHERE i.quantity - i.reserved_quantity BETWEEN 1 AND 10) AS low_stock,
-        COUNT(*) FILTER (WHERE i.quantity - i.reserved_quantity <= 0) AS out_of_stock
+        COUNT(*) FILTER (WHERE i.quantity - i.reserved_quantity <= 0) AS out_of_stock,
+        COALESCE(SUM(i.quantity), 0) AS total_on_hand,
+        COALESCE(SUM(i.reserved_quantity), 0) AS total_reserved,
+        COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS total_available
       FROM "inventory" i
       JOIN "product_variants" v ON v.id = i."variant_id"
       JOIN "products" p ON p.id = v."product_id"
@@ -255,17 +188,13 @@ export class InventoryRepository {
       inStock: Number(summaryRow?.in_stock ?? 0),
       lowStock: Number(summaryRow?.low_stock ?? 0),
       outOfStock: Number(summaryRow?.out_of_stock ?? 0),
+      totalOnHand: Number(summaryRow?.total_on_hand ?? 0),
+      totalReserved: Number(summaryRow?.total_reserved ?? 0),
+      totalAvailable: Number(summaryRow?.total_available ?? 0),
     };
   }
 
-  /**
-   * Builds the `WHERE` fragment for the stock alert query.
-   *
-   * Search matches the product name or the variant SKU, case-insensitively.
-   * The status filter constrains the derived available stock (`quantity -
-   * reserved_quantity`); `all` applies no status constraint so the summary can
-   * count every matching record regardless of the table's tab.
-   */
+ 
   private stockAlertsWhere(
     search: string | undefined,
     status: StockAlertFilter,
@@ -479,15 +408,44 @@ export class InventoryRepository {
    *
    * Negative and zero quantities are rejected before the statement, because a
    * negative `n` would otherwise *increase* both counters.
+   *
+   * If the commitment succeeds and `context` is provided, an `InventoryMovement`
+   * record is created in the same transaction for audit trail.
    */
   async commitReserved(
     variantId: string,
     quantity: number,
     client: InventoryTransactionClient = this.prisma,
+    context?: {
+      orderId?: string;
+      orderNumber?: string;
+      adminId?: string;
+      adminName?: string;
+      adminEmail?: string;
+    },
   ): Promise<number> {
     assertPositiveWholeUnits(quantity);
 
-    return client.$executeRaw`
+    // Lock and read the inventory row for the movement record
+    const inventoryRows = await client.$queryRaw<
+      Array<{ id: string; variantId: string; quantity: number; reservedQuantity: number }>
+    >`
+      SELECT "id", "variant_id" AS "variantId", "quantity", "reserved_quantity" AS "reservedQuantity"
+      FROM "inventory"
+      WHERE "variant_id" = ${variantId}::uuid
+      FOR UPDATE
+    `;
+
+    const inventory = inventoryRows[0];
+    if (!inventory) {
+      return 0;
+    }
+
+    const previousPhysicalQuantity = inventory.quantity;
+    const previousReservedQuantity = inventory.reservedQuantity;
+
+    // Execute the guarded commit UPDATE
+    const updated = await client.$executeRaw`
       UPDATE "inventory"
          SET "quantity" = "quantity" - ${quantity},
              "reserved_quantity" = "reserved_quantity" - ${quantity},
@@ -496,6 +454,177 @@ export class InventoryRepository {
          AND "quantity" >= ${quantity}
          AND "reserved_quantity" >= ${quantity}
     `;
+
+    // If the commit succeeded, create the audit movement in the same transaction
+    if (updated === 1 && context) {
+      await client.inventoryMovement.create({
+        data: {
+          inventoryId: inventory.id,
+          variantId,
+          productId: null,
+          movementType: 'OUT',
+          quantity,
+          previousPhysicalQuantity,
+          newPhysicalQuantity: previousPhysicalQuantity - quantity,
+          previousReservedQuantity,
+          reason: 'ORDER_FULFILLMENT',
+          note: context.orderNumber
+            ? `Order ${context.orderNumber} shipped`
+            : 'Order shipped',
+          createdByAdminId: context.adminId ?? null,
+          createdByAdminName: context.adminName ?? 'System',
+          createdByAdminEmail: context.adminEmail ?? 'system@local',
+          variantSkuSnapshot: null,
+          productNameSnapshot: null,
+        },
+      });
+    }
+
+    return updated;
+  }
+
+  /**
+   * Locks one inventory row by variant id for the duration of the transaction.
+   * Used by manual stock movements so the read/validate/write is serialized per variant.
+   */
+  async lockByVariantId(
+    variantId: string,
+    client: InventoryTransactionClient,
+  ): Promise<Inventory | null> {
+    const rows = await client.$queryRaw<Inventory[]>`
+      SELECT "id", "variant_id" AS "variantId", "quantity", "reserved_quantity" AS "reservedQuantity",
+             "created_at" AS "createdAt", "updated_at" AS "updatedAt"
+      FROM "inventory"
+      WHERE "variant_id" = ${variantId}::uuid
+      FOR UPDATE
+    `;
+    return rows[0] ?? null;
+  }
+
+  async createMovement(
+    data: {
+      inventoryId: string | null;
+      variantId: string | null;
+      productId: string | null;
+      movementType: InventoryMovementType;
+      quantity: number;
+      previousPhysicalQuantity: number;
+      newPhysicalQuantity: number;
+      previousReservedQuantity: number;
+      reason: InventoryMovementReason;
+      note: string | null;
+      createdByAdminId: string | null;
+      createdByAdminName: string;
+      createdByAdminEmail: string;
+      variantSkuSnapshot: string | null;
+      productNameSnapshot: string | null;
+    },
+    client: InventoryTransactionClient,
+  ) {
+    return client.inventoryMovement.create({ data });
+  }
+
+  async findMovementsByVariantId(args: {
+    variantId: string;
+    page: number;
+    limit: number;
+  }) {
+    const [items, total] = await Promise.all([
+      this.prisma.inventoryMovement.findMany({
+        where: { variantId: args.variantId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (args.page - 1) * args.limit,
+        take: args.limit,
+      }),
+      this.prisma.inventoryMovement.count({ where: { variantId: args.variantId } }),
+    ]);
+    return { items, total };
+  }
+
+  async getMovementAnalytics(days: number): Promise<{
+    trend: Array<{ date: string; inQuantity: number; outQuantity: number }>;
+    topVariants: Array<{
+      variantId: string | null;
+      productId: string | null;
+      productName: string;
+      sku: string;
+      inQuantity: number;
+      outQuantity: number;
+      totalQuantity: number;
+    }>;
+  }> {
+    const safeDays = Math.max(1, Math.min(days, 365));
+
+    const trendRows = await this.prisma.$queryRaw<
+      Array<{ date: Date; movement_type: string; quantity: string }>
+    >`
+      SELECT
+        date_trunc('day', "created_at") AS date,
+        "movement_type"::text AS movement_type,
+        COALESCE(SUM("quantity"), 0) AS quantity
+      FROM "inventory_movements"
+      WHERE "created_at" >= now() - (${safeDays} * interval '1 day')
+      GROUP BY 1, 2
+      ORDER BY 1 ASC
+    `;
+
+    const byDate = new Map<string, { date: string; inQuantity: number; outQuantity: number }>();
+    for (const row of trendRows) {
+      const date = row.date.toISOString().slice(0, 10);
+      const entry = byDate.get(date) ?? { date, inQuantity: 0, outQuantity: 0 };
+      const qty = Number(row.quantity);
+      if (row.movement_type === 'IN') entry.inQuantity += qty;
+      if (row.movement_type === 'OUT') entry.outQuantity += qty;
+      byDate.set(date, entry);
+    }
+
+    const topRows = await this.prisma.$queryRaw<
+      Array<{
+        variant_id: string | null;
+        product_id: string | null;
+        product_name: string | null;
+        sku: string | null;
+        in_quantity: string;
+        out_quantity: string;
+        total_quantity: string;
+      }>
+    >`
+      SELECT
+        m."variant_id" AS variant_id,
+        m."product_id" AS product_id,
+        COALESCE(MAX(m."product_name_snapshot"), MAX(p.name), 'Unknown product') AS product_name,
+        COALESCE(MAX(m."variant_sku_snapshot"), MAX(v.sku), '—') AS sku,
+        COALESCE(SUM(CASE WHEN m."movement_type" = 'IN' THEN m."quantity" ELSE 0 END), 0) AS in_quantity,
+        COALESCE(SUM(CASE WHEN m."movement_type" = 'OUT' THEN m."quantity" ELSE 0 END), 0) AS out_quantity,
+        COALESCE(SUM(m."quantity"), 0) AS total_quantity
+      FROM "inventory_movements" m
+      LEFT JOIN "product_variants" v ON v.id = m."variant_id"
+      LEFT JOIN "products" p ON p.id = COALESCE(m."product_id", v."product_id")
+      WHERE m."created_at" >= now() - (${safeDays} * interval '1 day')
+      GROUP BY m."variant_id", m."product_id"
+      ORDER BY total_quantity DESC, out_quantity DESC
+      LIMIT 8
+    `;
+
+    return {
+      trend: [...byDate.values()],
+      topVariants: topRows.map((row) => ({
+        variantId: row.variant_id,
+        productId: row.product_id,
+        productName: row.product_name ?? 'Unknown product',
+        sku: row.sku ?? '—',
+        inQuantity: Number(row.in_quantity),
+        outQuantity: Number(row.out_quantity),
+        totalQuantity: Number(row.total_quantity),
+      })),
+    };
+  }
+
+  async getAdminSnapshot(adminId: string) {
+    return this.prisma.user.findUnique({
+      where: { id: adminId },
+      select: { id: true, firstName: true, lastName: true, email: true },
+    });
   }
 }
 

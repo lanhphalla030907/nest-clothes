@@ -46,12 +46,6 @@ export class ReconciliationDiscrepancyRowDto {
   }
 }
 
-/**
- * The administrative COD reconciliation discrepancy listing response.
- *
- * `items` is the page and `pagination.total` describes the same filtered result
- * set the page was drawn from.
- */
 export class AdminCodReconciliationDiscrepancyListDto {
   items: ReconciliationDiscrepancyRowDto[];
   pagination: {

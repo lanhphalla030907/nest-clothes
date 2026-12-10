@@ -11,24 +11,7 @@ import { PAYMENT_STATUS } from '../payments/constants/payment-status.constants.j
 import type { ReceiptOrderData } from './receipt.dto.js';
 import { mapPaymentStatus } from './receipt.dto.js';
 
-/**
- * Retrieves order data for receipt rendering through two authorization-safe paths.
- *
- * Both paths use `OrderRepository.findAdminById`, which returns the full order
- * projection including the customer relation, items, payments and COD
- * collections — everything a receipt needs in a single query.
- *
- * Customer path: after reading, checks that `order.userId === userId`. An order
- * owned by another user is indistinguishable from an absent one — both yield a
- * 404. No order row belonging to another customer is ever returned to the
- * caller.
- *
- * Admin path: reads any order by id, authorized by `RolesGuard` on the route
- * before this service is called. No ownership filter.
- *
- * Both paths return the same `ReceiptOrderData` shape so the PDF renderer has
- * one contract to satisfy.
- */
+
 @Injectable()
 export class ReceiptDataService {
   constructor(
@@ -36,10 +19,7 @@ export class ReceiptDataService {
     private readonly usersRepository: UsersRepository,
   ) {}
 
-  /**
-   * Customer path: returns receipt data only when the order exists and belongs
-   * to `userId`. Throws 404 for nonexistent or unowned orders.
-   */
+
   async getReceiptDataForCustomer(
     userId: string,
     orderId: string,
@@ -55,11 +35,7 @@ export class ReceiptDataService {
     return this.buildReceiptData(order);
   }
 
-  /**
-   * Admin path: returns receipt data for any order. Authorization is enforced
-   * by `RolesGuard` (`@Roles(Role.ADMIN)`) on the controller route before this
-   * method is reached.
-   */
+ 
   async getReceiptDataForAdmin(orderId: string): Promise<ReceiptOrderData> {
     const order = await this.orderRepository.findAdminById(orderId);
 

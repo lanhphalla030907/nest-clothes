@@ -1,12 +1,5 @@
 import { toMoneyString } from '../../common/utils/money.js';
 
-/**
- * The administrative view of one COD collection.
- *
- * It carries the collection row, its order reference and the collecting delivery
- * staff member, plus the linked payment attempt when one exists. Customer PII is
- * deliberately absent — an operator needs the order and the money, not the buyer.
- */
 export class AdminCodCollectionDetailResponseDto {
   collectionId: string;
   orderId: string;

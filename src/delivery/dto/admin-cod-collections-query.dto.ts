@@ -50,15 +50,6 @@ const toSortOrder = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' && COD_COLLECTION_SORT_ORDER.includes(value as CodCollectionSortOrder)
     ? value
     : undefined;
-
-/**
- * Query contract for `GET /admin/cod-collections`.
- *
- * Every value arrives as a query string, so each one is coerced and validated
- * before it reaches Prisma. `whitelist` plus `forbidNonWhitelisted` on the
- * global `ValidationPipe` refuses unknown parameters rather than silently
- * ignoring them.
- */
 export class AdminCodCollectionsQueryDto {
   /** One-based page number. */
   @Type(() => Number)

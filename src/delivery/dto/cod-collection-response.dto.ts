@@ -1,12 +1,4 @@
 import { toMoneyString } from '../../common/utils/money.js';
-
-/**
- * Outbound representation of one COD collection record, as returned by
- * `GET /delivery/staff/cod-collections`.
- *
- * Money is a fixed two-decimal string so the figure cannot drift between the
- * database and the client. `collectedAt` is the collection reporting timestamp.
- */
 export class CodCollectionResponseDto {
   collectionId: string;
   orderId: string;

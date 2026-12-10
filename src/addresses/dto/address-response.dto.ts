@@ -1,29 +1,6 @@
 import type { Address } from '../repositories/address.repository.js';
 import type { AdministrativeLocationResponseDto } from '../../locations/dto/administrative-location-response.dto.js';
 
-/**
- * Outbound representation of one address.
- *
- * Built field by field from the stored row, so nothing can leak by accident: the
- * `user` relation is never selected by the repository, so no user column — least of
- * all `passwordHash` — is even in memory to be serialised.
- *
- * Ownership is expressed by `userId` alone. There is no nested `user` object and no
- * `email`: an address book is the caller's own data, and a client that needed the
- * owner's email already has it from their own account.
- *
- * ## What this response deliberately does not contain
- *
- * No `user`, no `createdBy`, no delivery or verification state. Those belong to a
- * future phase if they are ever needed; carrying empty placeholders now would
- * promise a contract this feature has not designed.
- *
- * The field set is the address *as the customer entered it*, which is what a
- * checkout form needs to show "Deliver to Home — 12 Mill Lane, Bristol". When an
- * order is placed it will copy these exact fields into an immutable snapshot
- * rather than reference this row, so that editing an address here can never change
- * where a past order went.
- */
 export class AddressResponseDto {
   id: string;
   userId: string;

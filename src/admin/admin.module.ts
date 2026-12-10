@@ -24,7 +24,6 @@ import { AdminCodCollectionsController } from './controllers/admin-cod-collectio
 import { AdminCodReconciliationController } from './controllers/admin-cod-reconciliation.controller.js';
 import { AdminCodEligibilityController } from './controllers/admin-cod-eligibility.controller.js';
 import {
-  AdminBulkInventoryController,
   AdminInventoryController,
 } from './controllers/admin-inventory.controller.js';
 import { AdminOrdersController } from './controllers/admin-orders.controller.js';
@@ -43,57 +42,6 @@ import { FinanceModule } from '../finance/finance.module.js';
 import { CustomersModule } from '../customers/customers.module.js';
 import { NextDropModule } from '../next-drops/next-drops.module.js';
 
-/**
- * Every route that requires `ADMIN`, and nothing else.
- *
- * ## Why this module exists
- *
- * Role authorisation needs somewhere to live, and the obvious placements are both wrong:
- * putting an `@Roles(ADMIN)` route on `UsersController` would make `UsersModule` import
- * `JwtAuthModule`, which already depends on `UsersModule` — a module cycle. Putting it in
- * `AuthModule` would give the login feature the ability to read arbitrary user rows,
- * which is a wider capability than logging in needs.
- *
- * A module whose entire content is "routes that require `ADMIN`" keeps that capability
- * visible and reviewable: if this module grows a route, the growth is a change to one
- * short file that says what an administrator may do.
- *
- * ## Why it imports the domain services
- *
- * Every controller here is a role-gated shell over the feature it administers. It holds
- * no business rules of its own — the category hierarchy, the catalogue slug and lifecycle
- * rules, the image primary invariant and Cloudinary compensation, the SKU uniqueness and
- * price rules, the option-name uniqueness, the transactional stock invariants, and the
- * global order listing's date/search/pagination semantics are all reached by delegating
- * to `CategoriesService`, `ProductsService`, `ProductImagesService`,
- * `ProductVariantsService`, `VariantOptionsService`, `InventoryService` and `OrderService`.
- *
- * The order routes delegate their listing and detail reads to `OrderService`, and
- * delegate cancellation/shipment to the same service. That keeps the dashboard, the
- * customer's own order reads and the two lifecycle actions on one repository
- * projection and one set of rules, while the controller supplies the one thing an
- * administrative route adds: `ADMIN` authority over data that is not scoped by owner.
- * There is no arbitrary status assignment; the only mutations are the named cancel
- * and ship actions, each with its own guards and inventory movement.
- *
- * That is the reason those modules now export their service as well as their repository.
- * Reusing one implementation is what makes it impossible for an administrative write to
- * disagree with a public one about, say, what a valid slug is or when a category may be
- * deleted — where an admin-specific service would have been a second answer, free to
- * drift. The exports grant no new capability: they are the same methods the public routes
- * call, reachable from a route whose every handler is behind `RolesGuard`.
- *
- * All of these edges point inward — nothing imports `AdminModule` — so no other feature
- * can reach an administrative route by accident, and the domain modules have no reason to
- * know an administrator exists.
- *
- * ## Authorisation is server-side
- *
- * Each controller carries `@UseGuards(JwtAuthGuard, RolesGuard)` and `@Roles(Role.ADMIN)`
- * on the **class**, so the requirement is inherited by every handler including any added
- * later, and `RolesGuard` reads the role from the user row the guard loaded from the
- * database — never from a token claim and never from anything in the request.
- */
 @Module({
   imports: [
     PrismaModule,
@@ -132,8 +80,7 @@ import { NextDropModule } from '../next-drops/next-drops.module.js';
     AdminProductOptionsController,
     AdminVariantOptionsController,
     AdminInventoryController,
-    AdminBulkInventoryController,
-    AdminOrdersController,
+      AdminOrdersController,
     AdminPostersController,
     AdminShippingProvidersController,
     AdminStockAlertsController,
