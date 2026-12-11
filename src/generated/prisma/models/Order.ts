@@ -396,7 +396,7 @@ export type OrderGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type OrderGroupByOutputType = {
   id: string
-  userId: string
+  userId: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal
@@ -451,7 +451,7 @@ export type OrderWhereInput = {
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   id?: Prisma.UuidFilter<"Order"> | string
-  userId?: Prisma.UuidFilter<"Order"> | string
+  userId?: Prisma.UuidNullableFilter<"Order"> | string | null
   orderNumber?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.StringFilter<"Order"> | string
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -479,7 +479,7 @@ export type OrderWhereInput = {
   shippingCountryCode?: Prisma.StringFilter<"Order"> | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   shippingProvider?: Prisma.XOR<Prisma.ShippingProviderNullableScalarRelationFilter, Prisma.ShippingProviderWhereInput> | null
@@ -490,11 +490,12 @@ export type OrderWhereInput = {
   codCollections?: Prisma.CodCollectionListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   telegramOrderAlert?: Prisma.XOR<Prisma.TelegramOrderAlertNullableScalarRelationFilter, Prisma.TelegramOrderAlertWhereInput> | null
+  posSaleIdempotency?: Prisma.XOR<Prisma.PosSaleIdempotencyNullableScalarRelationFilter, Prisma.PosSaleIdempotencyWhereInput> | null
 }
 
 export type OrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
@@ -533,6 +534,7 @@ export type OrderOrderByWithRelationInput = {
   codCollections?: Prisma.CodCollectionOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertOrderByWithRelationInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyOrderByWithRelationInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -541,7 +543,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
-  userId?: Prisma.UuidFilter<"Order"> | string
+  userId?: Prisma.UuidNullableFilter<"Order"> | string | null
   status?: Prisma.StringFilter<"Order"> | string
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   shippingFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -568,7 +570,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   shippingCountryCode?: Prisma.StringFilter<"Order"> | string
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.OrderItemListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   shippingProvider?: Prisma.XOR<Prisma.ShippingProviderNullableScalarRelationFilter, Prisma.ShippingProviderWhereInput> | null
@@ -579,11 +581,12 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   codCollections?: Prisma.CodCollectionListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   telegramOrderAlert?: Prisma.XOR<Prisma.TelegramOrderAlertNullableScalarRelationFilter, Prisma.TelegramOrderAlertWhereInput> | null
+  posSaleIdempotency?: Prisma.XOR<Prisma.PosSaleIdempotencyNullableScalarRelationFilter, Prisma.PosSaleIdempotencyWhereInput> | null
 }, "id" | "orderNumber">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderNumber?: Prisma.SortOrder
   status?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
@@ -623,7 +626,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   OR?: Prisma.OrderScalarWhereWithAggregatesInput[]
   NOT?: Prisma.OrderScalarWhereWithAggregatesInput | Prisma.OrderScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Order"> | string
-  userId?: Prisma.UuidWithAggregatesFilter<"Order"> | string
+  userId?: Prisma.UuidNullableWithAggregatesFilter<"Order"> | string | null
   orderNumber?: Prisma.StringWithAggregatesFilter<"Order"> | string
   status?: Prisma.StringWithAggregatesFilter<"Order"> | string
   subtotal?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -679,7 +682,7 @@ export type OrderCreateInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -690,11 +693,12 @@ export type OrderCreateInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -729,6 +733,7 @@ export type OrderUncheckedCreateInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -757,7 +762,7 @@ export type OrderUpdateInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -768,11 +773,12 @@ export type OrderUpdateInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -807,11 +813,12 @@ export type OrderUncheckedUpdateInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -871,7 +878,7 @@ export type OrderUpdateManyMutationInput = {
 
 export type OrderUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1225,6 +1232,22 @@ export type OrderUpdateOneRequiredWithoutDeliveryAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutDeliveryAssignmentsInput, Prisma.OrderUpdateWithoutDeliveryAssignmentsInput>, Prisma.OrderUncheckedUpdateWithoutDeliveryAssignmentsInput>
 }
 
+export type OrderCreateNestedOneWithoutPosSaleIdempotencyInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedCreateWithoutPosSaleIdempotencyInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPosSaleIdempotencyInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneWithoutPosSaleIdempotencyNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedCreateWithoutPosSaleIdempotencyInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPosSaleIdempotencyInput
+  upsert?: Prisma.OrderUpsertWithoutPosSaleIdempotencyInput
+  disconnect?: Prisma.OrderWhereInput | boolean
+  delete?: Prisma.OrderWhereInput | boolean
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutPosSaleIdempotencyInput, Prisma.OrderUpdateWithoutPosSaleIdempotencyInput>, Prisma.OrderUncheckedUpdateWithoutPosSaleIdempotencyInput>
+}
+
 export type OrderCreateNestedOneWithoutCheckoutQuoteInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutCheckoutQuoteInput, Prisma.OrderUncheckedCreateWithoutCheckoutQuoteInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCheckoutQuoteInput
@@ -1333,6 +1356,7 @@ export type OrderCreateWithoutUserInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutUserInput = {
@@ -1371,6 +1395,7 @@ export type OrderUncheckedCreateWithoutUserInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutUserInput = {
@@ -1404,7 +1429,7 @@ export type OrderScalarWhereInput = {
   OR?: Prisma.OrderScalarWhereInput[]
   NOT?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
   id?: Prisma.UuidFilter<"Order"> | string
-  userId?: Prisma.UuidFilter<"Order"> | string
+  userId?: Prisma.UuidNullableFilter<"Order"> | string | null
   orderNumber?: Prisma.StringFilter<"Order"> | string
   status?: Prisma.StringFilter<"Order"> | string
   subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1460,7 +1485,7 @@ export type OrderCreateWithoutTelegramOrderAlertInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -1470,11 +1495,12 @@ export type OrderCreateWithoutTelegramOrderAlertInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutOrderInput
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutTelegramOrderAlertInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1508,6 +1534,7 @@ export type OrderUncheckedCreateWithoutTelegramOrderAlertInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutOrderInput
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutTelegramOrderAlertInput = {
@@ -1552,7 +1579,7 @@ export type OrderUpdateWithoutTelegramOrderAlertInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -1562,11 +1589,12 @@ export type OrderUpdateWithoutTelegramOrderAlertInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutOrderNestedInput
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutTelegramOrderAlertInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1600,6 +1628,7 @@ export type OrderUncheckedUpdateWithoutTelegramOrderAlertInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutOrderNestedInput
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutShippingLocationInput = {
@@ -1628,7 +1657,7 @@ export type OrderCreateWithoutShippingLocationInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -1638,11 +1667,12 @@ export type OrderCreateWithoutShippingLocationInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutShippingLocationInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1676,6 +1706,7 @@ export type OrderUncheckedCreateWithoutShippingLocationInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutShippingLocationInput = {
@@ -1730,7 +1761,7 @@ export type OrderCreateWithoutShippingProviderInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   codArea?: Prisma.CodAreaCreateNestedOneWithoutOrdersInput
@@ -1740,11 +1771,12 @@ export type OrderCreateWithoutShippingProviderInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutShippingProviderInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1778,6 +1810,7 @@ export type OrderUncheckedCreateWithoutShippingProviderInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutShippingProviderInput = {
@@ -1832,7 +1865,7 @@ export type OrderCreateWithoutCodAreaInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -1842,11 +1875,12 @@ export type OrderCreateWithoutCodAreaInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutCodAreaInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1880,6 +1914,7 @@ export type OrderUncheckedCreateWithoutCodAreaInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutCodAreaInput = {
@@ -1934,7 +1969,7 @@ export type OrderCreateWithoutDeliveryAssignmentsInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -1944,11 +1979,12 @@ export type OrderCreateWithoutDeliveryAssignmentsInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutDeliveryAssignmentsInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1982,6 +2018,7 @@ export type OrderUncheckedCreateWithoutDeliveryAssignmentsInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutDeliveryAssignmentsInput = {
@@ -2026,7 +2063,7 @@ export type OrderUpdateWithoutDeliveryAssignmentsInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -2036,11 +2073,12 @@ export type OrderUpdateWithoutDeliveryAssignmentsInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2074,6 +2112,179 @@ export type OrderUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutPosSaleIdempotencyInput = {
+  id?: string
+  orderNumber: string
+  status: string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  couponCode?: string | null
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  paymentMethod?: string | null
+  shippingProviderCode?: string | null
+  shippingProviderName?: string | null
+  codAreaCode?: string | null
+  codAreaName?: string | null
+  shippingRecipientName: string
+  shippingPhone: string
+  shippingAddressLine1: string
+  shippingAddressLine2?: string | null
+  shippingCity?: string | null
+  shippingStateProvince?: string | null
+  shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shippingPostalCode?: string | null
+  shippingCountryCode: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
+  shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
+  codArea?: Prisma.CodAreaCreateNestedOneWithoutOrdersInput
+  shippingLocation?: Prisma.AdministrativeLocationCreateNestedOneWithoutOrdersInput
+  checkoutQuote?: Prisma.CheckoutQuoteCreateNestedOneWithoutOrderInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutOrderInput
+  codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
+  telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutPosSaleIdempotencyInput = {
+  id?: string
+  userId?: string | null
+  orderNumber: string
+  status: string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  couponCode?: string | null
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  paymentMethod?: string | null
+  shippingProviderId?: string | null
+  shippingProviderCode?: string | null
+  shippingProviderName?: string | null
+  codAreaId?: string | null
+  codAreaCode?: string | null
+  codAreaName?: string | null
+  shippingRecipientName: string
+  shippingPhone: string
+  shippingAddressLine1: string
+  shippingAddressLine2?: string | null
+  shippingCity?: string | null
+  shippingStateProvince?: string | null
+  shippingLocationPcode?: string | null
+  shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shippingPostalCode?: string | null
+  shippingCountryCode: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
+  checkoutQuote?: Prisma.CheckoutQuoteUncheckedCreateNestedOneWithoutOrderInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutOrderInput
+  codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
+  telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutPosSaleIdempotencyInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedCreateWithoutPosSaleIdempotencyInput>
+}
+
+export type OrderUpsertWithoutPosSaleIdempotencyInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedUpdateWithoutPosSaleIdempotencyInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedCreateWithoutPosSaleIdempotencyInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutPosSaleIdempotencyInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutPosSaleIdempotencyInput, Prisma.OrderUncheckedUpdateWithoutPosSaleIdempotencyInput>
+}
+
+export type OrderUpdateWithoutPosSaleIdempotencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codAreaCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codAreaName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingRecipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingAddressLine1?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingAddressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingStateProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
+  shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
+  codArea?: Prisma.CodAreaUpdateOneWithoutOrdersNestedInput
+  shippingLocation?: Prisma.AdministrativeLocationUpdateOneWithoutOrdersNestedInput
+  checkoutQuote?: Prisma.CheckoutQuoteUpdateOneWithoutOrderNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutOrderNestedInput
+  codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
+  telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutPosSaleIdempotencyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  shippingFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codAreaCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  codAreaName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingRecipientName?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingAddressLine1?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingAddressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingStateProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocationPcode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
+  checkoutQuote?: Prisma.CheckoutQuoteUncheckedUpdateOneWithoutOrderNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutOrderNestedInput
+  codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
+  telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutCheckoutQuoteInput = {
@@ -2102,7 +2313,7 @@ export type OrderCreateWithoutCheckoutQuoteInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -2112,11 +2323,12 @@ export type OrderCreateWithoutCheckoutQuoteInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutCheckoutQuoteInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2150,6 +2362,7 @@ export type OrderUncheckedCreateWithoutCheckoutQuoteInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutCheckoutQuoteInput = {
@@ -2194,7 +2407,7 @@ export type OrderUpdateWithoutCheckoutQuoteInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -2204,11 +2417,12 @@ export type OrderUpdateWithoutCheckoutQuoteInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutCheckoutQuoteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2242,6 +2456,7 @@ export type OrderUncheckedUpdateWithoutCheckoutQuoteInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutItemsInput = {
@@ -2270,7 +2485,7 @@ export type OrderCreateWithoutItemsInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
   codArea?: Prisma.CodAreaCreateNestedOneWithoutOrdersInput
@@ -2280,11 +2495,12 @@ export type OrderCreateWithoutItemsInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutItemsInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2318,6 +2534,7 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutItemsInput = {
@@ -2362,7 +2579,7 @@ export type OrderUpdateWithoutItemsInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
   codArea?: Prisma.CodAreaUpdateOneWithoutOrdersNestedInput
@@ -2372,11 +2589,12 @@ export type OrderUpdateWithoutItemsInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2410,6 +2628,7 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutPaymentsInput = {
@@ -2438,7 +2657,7 @@ export type OrderCreateWithoutPaymentsInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
   codArea?: Prisma.CodAreaCreateNestedOneWithoutOrdersInput
@@ -2448,11 +2667,12 @@ export type OrderCreateWithoutPaymentsInput = {
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutPaymentsInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2486,6 +2706,7 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutPaymentsInput = {
@@ -2530,7 +2751,7 @@ export type OrderUpdateWithoutPaymentsInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
   codArea?: Prisma.CodAreaUpdateOneWithoutOrdersNestedInput
@@ -2540,11 +2761,12 @@ export type OrderUpdateWithoutPaymentsInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2578,6 +2800,7 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutCodCollectionsInput = {
@@ -2606,7 +2829,7 @@ export type OrderCreateWithoutCodCollectionsInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -2616,11 +2839,12 @@ export type OrderCreateWithoutCodCollectionsInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutCodCollectionsInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2654,6 +2878,7 @@ export type OrderUncheckedCreateWithoutCodCollectionsInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutCodCollectionsInput = {
@@ -2698,7 +2923,7 @@ export type OrderUpdateWithoutCodCollectionsInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -2708,11 +2933,12 @@ export type OrderUpdateWithoutCodCollectionsInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutCodCollectionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2746,6 +2972,7 @@ export type OrderUncheckedUpdateWithoutCodCollectionsInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutPromotionUsagesInput = {
@@ -2774,7 +3001,7 @@ export type OrderCreateWithoutPromotionUsagesInput = {
   shippingCountryCode: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
   shippingProvider?: Prisma.ShippingProviderCreateNestedOneWithoutOrdersInput
@@ -2784,11 +3011,12 @@ export type OrderCreateWithoutPromotionUsagesInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutOrderInput
   codCollections?: Prisma.CodCollectionCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutPromotionUsagesInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2822,6 +3050,7 @@ export type OrderUncheckedCreateWithoutPromotionUsagesInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutOrderInput
   codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutOrderInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedCreateNestedOneWithoutOrderInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutPromotionUsagesInput = {
@@ -2866,7 +3095,7 @@ export type OrderUpdateWithoutPromotionUsagesInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -2876,11 +3105,12 @@ export type OrderUpdateWithoutPromotionUsagesInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutOrderNestedInput
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutPromotionUsagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2914,6 +3144,7 @@ export type OrderUncheckedUpdateWithoutPromotionUsagesInput = {
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutOrderNestedInput
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyUserInput = {
@@ -2983,6 +3214,7 @@ export type OrderUpdateWithoutUserInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutUserInput = {
@@ -3021,6 +3253,7 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutUserInput = {
@@ -3056,7 +3289,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
 
 export type OrderCreateManyShippingLocationInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3111,7 +3344,7 @@ export type OrderUpdateWithoutShippingLocationInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -3121,11 +3354,12 @@ export type OrderUpdateWithoutShippingLocationInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutShippingLocationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3159,11 +3393,12 @@ export type OrderUncheckedUpdateWithoutShippingLocationInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutShippingLocationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3194,7 +3429,7 @@ export type OrderUncheckedUpdateManyWithoutShippingLocationInput = {
 
 export type OrderCreateManyShippingProviderInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3249,7 +3484,7 @@ export type OrderUpdateWithoutShippingProviderInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   codArea?: Prisma.CodAreaUpdateOneWithoutOrdersNestedInput
@@ -3259,11 +3494,12 @@ export type OrderUpdateWithoutShippingProviderInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutShippingProviderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3297,11 +3533,12 @@ export type OrderUncheckedUpdateWithoutShippingProviderInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutShippingProviderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3332,7 +3569,7 @@ export type OrderUncheckedUpdateManyWithoutShippingProviderInput = {
 
 export type OrderCreateManyCodAreaInput = {
   id?: string
-  userId: string
+  userId?: string | null
   orderNumber: string
   status: string
   subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3387,7 +3624,7 @@ export type OrderUpdateWithoutCodAreaInput = {
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
   shippingProvider?: Prisma.ShippingProviderUpdateOneWithoutOrdersNestedInput
@@ -3397,11 +3634,12 @@ export type OrderUpdateWithoutCodAreaInput = {
   codCollections?: Prisma.CodCollectionUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutCodAreaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3435,11 +3673,12 @@ export type OrderUncheckedUpdateWithoutCodAreaInput = {
   codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrderNestedInput
   telegramOrderAlert?: Prisma.TelegramOrderAlertUncheckedUpdateOneWithoutOrderNestedInput
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutCodAreaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3565,7 +3804,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   shippingCountryCode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
@@ -3576,6 +3815,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   codCollections?: boolean | Prisma.Order$codCollectionsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Order$promotionUsagesArgs<ExtArgs>
   telegramOrderAlert?: boolean | Prisma.Order$telegramOrderAlertArgs<ExtArgs>
+  posSaleIdempotency?: boolean | Prisma.Order$posSaleIdempotencyArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -3609,7 +3849,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingCountryCode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
   codArea?: boolean | Prisma.Order$codAreaArgs<ExtArgs>
   shippingLocation?: boolean | Prisma.Order$shippingLocationArgs<ExtArgs>
@@ -3645,7 +3885,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingCountryCode?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
   codArea?: boolean | Prisma.Order$codAreaArgs<ExtArgs>
   shippingLocation?: boolean | Prisma.Order$shippingLocationArgs<ExtArgs>
@@ -3685,7 +3925,7 @@ export type OrderSelectScalar = {
 
 export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderNumber" | "status" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "totalAmount" | "currency" | "paymentMethod" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "shippingRecipientName" | "shippingPhone" | "shippingAddressLine1" | "shippingAddressLine2" | "shippingCity" | "shippingStateProvince" | "shippingLocationPcode" | "shippingLocationSnapshot" | "shippingPostalCode" | "shippingCountryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
   payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
@@ -3696,16 +3936,17 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   codCollections?: boolean | Prisma.Order$codCollectionsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Order$promotionUsagesArgs<ExtArgs>
   telegramOrderAlert?: boolean | Prisma.Order$telegramOrderAlertArgs<ExtArgs>
+  posSaleIdempotency?: boolean | Prisma.Order$posSaleIdempotencyArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
   codArea?: boolean | Prisma.Order$codAreaArgs<ExtArgs>
   shippingLocation?: boolean | Prisma.Order$shippingLocationArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.Order$userArgs<ExtArgs>
   shippingProvider?: boolean | Prisma.Order$shippingProviderArgs<ExtArgs>
   codArea?: boolean | Prisma.Order$codAreaArgs<ExtArgs>
   shippingLocation?: boolean | Prisma.Order$shippingLocationArgs<ExtArgs>
@@ -3714,7 +3955,7 @@ export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Order"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs> | null
     items: Prisma.$OrderItemPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     shippingProvider: Prisma.$ShippingProviderPayload<ExtArgs> | null
@@ -3738,10 +3979,18 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * The single Telegram new-order alert queued for this order, if any.
      */
     telegramOrderAlert: Prisma.$TelegramOrderAlertPayload<ExtArgs> | null
+    /**
+     * POS idempotency record for walk-in/cashier sales (at most one).
+     */
+    posSaleIdempotency: Prisma.$PosSaleIdempotencyPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    userId: string
+    /**
+     * The customer who placed the order. Null for walk-in POS sales created by an
+     * authorised cashier with no customer account.
+     */
+    userId: string | null
     orderNumber: string
     status: string
     subtotal: runtime.Decimal
@@ -4167,7 +4416,7 @@ readonly fields: OrderFieldRefs;
  */
 export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.Order$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Order$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shippingProvider<T extends Prisma.Order$shippingProviderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$shippingProviderArgs<ExtArgs>>): Prisma.Prisma__ShippingProviderClient<runtime.Types.Result.GetResult<Prisma.$ShippingProviderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -4178,6 +4427,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   codCollections<T extends Prisma.Order$codCollectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$codCollectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CodCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.Order$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   telegramOrderAlert<T extends Prisma.Order$telegramOrderAlertArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$telegramOrderAlertArgs<ExtArgs>>): Prisma.Prisma__TelegramOrderAlertClient<runtime.Types.Result.GetResult<Prisma.$TelegramOrderAlertPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  posSaleIdempotency<T extends Prisma.Order$posSaleIdempotencyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$posSaleIdempotencyArgs<ExtArgs>>): Prisma.Prisma__PosSaleIdempotencyClient<runtime.Types.Result.GetResult<Prisma.$PosSaleIdempotencyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4637,6 +4887,25 @@ export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Order.user
+ */
+export type Order$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
  * Order.items
  */
 export type Order$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4849,6 +5118,25 @@ export type Order$telegramOrderAlertArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.TelegramOrderAlertInclude<ExtArgs> | null
   where?: Prisma.TelegramOrderAlertWhereInput
+}
+
+/**
+ * Order.posSaleIdempotency
+ */
+export type Order$posSaleIdempotencyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosSaleIdempotency
+   */
+  select?: Prisma.PosSaleIdempotencySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosSaleIdempotency
+   */
+  omit?: Prisma.PosSaleIdempotencyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosSaleIdempotencyInclude<ExtArgs> | null
+  where?: Prisma.PosSaleIdempotencyWhereInput
 }
 
 /**

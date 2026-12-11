@@ -181,16 +181,17 @@ export class NotificationsService {
       const order = await this.repository.findOrderSummary(orderId);
       if (order === null) return this.warnMissingOrder(orderId);
 
-      const rows: Prisma.NotificationCreateManyInput[] = [
-        {
+      const rows: Prisma.NotificationCreateManyInput[] = [];
+      if (order.userId !== null) {
+        rows.push({
           userId: order.userId,
           type: NotificationType.PAYMENT_CONFIRMED,
           title: 'Payment successful',
           message: `We received your payment for order ${order.orderNumber}.`,
           data: this.navigationData(order, 'CUSTOMER'),
           dedupeKey: `customer:${order.userId}:payment:${orderId}`,
-        },
-      ];
+        });
+      }
 
       const adminIds = await this.repository.findActiveAdminIds();
       for (const adminId of adminIds) {
@@ -204,9 +205,10 @@ export class NotificationsService {
         });
       }
 
+      if (rows.length === 0) return;
       await this.repository.createMany(rows);
 
-      const userIds = [order.userId, ...adminIds];
+      const userIds = [...(order.userId !== null ? [order.userId] : []), ...adminIds];
       const since = new Date();
       await this.enqueuePushForUsers(userIds, since, null);
     });
@@ -276,16 +278,17 @@ export class NotificationsService {
       const order = await this.repository.findOrderSummary(orderId);
       if (order === null) return this.warnMissingOrder(orderId);
 
-      const rows: Prisma.NotificationCreateManyInput[] = [
-        {
+      const rows: Prisma.NotificationCreateManyInput[] = [];
+      if (order.userId !== null) {
+        rows.push({
           userId: order.userId,
           type: NotificationType.ORDER_CANCELLED,
           title: 'Order cancelled',
           message: `Order ${order.orderNumber} was cancelled.`,
           data: this.navigationData(order, 'CUSTOMER'),
           dedupeKey: `customer:${order.userId}:order-cancelled:${orderId}`,
-        },
-      ];
+        });
+      }
 
       const adminIds = await this.repository.findActiveAdminIds();
       for (const adminId of adminIds) {
@@ -299,9 +302,10 @@ export class NotificationsService {
         });
       }
 
+      if (rows.length === 0) return;
       await this.repository.createMany(rows);
 
-      const userIds = [order.userId, ...adminIds];
+      const userIds = [...(order.userId !== null ? [order.userId] : []), ...adminIds];
       const since = new Date();
       await this.enqueuePushForUsers(userIds, since, null);
     });
@@ -388,6 +392,7 @@ export class NotificationsService {
     return this.safe(label, async () => {
       const order = await this.repository.findOrderSummary(orderId);
       if (order === null) return this.warnMissingOrder(orderId);
+      if (order.userId === null) return;
 
       const since = new Date();
       await this.repository.createMany([
@@ -460,6 +465,7 @@ export class NotificationsService {
   }
 
   private customerName(order: OrderNotificationSummary): string {
+    if (order.user === null) return 'walk-in customer';
     const name = `${order.user.firstName ?? ''} ${order.user.lastName ?? ''}`.trim();
     return name.length > 0 ? name : 'a customer';
   }

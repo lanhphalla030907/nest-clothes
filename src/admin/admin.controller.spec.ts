@@ -227,7 +227,7 @@ describe('AdminController (HTTP)', () => {
     // rather than going through the registry is what makes the test worth having: the
     // claim is forged, and the database is what settles it.
     identities.register(
-      { id: CUSTOMER_ID, email: 'ada@example.test', role: Role.CUSTOMER },
+      { id: CUSTOMER_ID, email: 'ada@example.test', role: Role.CUSTOMER, firstName: 'Test', lastName: 'Customer' },
       { role: Role.CUSTOMER },
     );
 

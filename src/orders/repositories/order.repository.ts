@@ -38,7 +38,7 @@ export type OrderWithItems = Prisma.OrderGetPayload<{
  * caller — see the note on `createOrder`.
  */
 export interface CreateOrderData {
-  userId: string;
+  userId: string | null;
   orderNumber: string;
   status: string;
   subtotal: string;

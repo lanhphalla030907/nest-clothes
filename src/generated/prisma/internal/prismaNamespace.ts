@@ -434,6 +434,7 @@ export const ModelName = {
   CodArea: 'CodArea',
   Order: 'Order',
   DeliveryAssignment: 'DeliveryAssignment',
+  PosSaleIdempotency: 'PosSaleIdempotency',
   CheckoutQuote: 'CheckoutQuote',
   OrderItem: 'OrderItem',
   Payment: 'Payment',
@@ -458,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRoleChange" | "notification" | "telegramOrderAlert" | "pushSubscription" | "pushDeliveryJob" | "feedback" | "userIdentity" | "passwordResetToken" | "refreshSession" | "refreshRotationResult" | "refreshOperationTombstone" | "category" | "poster" | "collection" | "collectionProduct" | "product" | "productImage" | "productVariant" | "variantCostHistory" | "productOption" | "productOptionValue" | "variantOptionValue" | "variantOption" | "productAttribute" | "inventory" | "inventoryMovement" | "cart" | "cartItem" | "wishlist" | "wishlistItem" | "address" | "administrativeLocation" | "shippingProvider" | "codArea" | "order" | "deliveryAssignment" | "checkoutQuote" | "orderItem" | "payment" | "codCollection" | "codReconciliationRun" | "codReconciliationRunItem" | "promotion" | "promotionUsage" | "nextDrop"
+    modelProps: "user" | "userRoleChange" | "notification" | "telegramOrderAlert" | "pushSubscription" | "pushDeliveryJob" | "feedback" | "userIdentity" | "passwordResetToken" | "refreshSession" | "refreshRotationResult" | "refreshOperationTombstone" | "category" | "poster" | "collection" | "collectionProduct" | "product" | "productImage" | "productVariant" | "variantCostHistory" | "productOption" | "productOptionValue" | "variantOptionValue" | "variantOption" | "productAttribute" | "inventory" | "inventoryMovement" | "cart" | "cartItem" | "wishlist" | "wishlistItem" | "address" | "administrativeLocation" | "shippingProvider" | "codArea" | "order" | "deliveryAssignment" | "posSaleIdempotency" | "checkoutQuote" | "orderItem" | "payment" | "codCollection" | "codReconciliationRun" | "codReconciliationRunItem" | "promotion" | "promotionUsage" | "nextDrop"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3200,6 +3201,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PosSaleIdempotency: {
+      payload: Prisma.$PosSaleIdempotencyPayload<ExtArgs>
+      fields: Prisma.PosSaleIdempotencyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PosSaleIdempotencyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PosSaleIdempotencyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        findFirst: {
+          args: Prisma.PosSaleIdempotencyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PosSaleIdempotencyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        findMany: {
+          args: Prisma.PosSaleIdempotencyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>[]
+        }
+        create: {
+          args: Prisma.PosSaleIdempotencyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        createMany: {
+          args: Prisma.PosSaleIdempotencyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PosSaleIdempotencyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>[]
+        }
+        delete: {
+          args: Prisma.PosSaleIdempotencyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        update: {
+          args: Prisma.PosSaleIdempotencyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        deleteMany: {
+          args: Prisma.PosSaleIdempotencyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PosSaleIdempotencyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PosSaleIdempotencyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>[]
+        }
+        upsert: {
+          args: Prisma.PosSaleIdempotencyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSaleIdempotencyPayload>
+        }
+        aggregate: {
+          args: Prisma.PosSaleIdempotencyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePosSaleIdempotency>
+        }
+        groupBy: {
+          args: Prisma.PosSaleIdempotencyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PosSaleIdempotencyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PosSaleIdempotencyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PosSaleIdempotencyCountAggregateOutputType> | number
+        }
+      }
+    }
     CheckoutQuote: {
       payload: Prisma.$CheckoutQuotePayload<ExtArgs>
       fields: Prisma.CheckoutQuoteFieldRefs
@@ -4467,6 +4542,20 @@ export const DeliveryAssignmentScalarFieldEnum = {
 export type DeliveryAssignmentScalarFieldEnum = (typeof DeliveryAssignmentScalarFieldEnum)[keyof typeof DeliveryAssignmentScalarFieldEnum]
 
 
+export const PosSaleIdempotencyScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  cashierId: 'cashierId',
+  requestHash: 'requestHash',
+  orderId: 'orderId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PosSaleIdempotencyScalarFieldEnum = (typeof PosSaleIdempotencyScalarFieldEnum)[keyof typeof PosSaleIdempotencyScalarFieldEnum]
+
+
 export const CheckoutQuoteScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -5106,6 +5195,7 @@ export type GlobalOmitConfig = {
   codArea?: Prisma.CodAreaOmit
   order?: Prisma.OrderOmit
   deliveryAssignment?: Prisma.DeliveryAssignmentOmit
+  posSaleIdempotency?: Prisma.PosSaleIdempotencyOmit
   checkoutQuote?: Prisma.CheckoutQuoteOmit
   orderItem?: Prisma.OrderItemOmit
   payment?: Prisma.PaymentOmit

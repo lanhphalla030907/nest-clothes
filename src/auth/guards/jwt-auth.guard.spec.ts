@@ -79,11 +79,13 @@ describe('JwtAuthGuard', () => {
 
   beforeEach(() => {
     identities = new TestIdentityRegistry();
-    identities.register({ id: USER_ID, email: 'ada@example.test', role: Role.CUSTOMER });
+    identities.register({ id: USER_ID, email: 'ada@example.test', role: Role.CUSTOMER, firstName: 'Test', lastName: 'Customer' });
     identities.register({
       id: ADMIN_ID,
       email: 'root@example.test',
       role: Role.ADMIN,
+      firstName: 'Admin',
+      lastName: 'User',
     });
 
     findById = vi.fn(identities.findById().findById);
@@ -126,7 +128,7 @@ describe('JwtAuthGuard', () => {
   it('refuses tokens issued before the password was reset', async () => {
     const changedAt = new Date('2026-03-01T10:00:00.000Z');
     identities.register(
-      { id: USER_ID, email: 'ada@example.test', role: Role.CUSTOMER },
+      { id: USER_ID, email: 'ada@example.test', role: Role.CUSTOMER, firstName: 'Test', lastName: 'Customer' },
       { passwordChangedAt: changedAt },
     );
 

@@ -12,7 +12,7 @@ export class UsersController {
 
   @Post()
   @Throttle({
-    default: {
+    default: { 
       limit: RATE_LIMIT_POLICIES.registration.limit,
       ttl: RATE_LIMIT_POLICIES.registration.ttl,
     },

@@ -13,7 +13,8 @@ export const Role = {
   CUSTOMER: 'CUSTOMER',
   ADMIN: 'ADMIN',
   DELIVERY_MANAGER: 'DELIVERY_MANAGER',
-  DELIVERY_STAFF: 'DELIVERY_STAFF'
+  DELIVERY_STAFF: 'DELIVERY_STAFF',
+  CASHIER: 'CASHIER'
 } as const
 
 export type Role = (typeof Role)[keyof typeof Role]
@@ -94,7 +95,8 @@ export const InventoryMovementReason = {
   MANUAL_CORRECTION: 'MANUAL_CORRECTION',
   ADJUSTMENT: 'ADJUSTMENT',
   OTHER: 'OTHER',
-  ORDER_FULFILLMENT: 'ORDER_FULFILLMENT'
+  ORDER_FULFILLMENT: 'ORDER_FULFILLMENT',
+  POS_SALE: 'POS_SALE'
 } as const
 
 export type InventoryMovementReason = (typeof InventoryMovementReason)[keyof typeof InventoryMovementReason]

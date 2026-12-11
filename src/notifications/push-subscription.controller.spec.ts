@@ -10,6 +10,8 @@ const makeUser = (id: string): AuthenticatedUser => ({
   id,
   email: `${id}@example.test`,
   role: 'CUSTOMER' as const,
+  firstName: 'Test',
+  lastName: 'User',
 });
 
 const makeService = () => ({

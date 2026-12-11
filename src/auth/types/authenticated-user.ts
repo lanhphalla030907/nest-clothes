@@ -15,4 +15,6 @@ export interface AuthenticatedUser {
   readonly id: string;
   readonly email: string;
   readonly role: Role;
+  readonly firstName: string;
+  readonly lastName: string;
 }

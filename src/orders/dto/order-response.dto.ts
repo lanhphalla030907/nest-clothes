@@ -58,7 +58,7 @@ import {
  */
 export class OrderResponseDto {
   id: string;
-  userId: string;
+  userId: string | null;
   /** The customer-facing reference; `id` is internal and appears in URLs only. */
   orderNumber: string;
   status: OrderStatus;

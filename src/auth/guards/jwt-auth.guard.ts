@@ -81,7 +81,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException(UNAUTHENTICATED_MESSAGE);
     }
 
-    request.user = { id: user.id, email: user.email, role: user.role };
+    request.user = { id: user.id, email: user.email, role: user.role, firstName: user.firstName, lastName: user.lastName };
 
     return true;
   }

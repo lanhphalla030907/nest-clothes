@@ -143,6 +143,7 @@ function isAccessTokenPayload(payload: unknown): payload is AccessTokenPayload {
     (candidate.pwd === undefined || typeof candidate.pwd === 'number') &&
     (candidate.role === Role.CUSTOMER ||
       candidate.role === Role.ADMIN ||
+      candidate.role === Role.CASHIER ||
       candidate.role === Role.DELIVERY_MANAGER ||
       candidate.role === Role.DELIVERY_STAFF)
   );

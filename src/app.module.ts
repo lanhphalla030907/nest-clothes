@@ -23,6 +23,7 @@ import { VariantOptionsModule } from './variant-options/variant-options.module.j
 import { WishlistModule } from './wishlist/wishlist.module.js';
 import { OrderModule } from './orders/order.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { PosModule } from './pos/pos.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PostersModule } from './posters/posters.module.js';
 import { ReceiptModule } from './receipts/receipt.module.js';
@@ -66,6 +67,7 @@ import { LomorThrottlerGuard } from './common/rate-limit/lomor-throttler.guard.j
     DeliveryModule,
     CheckoutModule,
     PaymentsModule,
+    PosModule,
     ReceiptModule,
   ],
   controllers: [AppController],

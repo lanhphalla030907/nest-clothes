@@ -71,7 +71,7 @@ export interface PlaceOrderShipping {
 
 
 export interface PlaceOrderInput {
-  userId: string;
+  userId: string | null;
   lines: PlaceOrderLine[];
   shipping: PlaceOrderShipping;
   shippingFee?: unknown;
@@ -300,9 +300,9 @@ export class OrderService {
     return updated;
   }
 
-  async shipOrderForAdmin(
+async shipOrderForAdmin(
     orderId: string,
-    adminUser: Pick<AuthenticatedUser, 'id' | 'email'>,
+    adminUser: AuthenticatedUser,
   ): Promise<AdminOrderDetailResponseDto> {
     const order = await this.orderRepository.runInTransaction(async (tx) => {
       const shippingState = await this.orderRepository.lockShippingStateById(
@@ -536,7 +536,10 @@ export class OrderService {
   }
 
  
-  private async requireUser(userId: string): Promise<void> {
+  private async requireUser(userId: string | null): Promise<void> {
+    if (userId === null) {
+      throw new BadRequestException('User is required');
+    }
     const user = await this.usersRepository.findById(userId);
 
     if (user === null) {

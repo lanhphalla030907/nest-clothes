@@ -25,7 +25,7 @@ export type NotificationRow = Omit<Notification, 'dedupeKey'>;
 export interface OrderNotificationSummary {
   id: string;
   orderNumber: string;
-  userId: string;
+  userId: string | null;
   status: string;
   subtotal: Prisma.Decimal;
   shippingFee: Prisma.Decimal;
@@ -34,7 +34,7 @@ export interface OrderNotificationSummary {
   currency: string;
   paymentMethod: string | null;
   createdAt: Date;
-  user: { firstName: string; lastName: string };
+  user: { firstName: string; lastName: string } | null;
   items: Array<{ quantity: number }>;
 }
 
@@ -78,7 +78,7 @@ export interface TelegramOrderAlertRow {
 export interface TelegramOrderAlertSource {
   id: string;
   orderNumber: string;
-  userId: string;
+  userId: string | null;
   status: string;
   subtotal: Prisma.Decimal;
   shippingFee: Prisma.Decimal;
@@ -87,7 +87,7 @@ export interface TelegramOrderAlertSource {
   currency: string;
   paymentMethod: string | null;
   createdAt: Date;
-  user: { firstName: string; lastName: string };
+  user: { firstName: string; lastName: string } | null;
   items: Array<{
     productName: string;
     variantOptionsSnapshot: unknown;

@@ -17,8 +17,16 @@ export class AdminOrderCustomerDto {
     firstName: string;
     lastName: string;
     email: string;
-  }): AdminOrderCustomerDto {
+  } | null): AdminOrderCustomerDto {
     const dto = new AdminOrderCustomerDto();
+
+    if (customer === null) {
+      dto.id = '';
+      dto.firstName = 'Walk-in';
+      dto.lastName = 'Customer';
+      dto.email = '';
+      return dto;
+    }
 
     dto.id = customer.id;
     dto.firstName = customer.firstName;

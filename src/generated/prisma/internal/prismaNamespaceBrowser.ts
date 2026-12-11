@@ -88,6 +88,7 @@ export const ModelName = {
   CodArea: 'CodArea',
   Order: 'Order',
   DeliveryAssignment: 'DeliveryAssignment',
+  PosSaleIdempotency: 'PosSaleIdempotency',
   CheckoutQuote: 'CheckoutQuote',
   OrderItem: 'OrderItem',
   Payment: 'Payment',
@@ -675,6 +676,20 @@ export const DeliveryAssignmentScalarFieldEnum = {
 } as const
 
 export type DeliveryAssignmentScalarFieldEnum = (typeof DeliveryAssignmentScalarFieldEnum)[keyof typeof DeliveryAssignmentScalarFieldEnum]
+
+
+export const PosSaleIdempotencyScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  cashierId: 'cashierId',
+  requestHash: 'requestHash',
+  orderId: 'orderId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PosSaleIdempotencyScalarFieldEnum = (typeof PosSaleIdempotencyScalarFieldEnum)[keyof typeof PosSaleIdempotencyScalarFieldEnum]
 
 
 export const CheckoutQuoteScalarFieldEnum = {

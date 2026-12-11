@@ -37,7 +37,7 @@ import {
  */
 export class OrderSummaryResponseDto {
   id: string;
-  userId: string;
+  userId: string | null;
   /** The customer-facing reference. See `OrderNumberGenerator`. */
   orderNumber: string;
   status: OrderStatus;

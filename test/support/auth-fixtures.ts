@@ -48,6 +48,8 @@ export interface TestIdentity {
   id: string;
   email: string;
   role: Role;
+  firstName: string;
+  lastName: string;
 }
 
 /**
@@ -78,8 +80,8 @@ export class TestIdentityRegistry {
   register(identity: TestIdentity, overrides: Partial<User> = {}): TestIdentity {
     this.users.set(identity.id, {
       id: identity.id,
-      firstName: 'Test',
-      lastName: 'Customer',
+      firstName: identity.firstName,
+      lastName: identity.lastName,
       email: identity.email,
       passwordHash: '',
       phone: null,
@@ -143,6 +145,8 @@ export class TestIdentityRegistry {
       id: userId,
       email: `${userId}@example.test`,
       role: Role.CUSTOMER,
+      firstName: 'Test',
+      lastName: 'Customer',
     });
   }
 
@@ -167,7 +171,7 @@ export class TestIdentityRegistry {
    */
   signExpired(identity: TestIdentity): string {
     return signRawToken(
-      { sub: identity.id, email: identity.email, role: identity.role },
+      { sub: identity.id, email: identity.email, role: identity.role, firstName: identity.firstName, lastName: identity.lastName },
       { expiresIn: -60 },
     );
   }
@@ -180,7 +184,7 @@ export class TestIdentityRegistry {
    */
   signWithForeignKey(identity: TestIdentity): string {
     return signRawToken(
-      { sub: identity.id, email: identity.email, role: identity.role },
+      { sub: identity.id, email: identity.email, role: identity.role, firstName: identity.firstName, lastName: identity.lastName },
       { secret: 'a-different-key-that-is-also-long-enough-to-be-accepted' },
     );
   }

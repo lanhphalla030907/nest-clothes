@@ -646,6 +646,15 @@ export type Order = Prisma.OrderModel
  */
 export type DeliveryAssignment = Prisma.DeliveryAssignmentModel
 /**
+ * Model PosSaleIdempotency
+ * Idempotency record for POS checkout requests.
+ * 
+ * The unique (idempotency_key, cashier_id) pair enforces DB-level idempotency:
+ * the same cashier retrying the same request returns the original completed sale,
+ * while the same key with a different payload is rejected as a conflict.
+ */
+export type PosSaleIdempotency = Prisma.PosSaleIdempotencyModel
+/**
  * Model CheckoutQuote
  * A short-lived, server-calculated checkout offer. The immutable snapshots bind
  * the accepted amount to the cart, address, provider, and delivery eligibility.

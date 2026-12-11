@@ -15,6 +15,7 @@ enum Role {
   ADMIN
   DELIVERY_MANAGER
   DELIVERY_STAFF
+  CASHIER
 }
 
 enum RefreshRotationStatus {
@@ -87,6 +88,7 @@ model User {
   /// Role changes this administrator made for other users.
   roleChangesMade     UserRoleChange[] @relation("RoleChangeActor")
   inventoryMovementsCreated InventoryMovement[] @relation("InventoryMovementsCreatedBy")
+  posSaleIdempotencies PosSaleIdempotency[] @relation("PosSaleIdempotencyCashier")
 
   @@index([status])
   @@index([role])
@@ -878,6 +880,7 @@ enum InventoryMovementReason {
   ADJUSTMENT
   OTHER
   ORDER_FULFILLMENT
+  POS_SALE
 }
 
 model InventoryMovement {
@@ -1274,7 +1277,9 @@ model CodArea {
 /// written by server-side order services, never accepted from a client.
 model Order {
   id                       String   @id @default(uuid()) @db.Uuid
-  userId                   String   @map("user_id") @db.Uuid
+  /// The customer who placed the order. Null for walk-in POS sales created by an
+  /// authorised cashier with no customer account.
+  userId                   String?  @map("user_id") @db.Uuid
   orderNumber              String   @unique @map("order_number") @db.VarChar(30)
   status                   String   @db.VarChar(30)
   subtotal                 Decimal  @db.Decimal(12, 2)
@@ -1305,7 +1310,7 @@ model Order {
   createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  user                User                    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user                User?                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   items               OrderItem[]
   payments            Payment[]
   shippingProvider    ShippingProvider?       @relation(fields: [shippingProviderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -1321,6 +1326,8 @@ model Order {
   promotionUsages     PromotionUsage[]
   /// The single Telegram new-order alert queued for this order, if any.
   telegramOrderAlert  TelegramOrderAlert?
+  /// POS idempotency record for walk-in/cashier sales (at most one).
+  posSaleIdempotency  PosSaleIdempotency?
 
   // Serves `GET /orders` — "this user's orders, newest first" — and matches the
   // query's `ORDER BY` column for column, so the listing walks the index instead
@@ -1401,6 +1408,29 @@ model DeliveryAssignment {
   @@map("delivery_assignments")
 }
 
+
+/// Idempotency record for POS checkout requests.
+///
+/// The unique (idempotency_key, cashier_id) pair enforces DB-level idempotency:
+/// the same cashier retrying the same request returns the original completed sale,
+/// while the same key with a different payload is rejected as a conflict.
+model PosSaleIdempotency {
+  id             String   @id @default(uuid()) @db.Uuid
+  idempotencyKey String   @map("idempotency_key") @db.VarChar(100)
+  cashierId      String   @map("cashier_id") @db.Uuid
+  requestHash    String   @map("request_hash") @db.VarChar(64)
+  orderId        String?  @unique @map("order_id") @db.Uuid
+  status         String   @default("PENDING") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  cashier User  @relation("PosSaleIdempotencyCashier", fields: [cashierId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([idempotencyKey, cashierId])
+  @@index([cashierId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("pos_sale_idempotencies")
+}
 /// A short-lived, server-calculated checkout offer. The immutable snapshots bind
 /// the accepted amount to the cart, address, provider, and delivery eligibility.
 model CheckoutQuote {

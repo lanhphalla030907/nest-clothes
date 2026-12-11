@@ -1,6 +1,6 @@
 // query-inventory.ts
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma/client.js';
+import { PrismaClient, type Payment, type Order } from './generated/prisma/client.js';
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
@@ -131,7 +131,7 @@ async function main() {
       let reason = '';
 
       if (order.status === 'PENDING') {
-        const hasPaidPayment = order.payments.some(p => p.status === 'PAID');
+        const hasPaidPayment = order.payments.some((p: Payment) => p.status === 'PAID');
         if (!hasPaidPayment) {
           holdsReservation = true;
           reason = 'PENDING order without verified payment';

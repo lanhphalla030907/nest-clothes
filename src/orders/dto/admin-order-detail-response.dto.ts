@@ -25,7 +25,7 @@ import {
  */
 export class AdminOrderDetailResponseDto {
   id: string;
-  userId: string;
+  userId: string | null;
   orderNumber: string;
   status: OrderStatus;
   subtotal: string;

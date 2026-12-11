@@ -510,7 +510,6 @@ export class FinanceRepository {
           o."discount_amount",
           o."total_amount",
           o."created_at",
-          lda."delivered_at",
           cct."collected_amount" AS cod_collected_amount,
           cct."collected_at" AS cod_collected_at,
           cct."currency" AS cod_collection_currency,
@@ -562,8 +561,15 @@ export class FinanceRepository {
             )
           ) AS booked_sale,
           (
-            o."status" = 'DELIVERED' AND lda."delivered_at" IS NOT NULL
+            o."status" = 'DELIVERED'
+            AND COALESCE(lda."delivered_at", cct."collected_at", pt."online_paid_at", o."created_at") IS NOT NULL
           ) AS delivered_sale,
+          COALESCE(
+            lda."delivered_at",
+            cct."collected_at",
+            pt."online_paid_at",
+            o."created_at"
+          ) AS delivered_at,
           COALESCE(
             cct."collected_at",
             pt."online_paid_at",

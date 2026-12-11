@@ -154,7 +154,7 @@ export class TelegramOrderAlertsService implements OnModuleInit, OnModuleDestroy
     currency: string;
     paymentMethod: string | null;
     createdAt: Date;
-    user: { firstName: string; lastName: string };
+    user: { firstName: string; lastName: string } | null;
     items: Array<{
       productName: string;
       variantOptionsSnapshot: unknown;
@@ -164,8 +164,9 @@ export class TelegramOrderAlertsService implements OnModuleInit, OnModuleDestroy
     payments: Array<{ status: string; createdAt: Date }>;
   }): TelegramOrderAlertPayload {
     const customerName =
-      ((source.user.firstName ?? '') + ' ' + (source.user.lastName ?? '')).trim() ||
-      'Customer';
+      (source.user
+        ? ((source.user.firstName ?? '') + ' ' + (source.user.lastName ?? '')).trim()
+        : '') || (source.user === null ? 'Walk-in Customer' : 'Customer');
     const items: TelegramOrderAlertItemPayload[] = source.items.map((item) => ({
       productName: item.productName,
       variantDetails: formatVariantDetails(item.variantOptionsSnapshot),
