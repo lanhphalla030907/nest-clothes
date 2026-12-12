@@ -141,7 +141,15 @@ export class UsersRepository {
     });
   }
 
-  /** Returns one bounded admin page and its matching total. */
+  /**
+   * Returns one bounded admin page and its matching total.
+   *
+   * Search is server-side. Every whitespace-separated term must match at least
+   * one of first name, last name or email, so a full name such as
+   * "Grace Hopper" matches the person whose first and last names are those
+   * words, while a single word or an email address still works on its own.
+   * The same `where` feeds the count, keeping page contents and totals in sync.
+   */
   async findAdminPage(
     filters: {
       page: number;
@@ -151,17 +159,21 @@ export class UsersRepository {
       search?: string;
     },
   ): Promise<{ items: User[]; total: number }> {
+    const searchTerms =
+      filters.search?.trim().split(/\s+/).filter(Boolean) ?? [];
     const where: Prisma.UserWhereInput = {
       ...(filters.role === undefined ? {} : { role: filters.role }),
       ...(filters.status === undefined ? {} : { status: filters.status }),
-      ...(filters.search === undefined || filters.search === ''
+      ...(searchTerms.length === 0
         ? {}
         : {
-            OR: [
-              { firstName: { contains: filters.search, mode: 'insensitive' } },
-              { lastName: { contains: filters.search, mode: 'insensitive' } },
-              { email: { contains: filters.search, mode: 'insensitive' } },
-            ],
+            AND: searchTerms.map((term) => ({
+              OR: [
+                { firstName: { contains: term, mode: 'insensitive' } },
+                { lastName: { contains: term, mode: 'insensitive' } },
+                { email: { contains: term, mode: 'insensitive' } },
+              ],
+            })),
           }),
     };
     const skip = (filters.page - 1) * filters.limit;

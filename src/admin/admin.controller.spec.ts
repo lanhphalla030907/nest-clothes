@@ -15,6 +15,7 @@ import { AdminController } from './admin.controller.js';
 
 const ADMIN_ID = 'a1b2c3d4-e5f6-4f70-8a9b-0c1d2e3f4a5b';
 const CUSTOMER_ID = 'b2c3d4e5-f6a7-4b81-9c0d-1e2f3a4b5c6d';
+const CASHIER_ID = 'e5f6a7b8-c9d0-4e14-a0b1-2c3d4e5f6a7b';
 const SUBJECT_ID = 'c3d4e5f6-a7b8-4c92-8d1e-2f3a4b5c6d7e';
 const UNKNOWN_ID = 'd4e5f6a7-b8c9-4d03-9e2f-3a4b5c6d7e8f';
 
@@ -119,11 +120,22 @@ describe('AdminController (HTTP)', () => {
       id: ADMIN_ID,
       email: 'root@example.test',
       role: Role.ADMIN,
+      firstName: 'Root',
+      lastName: 'Admin',
     });
     identities.register({
       id: CUSTOMER_ID,
       email: 'ada@example.test',
       role: Role.CUSTOMER,
+      firstName: 'Ada',
+      lastName: 'Customer',
+    });
+    identities.register({
+      id: CASHIER_ID,
+      email: 'cashier@example.test',
+      role: Role.CASHIER,
+      firstName: 'Casey',
+      lastName: 'Cashier',
     });
 
     const module: TestingModule = await Test.createTestingModule({
@@ -391,11 +403,41 @@ describe('AdminController (HTTP)', () => {
     });
   });
 
+  it('forwards the trimmed search term, role filter and page bounds', async () => {
+    const res = await get(
+      '/admin/users?page=2&limit=5&role=CASHIER&search=%20Grace%20Hopper%20',
+      ADMIN_ID,
+    );
+
+    expect(res.status).toBe(HttpStatus.OK);
+    expect(usersService.findPage).toHaveBeenCalledWith({
+      page: 2,
+      limit: 5,
+      role: Role.CASHIER,
+      search: 'Grace Hopper',
+    });
+  });
+
   it('refuses a non-admin callers from listing users', async () => {
     const res = await get('/admin/users', CUSTOMER_ID);
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN);
     expect(usersService.findPage).not.toHaveBeenCalled();
+  });
+
+  it('refuses a CASHIER from listing users or changing a role', async () => {
+    const list = await get('/admin/users', CASHIER_ID);
+    expect(list.status).toBe(HttpStatus.FORBIDDEN);
+
+    const change = await patch(
+      `/admin/users/${SUBJECT_ID}/role`,
+      { role: Role.ADMIN },
+      CASHIER_ID,
+    );
+    expect(change.status).toBe(HttpStatus.FORBIDDEN);
+
+    expect(usersService.findPage).not.toHaveBeenCalled();
+    expect(usersService.changeRole).not.toHaveBeenCalled();
   });
 
   it('lets an admin assign ADMIN to another user', async () => {
@@ -415,6 +457,21 @@ describe('AdminController (HTTP)', () => {
     const text = await res.text();
     expect(text).not.toContain('passwordHash');
     expect(JSON.parse(text)).toMatchObject({ id: SUBJECT_ID, role: Role.ADMIN });
+  });
+
+  it('lets an admin assign CASHIER to another user', async () => {
+    const res = await patch(
+      `/admin/users/${SUBJECT_ID}/role`,
+      { role: Role.CASHIER },
+      ADMIN_ID,
+    );
+
+    expect(res.status).toBe(HttpStatus.OK);
+    expect(usersService.changeRole).toHaveBeenCalledWith(
+      ADMIN_ID,
+      SUBJECT_ID,
+      Role.CASHIER,
+    );
   });
 
   it('refuses a customer trying to assign a role', async () => {

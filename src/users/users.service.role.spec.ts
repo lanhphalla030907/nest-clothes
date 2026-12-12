@@ -98,6 +98,53 @@ describe('UsersService.changeRole', () => {
     );
   });
 
+  it('assigns CASHIER and records the change', async () => {
+    const target = buildUser();
+    repository.findById.mockResolvedValue(target);
+    repository.updateRole.mockResolvedValue({ ...target, role: Role.CASHIER });
+
+    const result = await service.changeRole(ADMIN_ID, TARGET_ID, Role.CASHIER);
+
+    expect(result).toMatchObject({ id: TARGET_ID, role: Role.CASHIER });
+    expect(repository.updateRole).toHaveBeenCalledWith(
+      TARGET_ID,
+      Role.CASHIER,
+      tx,
+    );
+    expect(repository.recordRoleChange).toHaveBeenCalledWith(
+      {
+        actorId: ADMIN_ID,
+        targetUserId: TARGET_ID,
+        previousRole: Role.CUSTOMER,
+        newRole: Role.CASHIER,
+      },
+      tx,
+    );
+  });
+
+  it('changes a CASHIER to another permitted role', async () => {
+    const target = buildUser({ role: Role.CASHIER });
+    repository.findById.mockResolvedValue(target);
+    repository.updateRole.mockResolvedValue({
+      ...target,
+      role: Role.DELIVERY_STAFF,
+    });
+
+    await expect(
+      service.changeRole(ADMIN_ID, TARGET_ID, Role.DELIVERY_STAFF),
+    ).resolves.toMatchObject({ role: Role.DELIVERY_STAFF });
+
+    expect(repository.recordRoleChange).toHaveBeenCalledWith(
+      {
+        actorId: ADMIN_ID,
+        targetUserId: TARGET_ID,
+        previousRole: Role.CASHIER,
+        newRole: Role.DELIVERY_STAFF,
+      },
+      tx,
+    );
+  });
+
   it('never lets a caller change their own role', async () => {
     await expect(
       service.changeRole(ADMIN_ID, ADMIN_ID, Role.CUSTOMER),

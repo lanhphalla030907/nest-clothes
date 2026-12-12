@@ -1,4 +1,6 @@
 import type {
+  CollectedRevenueChannel,
+  CollectedRevenueMethod,
   FinanceBasis,
   FinanceRankingMetric,
   FinanceTrendGranularity,
@@ -148,4 +150,74 @@ export interface ProductRankingsResponse {
 export interface CashReconciliationResponse {
   range: FinanceRangeResponse;
   byCurrency: CashReconciliationCurrency[];
+}
+
+/**
+ * The reporting window for collected revenue.
+ *
+ * There is deliberately no `basis`: collected revenue is measured by when the
+ * money moved (`payments.paid_at` or `cod_collections.collected_at`), not by an
+ * accrual policy.
+ */
+export interface CollectedRevenueRangeResponse {
+  from: string;
+  to: string;
+  timezone: string;
+  currency?: string;
+}
+
+/** One payment method inside a sales channel. */
+export interface CollectedRevenuePaymentMethod {
+  channel: CollectedRevenueChannel;
+  method: CollectedRevenueMethod;
+  collected: string;
+  orderCount: number;
+}
+
+/** Collected money and qualifying orders for one currency. */
+export interface CollectedRevenueCurrency {
+  currency: string;
+  totalCollected: string;
+  orderCount: number;
+  online: {
+    collected: string;
+    orderCount: number;
+  };
+  pos: {
+    collected: string;
+    orderCount: number;
+  };
+  /**
+   * Only methods with at least one qualifying transaction are returned, so an
+   * empty POS card terminal does not appear as a zero row.
+   */
+  paymentMethods: CollectedRevenuePaymentMethod[];
+}
+
+export interface CollectedRevenueResponse {
+  range: CollectedRevenueRangeResponse;
+  byCurrency: CollectedRevenueCurrency[];
+}
+
+/** One reporting bucket in the collected-revenue trend. */
+export interface CollectedRevenueTrendBucket {
+  period: string;
+  totalCollected: string;
+  orderCount: number;
+  onlineCollected: string;
+  onlineOrderCount: number;
+  posCollected: string;
+  posOrderCount: number;
+}
+
+export interface CollectedRevenueTrendSeries {
+  currency: string;
+  buckets: CollectedRevenueTrendBucket[];
+}
+
+export interface CollectedRevenueTrendResponse {
+  range: CollectedRevenueRangeResponse;
+  granularity: FinanceTrendGranularity;
+  timezone: string;
+  series: CollectedRevenueTrendSeries[];
 }

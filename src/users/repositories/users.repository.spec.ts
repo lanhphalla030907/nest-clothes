@@ -1,15 +1,22 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { Role } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersRepository } from './users.repository.js';
 
 describe('UsersRepository', () => {
   let repository: UsersRepository;
   let findUnique: ReturnType<typeof vi.fn>;
+  let findMany: ReturnType<typeof vi.fn>;
+  let count: ReturnType<typeof vi.fn>;
+  let transaction: ReturnType<typeof vi.fn>;
   let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     findUnique = vi.fn();
+    findMany = vi.fn();
+    count = vi.fn();
+    transaction = vi.fn();
     create = vi.fn();
     update = vi.fn();
 
@@ -18,12 +25,23 @@ describe('UsersRepository', () => {
         UsersRepository,
         {
           provide: PrismaService,
-          useValue: { user: { findUnique, create, update } },
+          useValue: {
+            user: { findUnique, findMany, count, create, update },
+            $transaction: transaction,
+          },
         },
       ],
     }).compile();
 
     repository = module.get<UsersRepository>(UsersRepository);
+  });
+
+  const searchTermFilter = (term: string) => ({
+    OR: [
+      { firstName: { contains: term, mode: 'insensitive' } },
+      { lastName: { contains: term, mode: 'insensitive' } },
+      { email: { contains: term, mode: 'insensitive' } },
+    ],
   });
 
   it('should be defined', () => {
@@ -72,6 +90,78 @@ describe('UsersRepository', () => {
     expect(update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
       data: { lastLoginAt },
+    });
+  });
+
+  describe('findAdminPage', () => {
+    beforeEach(() => {
+      findMany.mockResolvedValue([]);
+      count.mockResolvedValue(0);
+      transaction.mockImplementation(
+        async (operations: Promise<unknown>[]) => Promise.all(operations),
+      );
+    });
+
+    it('searches each whitespace-separated term across name and email', async () => {
+      await repository.findAdminPage({
+        page: 2,
+        limit: 5,
+        role: Role.CASHIER,
+        search: '  Grace   Hopper ',
+      });
+
+      const expectedWhere = {
+        role: Role.CASHIER,
+        AND: [searchTermFilter('Grace'), searchTermFilter('Hopper')],
+      };
+
+      expect(findMany).toHaveBeenCalledWith({
+        where: expectedWhere,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        skip: 5,
+        take: 5,
+      });
+      // Totals must be counted with the exact same predicate as the rows.
+      expect(count).toHaveBeenCalledWith({ where: expectedWhere });
+    });
+
+    it('matches an email address and keeps the pagination metadata bounds', async () => {
+      await repository.findAdminPage({
+        page: 1,
+        limit: 10,
+        search: 'grace@example.test',
+      });
+
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { AND: [searchTermFilter('grace@example.test')] },
+          skip: 0,
+          take: 10,
+        }),
+      );
+    });
+
+    it('ignores a blank search and combines the role and status filters', async () => {
+      await repository.findAdminPage({
+        page: 3,
+        limit: 25,
+        role: Role.DELIVERY_STAFF,
+        status: 'INACTIVE',
+        search: '   ',
+      });
+
+      const expectedWhere = {
+        role: Role.DELIVERY_STAFF,
+        status: 'INACTIVE',
+      };
+
+      expect(findMany).toHaveBeenCalledWith({
+        where: expectedWhere,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        skip: 50,
+        take: 25,
+      });
+      expect(count).toHaveBeenCalledWith({ where: expectedWhere });
     });
   });
 });
