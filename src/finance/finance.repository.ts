@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import {
   FREE_SHIPPING_DISCOUNT_TYPE,
+  ONLINE_PAYMENT_PROVIDER,
+  POS_COLLECTED_PAYMENT_METHODS,
+  POS_PAYMENT_PROVIDER,
+  POS_QR_PAYMENT_PROVIDER,
   type FinanceProductSortBy,
   type FinanceRankingMetric,
   type FinanceSortOrder,
@@ -100,6 +104,44 @@ export interface FinanceCashRow {
   cod_receivable_orders: Count;
   unpaid_online_orders: Count;
   delivered_orders: Count;
+}
+
+/**
+ * One currency's collected revenue, split by sales channel.
+ *
+ * A row is only returned when at least one qualifying transaction exists in the
+ * currency, so a currency with no money movement is absent rather than a set of
+ * zeroes.
+ */
+export interface CollectedRevenueSummaryRow {
+  currency: string;
+  total_collected: Numeric;
+  order_count: Count;
+  online_collected: Numeric;
+  online_order_count: Count;
+  pos_collected: Numeric;
+  pos_order_count: Count;
+}
+
+/** One persisted payment method inside a sales channel. */
+export interface CollectedRevenueMethodRow {
+  currency: string;
+  channel: string;
+  method: string;
+  collected: Numeric;
+  order_count: Count;
+}
+
+/** One reporting bucket in the collected-revenue trend. */
+export interface CollectedRevenueTrendRow {
+  currency: string;
+  period: string;
+  total_collected: Numeric;
+  order_count: Count;
+  online_collected: Numeric;
+  online_order_count: Count;
+  pos_collected: Numeric;
+  pos_order_count: Count;
 }
 
 export interface ProductProfitFilters extends ResolvedFinanceRange {
@@ -433,6 +475,211 @@ export class FinanceRepository {
       LEFT JOIN delivered_revenue dr ON dr."currency" = ct."currency"
       ORDER BY ct."currency"
     `);
+  }
+
+  /**
+   * Collected money per currency and sales channel.
+   *
+   * `total_collected` is the sum over the one shared qualifying-transaction CTE,
+   * so the total is exactly online plus POS for the same window. Counts are
+   * distinct orders: a duplicate PAID attempt or a COD collection linked to a
+   * payment cannot add a second order.
+   */
+  async getCollectedRevenueSummary(
+    filters: ResolvedFinanceRange,
+  ): Promise<CollectedRevenueSummaryRow[]> {
+    return this.prisma.$queryRaw<CollectedRevenueSummaryRow[]>(Prisma.sql`
+      WITH ${this.collectedRevenueCtes(filters)}
+      SELECT
+        qt."currency",
+        COALESCE(SUM(qt."amount"), 0) AS total_collected,
+        COUNT(DISTINCT qt."order_id") AS order_count,
+        COALESCE(SUM(qt."amount") FILTER (
+          WHERE qt."channel" = 'ONLINE'
+        ), 0) AS online_collected,
+        COUNT(DISTINCT qt."order_id") FILTER (
+          WHERE qt."channel" = 'ONLINE'
+        ) AS online_order_count,
+        COALESCE(SUM(qt."amount") FILTER (
+          WHERE qt."channel" = 'POS'
+        ), 0) AS pos_collected,
+        COUNT(DISTINCT qt."order_id") FILTER (
+          WHERE qt."channel" = 'POS'
+        ) AS pos_order_count
+      FROM qualifying_transactions qt
+      GROUP BY qt."currency"
+      ORDER BY qt."currency"
+    `);
+  }
+
+  /**
+   * Collected money per persisted payment method.
+   *
+   * Grouping by `(channel, method)` keeps the physical POS methods separate from
+   * the online providers. A method with no qualifying transaction is absent.
+   */
+  async getCollectedRevenuePaymentMethods(
+    filters: ResolvedFinanceRange,
+  ): Promise<CollectedRevenueMethodRow[]> {
+    return this.prisma.$queryRaw<CollectedRevenueMethodRow[]>(Prisma.sql`
+      WITH ${this.collectedRevenueCtes(filters)}
+      SELECT
+        qt."currency",
+        qt."channel",
+        qt."method",
+        COALESCE(SUM(qt."amount"), 0) AS collected,
+        COUNT(DISTINCT qt."order_id") AS order_count
+      FROM qualifying_transactions qt
+      GROUP BY qt."currency", qt."channel", qt."method"
+      ORDER BY qt."currency", qt."channel", qt."method"
+    `);
+  }
+
+  /**
+   * Collected money grouped by reporting period and currency.
+   *
+   * The bucket boundary is `Asia/Phnom_Penh`, matching every other finance
+   * trend, and the event time is the moment the money moved.
+   */
+  async getCollectedRevenueTrend(
+    filters: TrendFilters,
+  ): Promise<CollectedRevenueTrendRow[]> {
+    return this.prisma.$queryRaw<CollectedRevenueTrendRow[]>(Prisma.sql`
+      WITH ${this.collectedRevenueCtes(filters)}
+      SELECT
+        qt."currency",
+        to_char(
+          date_trunc(
+            ${filters.granularity},
+            qt."event_at" AT TIME ZONE 'Asia/Phnom_Penh'
+          ),
+          'YYYY-MM-DD'
+        ) AS period,
+        COALESCE(SUM(qt."amount"), 0) AS total_collected,
+        COUNT(DISTINCT qt."order_id") AS order_count,
+        COALESCE(SUM(qt."amount") FILTER (
+          WHERE qt."channel" = 'ONLINE'
+        ), 0) AS online_collected,
+        COUNT(DISTINCT qt."order_id") FILTER (
+          WHERE qt."channel" = 'ONLINE'
+        ) AS online_order_count,
+        COALESCE(SUM(qt."amount") FILTER (
+          WHERE qt."channel" = 'POS'
+        ), 0) AS pos_collected,
+        COUNT(DISTINCT qt."order_id") FILTER (
+          WHERE qt."channel" = 'POS'
+        ) AS pos_order_count
+      FROM qualifying_transactions qt
+      GROUP BY qt."currency", period
+      ORDER BY qt."currency", period
+    `);
+  }
+
+  /**
+   * The single qualifying-transaction set shared by the collected-revenue
+   * summary, breakdown and trend.
+   *
+   * Online (`ONLINE`):
+   * - `ABA_PAYWAY` — only a `PAID` attempt. Duplicate PAID attempts collapse to
+   *   the earliest one per order. An order with a COD collection is not counted
+   *   again as an online payment.
+   * - `COD` — only a persisted `cod_collections` row, dated by `collected_at`.
+   *
+   * Physical store (`POS`):
+   * - `CASH` and `CARD_TERMINAL` — only a `PAID` payment recorded under the
+   *   store's `POS` provider, dated by `paid_at`.
+   * - `QR_CODE` — only a `PAID` payment recorded under the manual ABA Merchant
+   *   provider (`ABA`, deliberately not `ABA_PAYWAY`), dated by the cashier's
+   *   confirmation time. LOMOR does not verify this automatically.
+   * A failed or unconfirmed attempt is never cash. The channel is fixed by the
+   * POS order marker, so no POS payment is reclassified as online.
+   *
+   * Cancelled orders are excluded from both channels. A POS order is never
+   * reclassified as online even if a stray COD row exists for it.
+   */
+  private collectedRevenueCtes(filters: ResolvedFinanceRange): Prisma.Sql {
+    const currencyFilter = filters.currency
+      ? Prisma.sql`AND qt."currency" = ${filters.currency}`
+      : Prisma.empty;
+    const posMethods = Prisma.join(
+      POS_COLLECTED_PAYMENT_METHODS.map((method) => Prisma.sql`${method}`),
+      ', ',
+    );
+
+    return Prisma.sql`
+      qualifying_transactions AS (
+        SELECT * FROM (
+          SELECT
+            'ONLINE'::text AS channel,
+            'ABA_PAYWAY'::text AS method,
+            p."order_id",
+            p."currency",
+            p."amount",
+            p."paid_at" AS event_at
+          FROM (
+            SELECT DISTINCT ON (sp."order_id") sp.*
+            FROM "payments" sp
+            WHERE sp."status" = 'PAID'
+              AND sp."provider" = ${ONLINE_PAYMENT_PROVIDER}
+              AND sp."paid_at" >= ${filters.fromUtc}
+              AND sp."paid_at" < ${filters.toExclusiveUtc}
+            ORDER BY sp."order_id", sp."paid_at" ASC, sp."id" ASC
+          ) p
+          JOIN "orders" o ON o."id" = p."order_id"
+          WHERE o."status" <> 'CANCELLED'
+            AND o."shipping_provider_code" IS DISTINCT FROM 'POS'
+            AND NOT EXISTS (
+              SELECT 1
+              FROM "cod_collections" cc
+              WHERE cc."order_id" = p."order_id"
+            )
+          UNION ALL
+          SELECT
+            'ONLINE'::text AS channel,
+            'COD'::text AS method,
+            cc."order_id",
+            cc."currency",
+            cc."amount",
+            cc."collected_at" AS event_at
+          FROM "cod_collections" cc
+          JOIN "orders" o ON o."id" = cc."order_id"
+          WHERE cc."collected_at" >= ${filters.fromUtc}
+            AND cc."collected_at" < ${filters.toExclusiveUtc}
+            AND o."status" <> 'CANCELLED'
+            AND o."shipping_provider_code" IS DISTINCT FROM 'POS'
+          UNION ALL
+          SELECT
+            'POS'::text AS channel,
+            sp."payment_method"::text AS method,
+            sp."order_id",
+            sp."currency",
+            sp."amount",
+            sp."paid_at" AS event_at
+          FROM (
+            SELECT DISTINCT ON (pp."order_id") pp.*
+            FROM "payments" pp
+            WHERE pp."status" = 'PAID'
+              AND (
+                (
+                  pp."provider" = ${POS_PAYMENT_PROVIDER}
+                  AND pp."payment_method" IN (${posMethods})
+                )
+                OR (
+                  pp."provider" = ${POS_QR_PAYMENT_PROVIDER}
+                  AND pp."payment_method" = 'QR_CODE'
+                )
+              )
+              AND pp."paid_at" >= ${filters.fromUtc}
+              AND pp."paid_at" < ${filters.toExclusiveUtc}
+            ORDER BY pp."order_id", pp."paid_at" ASC, pp."id" ASC
+          ) sp
+          JOIN "orders" o ON o."id" = sp."order_id"
+          WHERE o."status" <> 'CANCELLED'
+            AND o."shipping_provider_code" = 'POS'
+        ) qt
+        WHERE true ${currencyFilter}
+      )
+    `;
   }
 
   /**

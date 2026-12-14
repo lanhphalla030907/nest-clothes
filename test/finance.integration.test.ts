@@ -9,6 +9,8 @@ import { ProductProfitQueryDto } from '../src/finance/dto/product-profit-query.d
 import { RankingsQueryDto } from '../src/finance/dto/rankings-query.dto.js';
 import { RevenueTrendQueryDto } from '../src/finance/dto/revenue-trend-query.dto.js';
 import { CashReconciliationQueryDto } from '../src/finance/dto/cash-reconciliation-query.dto.js';
+import { CollectedRevenueQueryDto } from '../src/finance/dto/collected-revenue-query.dto.js';
+import { CollectedRevenueTrendQueryDto } from '../src/finance/dto/collected-revenue-trend-query.dto.js';
 import { FinanceRepository } from '../src/finance/finance.repository.js';
 import { FinanceService } from '../src/finance/finance.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -88,6 +90,8 @@ interface OrderFixture {
   shippingFee?: string;
   discountAmount?: string;
   createdAt?: Date;
+  /** Marks a physical-store POS sale, whose provider code is `POS`. */
+  pos?: boolean;
 }
 
 async function createOrder(fixture: OrderFixture): Promise<string> {
@@ -105,7 +109,9 @@ async function createOrder(fixture: OrderFixture): Promise<string> {
       currency: fixture.currency ?? 'USD',
       paymentMethod,
       shippingProviderId,
-      shippingProviderCode: `FIN-SHIP-${run}`.toUpperCase(),
+      shippingProviderCode: fixture.pos
+        ? 'POS'
+        : `FIN-SHIP-${run}`.toUpperCase(),
       shippingProviderName: 'Finance Shipping',
       ...(isCod
         ? {
@@ -193,14 +199,37 @@ async function createPayment(
   return payment.id;
 }
 
+async function createPosPayment(
+  orderId: string,
+  amount: string,
+  currency: string,
+  method: string,
+  paidAt: Date,
+  status = 'PAID',
+  provider = 'POS',
+): Promise<void> {
+  await prisma.payment.create({
+    data: {
+      orderId,
+      provider,
+      transactionId: randomUUID().replace(/-/g, '').slice(0, 20),
+      status,
+      amount,
+      currency,
+      paymentMethod: method,
+      providerReference: provider === 'ABA' ? `ABA-REF-${orderId.slice(0, 8)}` : `POS:${orderId}`,
+      paidAt: status === 'PAID' ? paidAt : null,
+    },
+  });
+}
+
 async function createCollection(
   orderId: string,
   amount: string,
   currency: string,
   collectedAt: Date,
   paymentId?: string,
-): Promise<void> {
-  await prisma.codCollection.create({
+): Promise<void> {  await prisma.codCollection.create({
     data: {
       orderId,
       paymentId,
@@ -550,6 +579,214 @@ beforeAll(async () => {
   await createItem(n, { letter: 'N', unitPrice: '12.00', cost: '1.00' });
   await createPayment(n, '12.00', 'USD', new Date('2026-10-01T09:00:00.000Z'));
   await createDelivery(n, new Date('2026-09-30T17:00:00.000Z'));
+
+  // O — POS cash sale in October.
+  const o = await createOrder({
+    letter: 'O',
+    status: 'DELIVERED',
+    subtotal: '20.00',
+    totalAmount: '20.00',
+    paymentMethod: 'CASH',
+    pos: true,
+  });
+  await createPosPayment(
+    o,
+    '20.00',
+    'USD',
+    'CASH',
+    new Date('2026-10-02T05:00:00.000Z'),
+  );
+
+  // P — POS card-terminal sale in October.
+  const p = await createOrder({
+    letter: 'P',
+    status: 'DELIVERED',
+    subtotal: '40.00',
+    totalAmount: '40.00',
+    paymentMethod: 'CARD_TERMINAL',
+    pos: true,
+  });
+  await createPosPayment(
+    p,
+    '40.00',
+    'USD',
+    'CARD_TERMINAL',
+    new Date('2026-10-03T05:00:00.000Z'),
+  );
+
+  // Q — failed POS terminal attempt: never collected money.
+  const q = await createOrder({
+    letter: 'Q',
+    status: 'DELIVERED',
+    subtotal: '15.00',
+    totalAmount: '15.00',
+    paymentMethod: 'CARD_TERMINAL',
+    pos: true,
+  });
+  await createPosPayment(
+    q,
+    '15.00',
+    'USD',
+    'CARD_TERMINAL',
+    new Date('2026-10-04T05:00:00.000Z'),
+    'FAILED',
+  );
+
+  // R — POS cash on a cancelled sale: not collected revenue.
+  const r = await createOrder({
+    letter: 'R',
+    status: 'CANCELLED',
+    subtotal: '10.00',
+    totalAmount: '10.00',
+    paymentMethod: 'CASH',
+    pos: true,
+  });
+  await createPosPayment(
+    r,
+    '10.00',
+    'USD',
+    'CASH',
+    new Date('2026-10-05T05:00:00.000Z'),
+  );
+
+  // S — unconfirmed POS terminal payment: never collected money.
+  const s = await createOrder({
+    letter: 'S',
+    status: 'DELIVERED',
+    subtotal: '12.00',
+    totalAmount: '12.00',
+    paymentMethod: 'CARD_TERMINAL',
+    pos: true,
+  });
+  await createPosPayment(
+    s,
+    '12.00',
+    'USD',
+    'CARD_TERMINAL',
+    new Date('2026-10-06T05:00:00.000Z'),
+    'PENDING',
+  );
+
+  // August 2026 fixtures for POS QR_CODE (ABA) collected revenue verification.
+  // T — POS manual ABA Merchant QR sale in USD.
+  const t = await createOrder({
+    letter: 'T',
+    status: 'DELIVERED',
+    subtotal: '25.00',
+    totalAmount: '25.00',
+    paymentMethod: 'QR_CODE',
+    pos: true,
+  });
+  await createPosPayment(
+    t,
+    '25.00',
+    'USD',
+    'QR_CODE',
+    new Date('2026-08-02T05:00:00.000Z'),
+    'PAID',
+    'ABA',
+  );
+
+  // U — POS manual ABA Merchant QR sale in KHR (must remain separate from USD).
+  const u = await createOrder({
+    letter: 'U',
+    status: 'DELIVERED',
+    subtotal: '80000.00',
+    totalAmount: '80000.00',
+    currency: 'KHR',
+    paymentMethod: 'QR_CODE',
+    pos: true,
+  });
+  await createPosPayment(
+    u,
+    '80000.00',
+    'KHR',
+    'QR_CODE',
+    new Date('2026-08-02T06:00:00.000Z'),
+    'PAID',
+    'ABA',
+  );
+
+  // V — pending POS QR attempt: excluded.
+  const v = await createOrder({
+    letter: 'V',
+    status: 'DELIVERED',
+    subtotal: '15.00',
+    totalAmount: '15.00',
+    paymentMethod: 'QR_CODE',
+    pos: true,
+  });
+  await createPosPayment(
+    v,
+    '15.00',
+    'USD',
+    'QR_CODE',
+    new Date('2026-08-02T07:00:00.000Z'),
+    'PENDING',
+    'ABA',
+  );
+
+  // W — failed POS QR attempt: excluded.
+  const w = await createOrder({
+    letter: 'W',
+    status: 'DELIVERED',
+    subtotal: '18.00',
+    totalAmount: '18.00',
+    paymentMethod: 'QR_CODE',
+    pos: true,
+  });
+  await createPosPayment(
+    w,
+    '18.00',
+    'USD',
+    'QR_CODE',
+    new Date('2026-08-02T08:00:00.000Z'),
+    'FAILED',
+    'ABA',
+  );
+
+  // X — cancelled POS QR order: excluded even if payment is PAID.
+  const x = await createOrder({
+    letter: 'X',
+    status: 'CANCELLED',
+    subtotal: '30.00',
+    totalAmount: '30.00',
+    paymentMethod: 'QR_CODE',
+    pos: true,
+  });
+  await createPosPayment(
+    x,
+    '30.00',
+    'USD',
+    'QR_CODE',
+    new Date('2026-08-02T09:00:00.000Z'),
+    'PAID',
+    'ABA',
+  );
+
+  // Y — online ABA PayWay payment in August (stays ONLINE, distinct from POS QR_CODE).
+  const y = await createOrder({
+    letter: 'Y',
+    status: 'DELIVERED',
+    subtotal: '50.00',
+    totalAmount: '50.00',
+  });
+  await createPayment(y, '50.00', 'USD', new Date('2026-08-03T05:00:00.000Z'));
+
+  // Z — online COD collection in August (stays ONLINE).
+  const z = await createOrder({
+    letter: 'Z',
+    status: 'DELIVERED',
+    subtotal: '20.00',
+    totalAmount: '20.00',
+    paymentMethod: 'COD',
+  });
+  await createCollection(
+    z,
+    '20.00',
+    'USD',
+    new Date('2026-08-03T06:00:00.000Z'),
+  );
 }, 120_000);
 
 afterAll(async () => {
@@ -843,5 +1080,319 @@ describe('FinanceService (integration)', () => {
     ]);
     expect(boundaryUsd.buckets[0].netRevenue).toBe('11.00');
     expect(boundaryUsd.buckets[1].netRevenue).toBe('12.00');
+  });
+});
+
+describe('FinanceService collected revenue (integration)', () => {
+  const september = {
+    from: '2026-09-01',
+    to: '2026-09-30',
+    currency: 'USD',
+  };
+  const october = {
+    from: '2026-10-01',
+    to: '2026-10-31',
+    currency: 'USD',
+  };
+  const combined = {
+    from: '2026-09-01',
+    to: '2026-10-31',
+    currency: 'USD',
+  };
+
+  it('reports online ABA PayWay and COD collections without double counting', async () => {
+    const result = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, september),
+    );
+    const usd = result.byCurrency.find((row) => row.currency === 'USD')!;
+
+    // E is cancelled and excluded. G's duplicate PAID attempt is counted once,
+    // by its earliest attempt. H's linked PAID payment is counted as COD only.
+    expect(usd.totalCollected).toBe('471.00');
+    expect(usd.orderCount).toBe(9);
+    expect(usd.online).toEqual({ collected: '471.00', orderCount: 9 });
+    expect(usd.pos).toEqual({ collected: '0.00', orderCount: 0 });
+
+    expect(usd.paymentMethods).toEqual([
+      {
+        channel: 'ONLINE',
+        method: 'ABA_PAYWAY',
+        collected: '346.00',
+        orderCount: 6,
+      },
+      {
+        channel: 'ONLINE',
+        method: 'COD',
+        collected: '125.00',
+        orderCount: 3,
+      },
+    ]);
+    expect(
+      usd.paymentMethods.reduce((sum, row) => sum + Number(row.collected), 0),
+    ).toBe(Number(usd.totalCollected));
+  });
+
+  it('reports POS cash and card-terminal sales and excludes failed, pending and cancelled attempts', async () => {
+    const result = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, october),
+    );
+    const usd = result.byCurrency.find((row) => row.currency === 'USD')!;
+
+    // N's PayWay payment lands on 1 October in the reporting timezone.
+    expect(usd.totalCollected).toBe('72.00');
+    expect(usd.orderCount).toBe(3);
+    expect(usd.online).toEqual({ collected: '12.00', orderCount: 1 });
+    expect(usd.pos).toEqual({ collected: '60.00', orderCount: 2 });
+    expect(usd.paymentMethods).toEqual([
+      {
+        channel: 'ONLINE',
+        method: 'ABA_PAYWAY',
+        collected: '12.00',
+        orderCount: 1,
+      },
+      {
+        channel: 'POS',
+        method: 'CARD_TERMINAL',
+        collected: '40.00',
+        orderCount: 1,
+      },
+      {
+        channel: 'POS',
+        method: 'CASH',
+        collected: '20.00',
+        orderCount: 1,
+      },
+    ]);
+  });
+
+  it('keeps the total exactly equal to online plus POS across both channels', async () => {
+    const result = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, combined),
+    );
+    const usd = result.byCurrency.find((row) => row.currency === 'USD')!;
+
+    expect(usd.online.collected).toBe('483.00');
+    expect(usd.pos.collected).toBe('60.00');
+    expect(usd.totalCollected).toBe('543.00');
+    expect(usd.orderCount).toBe(12);
+    expect(usd.online.orderCount + usd.pos.orderCount).toBe(usd.orderCount);
+    expect(Number(usd.online.collected) + Number(usd.pos.collected)).toBe(
+      Number(usd.totalCollected),
+    );
+
+    const onlineMethods = usd.paymentMethods
+      .filter((row) => row.channel === 'ONLINE')
+      .reduce((sum, row) => sum + Number(row.collected), 0);
+    const posMethods = usd.paymentMethods
+      .filter((row) => row.channel === 'POS')
+      .reduce((sum, row) => sum + Number(row.collected), 0);
+    expect(onlineMethods).toBe(Number(usd.online.collected));
+    expect(posMethods).toBe(Number(usd.pos.collected));
+  });
+
+  it('never sums USD and KHR, and honours the currency filter', async () => {
+    const all = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, {
+        from: september.from,
+        to: september.to,
+      }),
+    );
+    expect(all.byCurrency.map((row) => row.currency)).toEqual([
+      'KHR',
+      'USD',
+    ]);
+    expect(
+      all.byCurrency.find((row) => row.currency === 'KHR')!.totalCollected,
+    ).toBe('40000.00');
+
+    const khr = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, { ...september, currency: 'KHR' }),
+    );
+    expect(khr.byCurrency).toHaveLength(1);
+    expect(khr.byCurrency[0].totalCollected).toBe('40000.00');
+    expect(khr.byCurrency[0].paymentMethods).toEqual([
+      {
+        channel: 'ONLINE',
+        method: 'ABA_PAYWAY',
+        collected: '40000.00',
+        orderCount: 1,
+      },
+    ]);
+  });
+
+  it('buckets the collected trend by the cash event in Asia/Phnom_Penh', async () => {
+    const result = await service.getCollectedRevenueTrend(
+      query(CollectedRevenueTrendQueryDto, {
+        ...september,
+        granularity: 'day',
+      }),
+    );
+    const usd = result.series.find((series) => series.currency === 'USD')!;
+    const byPeriod = new Map(
+      usd.buckets.map((bucket) => [bucket.period, bucket]),
+    );
+
+    expect(byPeriod.has('2026-10-01')).toBe(false);
+    expect(byPeriod.get('2026-09-08')).toMatchObject({
+      totalCollected: '70.00',
+      orderCount: 1,
+      onlineCollected: '70.00',
+      posCollected: '0.00',
+    });
+    expect(byPeriod.get('2026-09-12')).toMatchObject({
+      totalCollected: '50.00',
+      onlineCollected: '50.00',
+    });
+    expect(byPeriod.get('2026-09-18')).toMatchObject({
+      totalCollected: '45.00',
+      onlineCollected: '45.00',
+    });
+    expect(byPeriod.get('2026-09-30')!.totalCollected).toBe('11.00');
+
+    // Every bucket reconciles, and the daily buckets sum to the summary.
+    for (const bucket of usd.buckets) {
+      expect(
+        Number(bucket.onlineCollected) + Number(bucket.posCollected),
+      ).toBe(Number(bucket.totalCollected));
+    }
+    expect(
+      usd.buckets.reduce(
+        (sum, bucket) => sum + Number(bucket.totalCollected),
+        0,
+      ),
+    ).toBe(471);
+  });
+
+  it('splits the collected trend into online and POS series by month', async () => {
+    const result = await service.getCollectedRevenueTrend(
+      query(CollectedRevenueTrendQueryDto, {
+        ...combined,
+        granularity: 'month',
+      }),
+    );
+    const usd = result.series.find((series) => series.currency === 'USD')!;
+
+    expect(usd.buckets.map((bucket) => bucket.period)).toEqual([
+      '2026-09-01',
+      '2026-10-01',
+    ]);
+    expect(usd.buckets[0]).toMatchObject({
+      totalCollected: '471.00',
+      onlineCollected: '471.00',
+      posCollected: '0.00',
+      orderCount: 9,
+    });
+    expect(usd.buckets[1]).toMatchObject({
+      totalCollected: '72.00',
+      onlineCollected: '12.00',
+      onlineOrderCount: 1,
+      posCollected: '60.00',
+      posOrderCount: 2,
+      orderCount: 3,
+    });
+  });
+
+  it('returns an empty report rather than zero rows when no money moved', async () => {
+    const result = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, {
+        from: '2026-01-01',
+        to: '2026-01-31',
+        currency: 'USD',
+      }),
+    );
+
+    expect(result.byCurrency).toEqual([]);
+    expect(result.range).toEqual({
+      from: '2026-01-01',
+      to: '2026-01-31',
+      timezone: 'Asia/Phnom_Penh',
+      currency: 'USD',
+    });
+  });
+
+  it('classifies POS QR_CODE with provider ABA under POS, keeps online ABA_PAYWAY and COD unchanged, separates USD/KHR, and agrees across summary/breakdown/trend', async () => {
+    const august = {
+      from: '2026-08-01',
+      to: '2026-08-31',
+    };
+
+    const summary = await service.getCollectedRevenue(
+      query(CollectedRevenueQueryDto, august),
+    );
+
+    expect(summary.byCurrency.map((row) => row.currency)).toEqual([
+      'KHR',
+      'USD',
+    ]);
+
+    const khr = summary.byCurrency.find((row) => row.currency === 'KHR')!;
+    expect(khr.totalCollected).toBe('80000.00');
+    expect(khr.online).toEqual({ collected: '0.00', orderCount: 0 });
+    expect(khr.pos).toEqual({ collected: '80000.00', orderCount: 1 });
+    expect(khr.paymentMethods).toEqual([
+      {
+        channel: 'POS',
+        method: 'QR_CODE',
+        collected: '80000.00',
+        orderCount: 1,
+      },
+    ]);
+
+    const usd = summary.byCurrency.find((row) => row.currency === 'USD')!;
+    expect(usd.totalCollected).toBe('95.00');
+    expect(usd.orderCount).toBe(3);
+    expect(usd.online).toEqual({ collected: '70.00', orderCount: 2 });
+    expect(usd.pos).toEqual({ collected: '25.00', orderCount: 1 });
+    expect(usd.paymentMethods).toEqual([
+      {
+        channel: 'ONLINE',
+        method: 'ABA_PAYWAY',
+        collected: '50.00',
+        orderCount: 1,
+      },
+      {
+        channel: 'ONLINE',
+        method: 'COD',
+        collected: '20.00',
+        orderCount: 1,
+      },
+      {
+        channel: 'POS',
+        method: 'QR_CODE',
+        collected: '25.00',
+        orderCount: 1,
+      },
+    ]);
+
+    const trend = await service.getCollectedRevenueTrend(
+      query(CollectedRevenueTrendQueryDto, {
+        ...august,
+        granularity: 'day',
+      }),
+    );
+    const usdTrend = trend.series.find((s) => s.currency === 'USD')!;
+    expect(usdTrend.buckets).toEqual([
+      {
+        period: '2026-08-02',
+        totalCollected: '25.00',
+        orderCount: 1,
+        onlineCollected: '0.00',
+        onlineOrderCount: 0,
+        posCollected: '25.00',
+        posOrderCount: 1,
+      },
+      {
+        period: '2026-08-03',
+        totalCollected: '70.00',
+        orderCount: 2,
+        onlineCollected: '70.00',
+        onlineOrderCount: 2,
+        posCollected: '0.00',
+        posOrderCount: 0,
+      },
+    ]);
+    expect(
+      usdTrend.buckets.reduce((sum, b) => sum + Number(b.totalCollected), 0),
+    ).toBe(Number(usd.totalCollected));
   });
 });

@@ -4,6 +4,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Role } from '../generated/prisma/enums.js';
 import { CashReconciliationQueryDto } from './dto/cash-reconciliation-query.dto.js';
+import { CollectedRevenueQueryDto } from './dto/collected-revenue-query.dto.js';
+import { CollectedRevenueTrendQueryDto } from './dto/collected-revenue-trend-query.dto.js';
 import { FinanceQueryDto } from './dto/finance-query.dto.js';
 import { ProductProfitQueryDto } from './dto/product-profit-query.dto.js';
 import { RankingsQueryDto } from './dto/rankings-query.dto.js';
@@ -72,5 +74,25 @@ export class FinanceController {
   @Get('cash-reconciliation')
   cashReconciliation(@Query() query: CashReconciliationQueryDto) {
     return this.financeService.getCashReconciliation(query);
+  }
+
+  /**
+   * `GET /admin/finance/collected-revenue` — money actually collected by the
+   * online shop (ABA PayWay and COD) and the physical store POS (cash and card
+   * terminal), with a per-method breakdown. Dated by the cash event, so there is
+   * no revenue basis.
+   */
+  @Get('collected-revenue')
+  collectedRevenue(@Query() query: CollectedRevenueQueryDto) {
+    return this.financeService.getCollectedRevenue(query);
+  }
+
+  /**
+   * `GET /admin/finance/collected-revenue-trend` — online, POS and total
+   * collected money in `Asia/Phnom_Penh` day, week or month buckets.
+   */
+  @Get('collected-revenue-trend')
+  collectedRevenueTrend(@Query() query: CollectedRevenueTrendQueryDto) {
+    return this.financeService.getCollectedRevenueTrend(query);
   }
 }

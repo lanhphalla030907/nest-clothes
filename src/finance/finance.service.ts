@@ -1,19 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import type { CashReconciliationQueryDto } from './dto/cash-reconciliation-query.dto.js';
+import type { CollectedRevenueQueryDto } from './dto/collected-revenue-query.dto.js';
+import type { CollectedRevenueTrendQueryDto } from './dto/collected-revenue-trend-query.dto.js';
 import type { FinanceQueryDto } from './dto/finance-query.dto.js';
 import type { ProductProfitQueryDto } from './dto/product-profit-query.dto.js';
 import type { RankingsQueryDto } from './dto/rankings-query.dto.js';
 import type { RevenueTrendQueryDto } from './dto/revenue-trend-query.dto.js';
 import {
+  COLLECTED_REVENUE_CHANNELS,
+  COLLECTED_REVENUE_METHODS,
   FINANCE_DEFAULT_GRANULARITY,
   FINANCE_DEFAULT_PAGE_SIZE,
   FINANCE_DEFAULT_RANKING_LIMIT,
+  type CollectedRevenueChannel,
+  type CollectedRevenueMethod,
   type FinanceBasis,
   type FinanceRankingMetric,
   type FinanceTrendGranularity,
 } from './finance.constants.js';
 import {
   FinanceRepository,
+  type CollectedRevenueMethodRow,
+  type CollectedRevenueSummaryRow,
+  type CollectedRevenueTrendRow,
   type FinanceCashRow,
   type FinanceOverviewRow,
   type FinanceProductRow,
@@ -23,6 +32,12 @@ import {
 import type {
   CashReconciliationCurrency,
   CashReconciliationResponse,
+  CollectedRevenueCurrency,
+  CollectedRevenuePaymentMethod,
+  CollectedRevenueRangeResponse,
+  CollectedRevenueResponse,
+  CollectedRevenueTrendBucket,
+  CollectedRevenueTrendResponse,
   FinanceOverviewCurrency,
   FinanceOverviewResponse,
   FinanceRangeResponse,
@@ -165,11 +180,90 @@ export class FinanceService {
     };
   }
 
+  async getCollectedRevenue(
+    query: CollectedRevenueQueryDto,
+  ): Promise<CollectedRevenueResponse> {
+    const range = resolveFinanceRange(query);
+    const [summaryRows, methodRows] = await Promise.all([
+      this.repository.getCollectedRevenueSummary(range),
+      this.repository.getCollectedRevenuePaymentMethods(range),
+    ]);
+
+    const methodsByCurrency = new Map<
+      string,
+      CollectedRevenuePaymentMethod[]
+    >();
+    for (const row of methodRows) {
+      const method = this.mapCollectedMethod(row);
+      const methods = methodsByCurrency.get(row.currency);
+      if (methods) {
+        methods.push(method);
+      } else {
+        methodsByCurrency.set(row.currency, [method]);
+      }
+    }
+
+    return {
+      range: this.toCollectedRangeResponse(range),
+      byCurrency: summaryRows.map((row) =>
+        this.mapCollectedCurrency(row, methodsByCurrency.get(row.currency) ?? []),
+      ),
+    };
+  }
+
+  async getCollectedRevenueTrend(
+    query: CollectedRevenueTrendQueryDto,
+  ): Promise<CollectedRevenueTrendResponse> {
+    const range = resolveFinanceRange(query);
+    const granularity: FinanceTrendGranularity =
+      query.granularity ?? FINANCE_DEFAULT_GRANULARITY;
+    const rows = await this.repository.getCollectedRevenueTrend({
+      ...range,
+      granularity,
+    });
+
+    const series = new Map<string, CollectedRevenueTrendBucket[]>();
+    for (const row of rows) {
+      const bucket = this.mapCollectedTrendBucket(row);
+      const buckets = series.get(row.currency);
+      if (buckets) {
+        buckets.push(bucket);
+      } else {
+        series.set(row.currency, [bucket]);
+      }
+    }
+
+    return {
+      range: this.toCollectedRangeResponse(range),
+      granularity,
+      timezone: range.timezone,
+      series: [...series.entries()].map(([currency, buckets]) => ({
+        currency,
+        buckets,
+      })),
+    };
+  }
+
   private toRangeResponse(range: ResolvedFinanceRange): FinanceRangeResponse {
     return {
       from: range.from,
       to: range.to,
       basis: range.basis as FinanceBasis,
+      timezone: range.timezone,
+      ...(range.currency ? { currency: range.currency } : {}),
+    };
+  }
+
+  /**
+   * The collected-revenue window has no recognition basis: every figure is
+   * dated by the cash event, so echoing a `basis` would misdescribe the report.
+   */
+  private toCollectedRangeResponse(
+    range: ResolvedFinanceRange,
+  ): CollectedRevenueRangeResponse {
+    return {
+      from: range.from,
+      to: range.to,
       timezone: range.timezone,
       ...(range.currency ? { currency: range.currency } : {}),
     };
@@ -307,6 +401,65 @@ export class FinanceService {
         deliveredOrders: Number(row.delivered_orders),
       },
     };
+  }
+
+  private mapCollectedCurrency(
+    row: CollectedRevenueSummaryRow,
+    paymentMethods: CollectedRevenuePaymentMethod[],
+  ): CollectedRevenueCurrency {
+    return {
+      currency: row.currency,
+      totalCollected: serializeMoney(row.total_collected),
+      orderCount: Number(row.order_count),
+      online: {
+        collected: serializeMoney(row.online_collected),
+        orderCount: Number(row.online_order_count),
+      },
+      pos: {
+        collected: serializeMoney(row.pos_collected),
+        orderCount: Number(row.pos_order_count),
+      },
+      paymentMethods,
+    };
+  }
+
+  private mapCollectedMethod(
+    row: CollectedRevenueMethodRow,
+  ): CollectedRevenuePaymentMethod {
+    return {
+      channel: this.asCollectedChannel(row.channel),
+      method: this.asCollectedMethod(row.method),
+      collected: serializeMoney(row.collected),
+      orderCount: Number(row.order_count),
+    };
+  }
+
+  private mapCollectedTrendBucket(
+    row: CollectedRevenueTrendRow,
+  ): CollectedRevenueTrendBucket {
+    return {
+      period: row.period,
+      totalCollected: serializeMoney(row.total_collected),
+      orderCount: Number(row.order_count),
+      onlineCollected: serializeMoney(row.online_collected),
+      onlineOrderCount: Number(row.online_order_count),
+      posCollected: serializeMoney(row.pos_collected),
+      posOrderCount: Number(row.pos_order_count),
+    };
+  }
+
+  private asCollectedChannel(value: string): CollectedRevenueChannel {
+    if ((COLLECTED_REVENUE_CHANNELS as readonly string[]).includes(value)) {
+      return value as CollectedRevenueChannel;
+    }
+    throw new Error(`Unknown collected-revenue channel "${value}"`);
+  }
+
+  private asCollectedMethod(value: string): CollectedRevenueMethod {
+    if ((COLLECTED_REVENUE_METHODS as readonly string[]).includes(value)) {
+      return value as CollectedRevenueMethod;
+    }
+    throw new Error(`Unknown collected-revenue payment method "${value}"`);
   }
 
   /**

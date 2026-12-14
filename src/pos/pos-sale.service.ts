@@ -13,10 +13,11 @@ import { toMoneyString } from '../common/utils/money.js';
 import { calculateLineTotal, calculateOrderTotal, sumLineTotals } from '../orders/utils/order-money.js';
 import { OrderNumberGenerator } from '../orders/order-number.generator.js';
 import { OrderRepository } from '../orders/repositories/order.repository.js';
-import { CreatePosSaleDto, PosPaymentMethod } from './dto/create-pos-sale.dto.js';
+import { CreatePosSaleDto, PosPaymentMethod, PosPaymentProvider } from './dto/create-pos-sale.dto.js';
 
 const POS_ORDER_STATUS = 'DELIVERED';
-const POS_PAYMENT_PROVIDER = 'POS';
+const POS_PAYMENT_PROVIDER = PosPaymentProvider.POS;
+const POS_QR_PAYMENT_PROVIDER = PosPaymentProvider.ABA;
 const POS_CURRENCY = 'USD';
 const POS_PAYMENT_STATUS = 'PAID';
 const POS_IDEMPOTENCY_PENDING = 'PENDING';
@@ -76,9 +77,17 @@ export interface PosSaleReceipt {
     amount: string;
     currency: string;
     transactionId: string;
+    providerReference: string | null;
     paidAt: Date | null;
   };
   idempotencyKey: string;
+}
+
+interface ResolvedPosPayment {
+  provider: PosPaymentProvider;
+  providerReference: string | null;
+  /** Extra context appended to the stock movement when a cashier verified a QR. */
+  movementVerification: string | null;
 }
 
 @Injectable()
@@ -125,6 +134,18 @@ export class PosSaleService {
           const discountAmount = new Prisma.Decimal(0);
           const totalAmount = calculateOrderTotal(subtotal, shippingFee, discountAmount);
           const now = new Date();
+
+          // Validate any manual QR confirmation against the server-calculated
+          // total before a single row is written. The cashier's amount is
+          // evidence to compare, never the price of the sale.
+          const resolvedPayment = this.resolvePayment(
+            dto,
+            totalAmount,
+            POS_CURRENCY,
+            orderNumber,
+            cashier,
+            now,
+          );
 
           const order = await tx.order.create({
             data: {
@@ -173,6 +194,8 @@ export class PosSaleService {
             amount: totalAmount,
             currency: POS_CURRENCY,
             method: dto.paymentMethod,
+            provider: resolvedPayment.provider,
+            providerReference: resolvedPayment.providerReference,
             paidAt: now,
             cashierId: cashier.id,
             orderNumber,
@@ -186,6 +209,7 @@ export class PosSaleService {
               orderId: order.id,
               orderNumber,
               note: dto.note?.trim() || null,
+              movementVerification: resolvedPayment.movementVerification,
             },
           );
 
@@ -361,6 +385,7 @@ export class PosSaleService {
         amount: toMoneyString(payment.amount),
         currency: payment.currency,
         transactionId: payment.transactionId,
+        providerReference: payment.providerReference ?? null,
         paidAt: payment.paidAt,
       },
       idempotencyKey,
@@ -372,6 +397,9 @@ export class PosSaleService {
   }
 
   private validateItems(items: CreatePosSaleDto['items']): void {
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new BadRequestException('At least one item is required.');
+    }
     const seen = new Set<string>();
     for (const item of items) {
       if (seen.has(item.variantId)) {
@@ -384,11 +412,113 @@ export class PosSaleService {
     }
   }
 
+  /**
+   * Resolve the persisted provider and any manual-verification context.
+   *
+   * Cash and card-terminal sales keep the historical provider/reference shape.
+   * A manual ABA Merchant QR payment must name the ABA provider, carry the
+   * cashier's explicit verification, and match the server's amount and currency.
+   * The amount is compared, never trusted as the sale price.
+   */
+  private resolvePayment(
+    dto: CreatePosSaleDto,
+    totalAmount: Prisma.Decimal,
+    currency: string,
+    orderNumber: string,
+    cashier: AuthenticatedUser,
+    verifiedAt: Date,
+  ): ResolvedPosPayment {
+    if (dto.paymentMethod !== PosPaymentMethod.QR_CODE) {
+      if (
+        dto.paymentProvider !== undefined &&
+        dto.paymentProvider !== POS_PAYMENT_PROVIDER
+      ) {
+        throw new BadRequestException(
+          'Only QR_CODE payments may use the ABA provider.',
+        );
+      }
+      return {
+        provider: POS_PAYMENT_PROVIDER,
+        providerReference: `POS:${orderNumber.slice(0, 90)}`.slice(0, 100),
+        movementVerification: null,
+      };
+    }
+
+    if (dto.paymentProvider !== POS_QR_PAYMENT_PROVIDER) {
+      throw new BadRequestException(
+        'QR_CODE payments require the ABA provider.',
+      );
+    }
+    if (dto.paymentConfirmed !== true) {
+      throw new BadRequestException(
+        'The cashier must confirm the incoming ABA Merchant transaction before recording the sale.',
+      );
+    }
+    if (dto.confirmedAmount === undefined) {
+      throw new BadRequestException(
+        'confirmedAmount is required for a manual ABA Merchant QR payment.',
+      );
+    }
+    if (dto.confirmedCurrency === undefined) {
+      throw new BadRequestException(
+        'confirmedCurrency is required for a manual ABA Merchant QR payment.',
+      );
+    }
+
+    let confirmedAmount: Prisma.Decimal;
+    try {
+      confirmedAmount = new Prisma.Decimal(dto.confirmedAmount);
+    } catch {
+      throw new BadRequestException('confirmedAmount is not a valid money amount.');
+    }
+    if (!confirmedAmount.equals(totalAmount)) {
+      throw new BadRequestException(
+        'The confirmed amount does not match the POS sale total.',
+      );
+    }
+    if (dto.confirmedCurrency.toUpperCase() !== currency) {
+      throw new BadRequestException(
+        'The confirmed currency does not match the POS sale currency.',
+      );
+    }
+
+    const reference = dto.paymentReference?.trim() ?? '';
+    if (reference.length > 100) {
+      throw new BadRequestException(
+        'The ABA transaction reference must be 100 characters or fewer.',
+      );
+    }
+
+    const cashierName =
+      `${cashier.firstName} ${cashier.lastName}`.trim() || cashier.email;
+    const context = [
+      'Manual ABA Merchant QR',
+      `verified by ${cashierName} (${cashier.email})`,
+      `at ${verifiedAt.toISOString()}`,
+      `for ${totalAmount.toFixed(2)} ${currency}`,
+      `ref ${reference === '' ? 'not provided' : reference}`,
+    ].join('; ');
+
+    return {
+      provider: POS_QR_PAYMENT_PROVIDER,
+      // LOMOR never invents an ABA reference. If the cashier has none, the
+      // column stays null rather than storing a fabricated transaction id.
+      providerReference: reference === '' ? null : reference,
+      movementVerification: context,
+    };
+  }
+
   private hashRequest(dto: CreatePosSaleDto, idempotencyKey: string): string {
+    const trimmedReference = dto.paymentReference?.trim();
     const normalized = {
       idempotencyKey,
       paymentMethod: dto.paymentMethod,
-      note: dto.note?.trim() ?? null,
+      paymentProvider: dto.paymentProvider ?? null,
+      paymentConfirmed: dto.paymentConfirmed ?? null,
+      paymentReference: trimmedReference ? trimmedReference : null,
+      confirmedAmount: dto.confirmedAmount ?? null,
+      confirmedCurrency: dto.confirmedCurrency?.toUpperCase() ?? null,
+      note: dto.note?.trim() || null,
       items: [...dto.items]
         .map((i) => ({ variantId: i.variantId, quantity: i.quantity }))
         .sort((a, b) => a.variantId.localeCompare(b.variantId)),
@@ -483,7 +613,13 @@ export class PosSaleService {
   private async deductStockAndRecordMovements(
     tx: Tx,
     lines: ResolvedPosLine[],
-    context: { cashier: AuthenticatedUser; orderId: string; orderNumber: string; note: string | null },
+    context: {
+      cashier: AuthenticatedUser;
+      orderId: string;
+      orderNumber: string;
+      note: string | null;
+      movementVerification: string | null;
+    },
   ): Promise<void> {
     for (const line of [...lines].sort((a, b) => a.variantId.localeCompare(b.variantId))) {
       const invRows = await tx.$queryRaw<Array<{
@@ -533,7 +669,11 @@ export class PosSaleService {
           newPhysicalQuantity: inv.quantity - line.quantity,
           previousReservedQuantity: inv.reserved_quantity,
           reason: InventoryMovementReason.POS_SALE,
-          note: this.buildMovementNote(context.orderNumber, context.note),
+          note: this.buildMovementNote(
+            context.orderNumber,
+            context.note,
+            context.movementVerification,
+          ),
           createdByAdminId: context.cashier.id,
           createdByAdminName: `${context.cashier.firstName} ${context.cashier.lastName}`.trim() || context.cashier.email,
           createdByAdminEmail: context.cashier.email,
@@ -544,10 +684,15 @@ export class PosSaleService {
     }
   }
 
-  private buildMovementNote(orderNumber: string, note: string | null): string {
-    const base = `POS sale ${orderNumber}`;
-    if (!note) return base;
-    return `${base} - ${note}`.slice(0, 500);
+  private buildMovementNote(
+    orderNumber: string,
+    note: string | null,
+    verification: string | null,
+  ): string {
+    const parts = [`POS sale ${orderNumber}`];
+    if (note) parts.push(note);
+    if (verification) parts.push(verification);
+    return parts.join(' - ').slice(0, 500);
   }
 
   private async createPaidPayment(
@@ -557,6 +702,8 @@ export class PosSaleService {
       amount: Prisma.Decimal;
       currency: string;
       method: PosPaymentMethod;
+      provider: PosPaymentProvider;
+      providerReference: string | null;
       paidAt: Date;
       cashierId: string;
       orderNumber: string;
@@ -568,13 +715,13 @@ export class PosSaleService {
         return await tx.payment.create({
           data: {
             orderId: args.orderId,
-            provider: POS_PAYMENT_PROVIDER,
+            provider: args.provider,
             transactionId,
             status: POS_PAYMENT_STATUS,
             amount: args.amount.toFixed(2),
             currency: args.currency,
             paymentMethod: args.method,
-            providerReference: `POS:${args.orderNumber}`,
+            providerReference: args.providerReference,
             paidAt: args.paidAt,
             qrPayload: Prisma.JsonNull,
           },
@@ -655,6 +802,7 @@ export class PosSaleService {
         amount: toMoneyString(args.payment.amount),
         currency: args.payment.currency,
         transactionId: args.payment.transactionId,
+        providerReference: args.payment.providerReference ?? null,
         paidAt: args.payment.paidAt ?? null,
       },
       idempotencyKey: args.idempotencyKey,
@@ -797,6 +945,7 @@ export class PosSaleService {
         amount: toMoneyString(payment.amount),
         currency: payment.currency,
         transactionId: payment.transactionId,
+        providerReference: payment.providerReference ?? null,
         paidAt: payment.paidAt,
       },
       idempotencyKey,

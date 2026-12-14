@@ -51,6 +51,24 @@ const responses = {
     range: rangeResponse,
     byCurrency: [],
   },
+  getCollectedRevenue: {
+    range: {
+      from: '2026-09-01',
+      to: '2026-09-30',
+      timezone: 'Asia/Phnom_Penh',
+    },
+    byCurrency: [],
+  },
+  getCollectedRevenueTrend: {
+    range: {
+      from: '2026-09-01',
+      to: '2026-09-30',
+      timezone: 'Asia/Phnom_Penh',
+    },
+    granularity: 'day',
+    timezone: 'Asia/Phnom_Penh',
+    series: [],
+  },
 };
 
 type FinanceServiceMethod = keyof typeof responses;
@@ -67,6 +85,14 @@ const endpoints: Array<{
     path: '/admin/finance/cash-reconciliation',
     method: 'getCashReconciliation',
   },
+  {
+    path: '/admin/finance/collected-revenue',
+    method: 'getCollectedRevenue',
+  },
+  {
+    path: '/admin/finance/collected-revenue-trend',
+    method: 'getCollectedRevenueTrend',
+  },
 ];
 
 function makeService() {
@@ -80,6 +106,12 @@ function makeService() {
     getCashReconciliation: vi
       .fn()
       .mockResolvedValue(responses.getCashReconciliation),
+    getCollectedRevenue: vi
+      .fn()
+      .mockResolvedValue(responses.getCollectedRevenue),
+    getCollectedRevenueTrend: vi
+      .fn()
+      .mockResolvedValue(responses.getCollectedRevenueTrend),
   };
 }
 
@@ -266,6 +298,38 @@ describe('FinanceController (HTTP)', () => {
     expect(service.getCashReconciliation).not.toHaveBeenCalled();
   });
 
+  it('rejects collected-revenue basis because collected money is measured by event time', async () => {
+    const res = await get(
+      '/admin/finance/collected-revenue?basis=booked',
+      ADMIN_ID,
+    );
+
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST);
+    expect(service.getCollectedRevenue).not.toHaveBeenCalled();
+  });
+
+  it('forwards the collected-revenue currency window and trend granularity', async () => {
+    await get(
+      '/admin/finance/collected-revenue?from=2026-09-01&to=2026-09-30&currency=usd',
+      ADMIN_ID,
+    );
+    await get(
+      '/admin/finance/collected-revenue-trend?granularity=WEEK&currency=khr',
+      ADMIN_ID,
+    );
+
+    expect(service.getCollectedRevenue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: '2026-09-01',
+        to: '2026-09-30',
+        currency: 'USD',
+      }),
+    );
+    expect(service.getCollectedRevenueTrend).toHaveBeenCalledWith(
+      expect.objectContaining({ granularity: 'week', currency: 'KHR' }),
+    );
+  });
+
   it.each([
     '/admin/finance/overview?from=2026-2-31',
     '/admin/finance/overview?currency=US',
@@ -279,6 +343,8 @@ describe('FinanceController (HTTP)', () => {
     '/admin/finance/revenue-trend?granularity=yearly',
     '/admin/finance/rankings?metric=margin',
     '/admin/finance/rankings?limit=51',
+    '/admin/finance/collected-revenue?basis=delivered',
+    '/admin/finance/collected-revenue-trend?granularity=yearly',
   ])('rejects invalid query %s with 400', async (path) => {
     const res = await get(path, ADMIN_ID);
 

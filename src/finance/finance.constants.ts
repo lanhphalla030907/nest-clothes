@@ -88,26 +88,33 @@ export type CollectedRevenueChannel =
 /**
  * Payment methods the collected-revenue report may expose.
  *
- * `ABA_PAYWAY` and `COD` belong to the online shop; `CASH` and `CARD_TERMINAL`
- * belong to the physical POS. The method is read from the persisted payment
- * row, never inferred from the order total.
+ * `ABA_PAYWAY` and `COD` belong to the online shop; `CASH`, `CARD_TERMINAL`
+ * and `QR_CODE` belong to the physical POS. The method is read from the
+ * persisted payment row, never inferred from the order total.
  */
 export const COLLECTED_REVENUE_METHODS = [
   'ABA_PAYWAY',
   'COD',
   'CASH',
   'CARD_TERMINAL',
+  'QR_CODE',
 ] as const;
 export type CollectedRevenueMethod = (typeof COLLECTED_REVENUE_METHODS)[number];
 
-/** The persisted provider that marks a payment as a physical POS sale. */
+/** The persisted provider that marks a physical POS sale. */
 export const POS_PAYMENT_PROVIDER = 'POS';
+
+/** The provider recorded for a manual ABA Merchant QR payment at the POS. */
+export const POS_QR_PAYMENT_PROVIDER = 'ABA';
 
 /** The persisted provider that marks a successful online PayWay payment. */
 export const ONLINE_PAYMENT_PROVIDER = 'ABA_PAYWAY';
 
-/** POS payment methods that represent a completed, collected sale. */
-export const POS_COLLECTED_PAYMENT_METHODS = ['CASH', 'CARD_TERMINAL'] as const;
+/** POS payment methods that represent a completed, collected cash/card sale. */
+export const POS_COLLECTED_PAYMENT_METHODS = [
+  'CASH',
+  'CARD_TERMINAL',
+] as const;
 
 /** ISO 4217 alphabetic code, matching the shape check on `orders.currency`. */
 export const FINANCE_CURRENCY_PATTERN = /^[A-Z]{3}$/;

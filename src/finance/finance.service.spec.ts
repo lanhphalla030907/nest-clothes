@@ -1,4 +1,7 @@
 import type {
+  CollectedRevenueMethodRow,
+  CollectedRevenueSummaryRow,
+  CollectedRevenueTrendRow,
   FinanceCashRow,
   FinanceOverviewRow,
   FinanceProductRow,
@@ -12,6 +15,7 @@ import { ProductProfitQueryDto } from './dto/product-profit-query.dto.js';
 import { RankingsQueryDto } from './dto/rankings-query.dto.js';
 import { RevenueTrendQueryDto } from './dto/revenue-trend-query.dto.js';
 import { CashReconciliationQueryDto } from './dto/cash-reconciliation-query.dto.js';
+import { CollectedRevenueQueryDto } from './dto/collected-revenue-query.dto.js';
 
 /**
  * Service-level finance rules with the SQL repository stubbed out.
@@ -134,6 +138,9 @@ function makeRepository() {
     getProductProfitability: vi.fn(),
     getRankings: vi.fn(),
     getCashReconciliation: vi.fn(),
+    getCollectedRevenueSummary: vi.fn(),
+    getCollectedRevenuePaymentMethods: vi.fn(),
+    getCollectedRevenueTrend: vi.fn(),
   };
 }
 
@@ -395,5 +402,93 @@ describe('FinanceService', () => {
 
     expect(filtered.range.currency).toBe('USD');
     expect(all.range.currency).toBeUndefined();
+  });
+
+  it('maps collected revenue across Online and POS channels and keeps USD and KHR separate', async () => {
+    const repository = makeRepository();
+    const summaryRows: CollectedRevenueSummaryRow[] = [
+      {
+        currency: 'KHR',
+        total_collected: '80000.00',
+        order_count: 1,
+        online_collected: '0.00',
+        online_order_count: 0,
+        pos_collected: '80000.00',
+        pos_order_count: 1,
+      },
+      {
+        currency: 'USD',
+        total_collected: '600.00',
+        order_count: 6,
+        online_collected: '100.00',
+        online_order_count: 2,
+        pos_collected: '500.00',
+        pos_order_count: 4,
+      },
+    ];
+    const methodRows: CollectedRevenueMethodRow[] = [
+      {
+        currency: 'KHR',
+        channel: 'POS',
+        method: 'QR_CODE',
+        collected: '80000.00',
+        order_count: 1,
+      },
+      {
+        currency: 'USD',
+        channel: 'ONLINE',
+        method: 'ABA_PAYWAY',
+        collected: '60.00',
+        order_count: 1,
+      },
+      {
+        currency: 'USD',
+        channel: 'ONLINE',
+        method: 'COD',
+        collected: '40.00',
+        order_count: 1,
+      },
+      {
+        currency: 'USD',
+        channel: 'POS',
+        method: 'CASH',
+        collected: '200.00',
+        order_count: 2,
+      },
+      {
+        currency: 'USD',
+        channel: 'POS',
+        method: 'CARD_TERMINAL',
+        collected: '100.00',
+        order_count: 1,
+      },
+      {
+        currency: 'USD',
+        channel: 'POS',
+        method: 'QR_CODE',
+        collected: '200.00',
+        order_count: 1,
+      },
+    ];
+    repository.getCollectedRevenueSummary.mockResolvedValue(summaryRows);
+    repository.getCollectedRevenuePaymentMethods.mockResolvedValue(methodRows);
+
+    const service = makeService(repository);
+    const result = await service.getCollectedRevenue(
+      Object.assign(new CollectedRevenueQueryDto(), {
+        from: range.from,
+        to: range.to,
+      }),
+    );
+
+    expect(result.byCurrency.map((row) => row.currency)).toEqual([
+      'KHR',
+      'USD',
+    ]);
+    const usd = result.byCurrency[1];
+    expect(usd.totalCollected).toBe('600.00');
+    expect(usd.online).toEqual({ collected: '100.00', orderCount: 2 });
+    expect(usd.pos).toEqual({ collected: '500.00', orderCount: 4 });
+    expect(usd.paymentMethods).toHaveLength(5);
   });
 });

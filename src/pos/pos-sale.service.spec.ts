@@ -54,6 +54,240 @@ describe('PosSaleService', () => {
     const result = await service.createSale(baseDto({ paymentMethod: PosPaymentMethod.CARD_TERMINAL, items: [{ variantId, quantity: 1 }] }), cashier);
     expect(result.paymentMethod).toBe(PosPaymentMethod.CARD_TERMINAL);
     expect(tx.payment.create.mock.calls[0][0].data.paymentMethod).toBe('CARD_TERMINAL');
+    expect(tx.payment.create.mock.calls[0][0].data.provider).toBe('POS');
+  });
+
+  describe('manual ABA Merchant QR', () => {
+    const qrDto = (overrides: Record<string, unknown> = {}) =>
+      baseDto({
+        paymentMethod: PosPaymentMethod.QR_CODE,
+        paymentProvider: 'ABA',
+        paymentConfirmed: true,
+        paymentReference: 'ABA-TX-9001',
+        confirmedAmount: '20.00',
+        confirmedCurrency: 'USD',
+        ...overrides,
+      });
+    const resolve = (
+      dto: Record<string, unknown> = {},
+      total = new Prisma.Decimal('20.00'),
+      currency = 'USD',
+    ) =>
+      (service as any).resolvePayment(
+        qrDto(dto),
+        total,
+        currency,
+        'ORD-20261211-ABC123',
+        cashier,
+        new Date('2026-12-11T00:00:00Z'),
+      );
+
+    it('records a cashier-verified sale under ABA, never ABA_PAYWAY', async () => {
+      happy(
+        makeVariant(),
+        makeOrder({ paymentMethod: 'QR_CODE' }),
+        makePayment({
+          provider: 'ABA',
+          paymentMethod: 'QR_CODE',
+          providerReference: 'ABA-TX-9001',
+        }),
+      );
+
+      const result = await service.createSale(qrDto(), cashier);
+
+      expect(result.paymentMethod).toBe(PosPaymentMethod.QR_CODE);
+      const data = tx.payment.create.mock.calls[0][0].data;
+      expect(data.provider).toBe('ABA');
+      expect(data.provider).not.toBe('ABA_PAYWAY');
+      expect(data.paymentMethod).toBe('QR_CODE');
+      expect(data.status).toBe('PAID');
+      expect(data.providerReference).toBe('ABA-TX-9001');
+      expect(data.amount).toBe('20.00');
+
+      // The verification context names the authenticated cashier without
+      // claiming an automatic ABA verification.
+      const movement = tx.inventoryMovement.create.mock.calls[0][0].data;
+      expect(movement.note).toContain('Manual ABA Merchant QR');
+      expect(movement.note).toContain('cashier@example.com');
+      expect(movement.note).toContain('ref ABA-TX-9001');
+    });
+
+    it('leaves the provider reference null when the cashier has none', async () => {
+      happy(
+        makeVariant(),
+        makeOrder({ paymentMethod: 'QR_CODE' }),
+        makePayment({
+          provider: 'ABA',
+          paymentMethod: 'QR_CODE',
+          providerReference: null,
+        }),
+      );
+
+      await service.createSale(
+        qrDto({ paymentReference: undefined }),
+        cashier,
+      );
+
+      const data = tx.payment.create.mock.calls[0][0].data;
+      expect(data.providerReference).toBeNull();
+      expect(tx.inventoryMovement.create.mock.calls[0][0].data.note).toContain(
+        'ref not provided',
+      );
+    });
+
+    it('rejects an unconfirmed QR (false or omitted) before any sale row is written', async () => {
+      tx.$queryRaw
+        .mockResolvedValueOnce([{ id: 'idem-row-1' }])
+        .mockResolvedValueOnce([{ variant_id: variantId }]);
+      tx.productVariant.findMany.mockResolvedValue([makeVariant()]);
+
+      await expect(
+        service.createSale(qrDto({ paymentConfirmed: false }), cashier),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      tx.$queryRaw
+        .mockResolvedValueOnce([{ id: 'idem-row-1' }])
+        .mockResolvedValueOnce([{ variant_id: variantId }]);
+      tx.productVariant.findMany.mockResolvedValue([makeVariant()]);
+
+      await expect(
+        service.createSale(qrDto({ paymentConfirmed: undefined }), cashier),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.order.create).not.toHaveBeenCalled();
+      expect(tx.payment.create).not.toHaveBeenCalled();
+      expect(tx.$executeRaw).not.toHaveBeenCalled();
+    });
+
+    it('uses server-calculated variant prices instead of any client-supplied amount or cashier', async () => {
+      happy(
+        makeVariant({ price: new Prisma.Decimal('25.00') }),
+        makeOrder({
+          paymentMethod: 'QR_CODE',
+          subtotal: new Prisma.Decimal('50.00'),
+          totalAmount: new Prisma.Decimal('50.00'),
+        }),
+        makePayment({
+          provider: 'ABA',
+          paymentMethod: 'QR_CODE',
+          amount: new Prisma.Decimal('50.00'),
+          providerReference: 'ABA-TX-9001',
+        }),
+      );
+
+      const spoofed = qrDto({
+        confirmedAmount: '50.00',
+        totalAmount: '1.00',
+        amount: '1.00',
+        cashierId: 'spoofed-cashier',
+      });
+      const result = await service.createSale(spoofed, cashier);
+
+      expect(result.totalAmount).toBe('50.00');
+      expect(result.cashier.id).toBe(cashier.id);
+      expect(tx.order.create.mock.calls[0][0].data.totalAmount).toBe('50.00');
+      expect(tx.payment.create.mock.calls[0][0].data.amount).toBe('50.00');
+      expect(tx.inventoryMovement.create.mock.calls[0][0].data.createdByAdminId).toBe(cashier.id);
+      expect(tx.inventoryMovement.create.mock.calls[0][0].data.reason).toBe('POS_SALE');
+    });
+
+    it('produces distinct idempotency hashes when any QR verification field changes', () => {
+      const base = qrDto({ idempotencyKey: 'idem-qr-hash' });
+      const baseHash = (service as any).hashRequest(base, 'idem-qr-hash');
+
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', paymentMethod: PosPaymentMethod.CASH }), 'idem-qr-hash')).not.toBe(baseHash);
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', paymentProvider: 'POS' }), 'idem-qr-hash')).not.toBe(baseHash);
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', paymentConfirmed: false }), 'idem-qr-hash')).not.toBe(baseHash);
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', confirmedAmount: '21.00' }), 'idem-qr-hash')).not.toBe(baseHash);
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', confirmedCurrency: 'KHR' }), 'idem-qr-hash')).not.toBe(baseHash);
+      expect((service as any).hashRequest(qrDto({ idempotencyKey: 'idem-qr-hash', paymentReference: 'ABA-TX-9002' }), 'idem-qr-hash')).not.toBe(baseHash);
+    });
+
+    it('rejects a confirmed amount that differs from the server total', () => {
+      expect(() => resolve({ confirmedAmount: '19.99' })).toThrow(
+        'The confirmed amount does not match the POS sale total.',
+      );
+    });
+
+    it('rejects a confirmed currency that differs from the sale currency', () => {
+      expect(() => resolve({ confirmedCurrency: 'KHR' })).toThrow(
+        'The confirmed currency does not match the POS sale currency.',
+      );
+    });
+
+    it('requires the ABA provider for a QR sale', () => {
+      expect(() => resolve({ paymentProvider: 'POS' })).toThrow(
+        'QR_CODE payments require the ABA provider.',
+      );
+      expect(() => resolve({ paymentProvider: undefined })).toThrow(
+        'QR_CODE payments require the ABA provider.',
+      );
+    });
+
+    it('does not allow the ABA provider on a cash or card sale', () => {
+      expect(() =>
+        (service as any).resolvePayment(
+          baseDto({ paymentMethod: PosPaymentMethod.CASH, paymentProvider: 'ABA' }),
+          new Prisma.Decimal('20.00'),
+          'USD',
+          'ORD-1',
+          cashier,
+          new Date(),
+        ),
+      ).toThrow('Only QR_CODE payments may use the ABA provider.');
+    });
+
+    it('replays the same QR request for an idempotency key instead of double charging', async () => {
+      const dto = qrDto({ idempotencyKey: 'idem-qr-1' });
+      happy();
+      const first = await service.createSale(dto, cashier);
+
+      const tx2: any = {
+        $queryRaw: vi
+          .fn()
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([
+            {
+              id: 'idem-row-1',
+              request_hash: (service as any).hashRequest(dto, 'idem-qr-1'),
+              order_id: 'order-1',
+              status: 'COMPLETED',
+            },
+          ]),
+        order: {
+          findUnique: vi.fn().mockResolvedValue({
+            ...makeOrder({ paymentMethod: 'QR_CODE' }),
+            items: [
+              {
+                variantId,
+                productName: 'Shirt',
+                sku: 'SKU-1',
+                variantOptionsSnapshot: [],
+                quantity: 2,
+                unitPrice: new Prisma.Decimal('10.00'),
+                lineTotal: new Prisma.Decimal('20.00'),
+              },
+            ],
+            payments: [
+              makePayment({
+                provider: 'ABA',
+                paymentMethod: 'QR_CODE',
+                providerReference: 'ABA-TX-9001',
+              }),
+            ],
+          }),
+        },
+        user: { findUnique: vi.fn().mockResolvedValue(cashier) },
+      };
+      prisma.$transaction.mockImplementationOnce(async (cb: any) => cb(tx2));
+
+      const second = await service.createSale(dto, cashier);
+
+      expect(second.orderId).toBe(first.orderId);
+      expect(second.payment.provider).toBe('ABA');
+      expect(second.payment.method).toBe('QR_CODE');
+      expect(tx.order.create).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('rejects when available stock is insufficient (reserved stock protected)', async () => {
