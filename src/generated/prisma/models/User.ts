@@ -34,6 +34,7 @@ export type UserMinAggregateOutputType = {
   status: string | null
   role: $Enums.Role | null
   emailVerifiedAt: Date | null
+  requiresEmailVerification: boolean | null
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
   createdAt: Date | null
@@ -50,6 +51,7 @@ export type UserMaxAggregateOutputType = {
   status: string | null
   role: $Enums.Role | null
   emailVerifiedAt: Date | null
+  requiresEmailVerification: boolean | null
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
   createdAt: Date | null
@@ -66,6 +68,7 @@ export type UserCountAggregateOutputType = {
   status: number
   role: number
   emailVerifiedAt: number
+  requiresEmailVerification: number
   lastLoginAt: number
   passwordChangedAt: number
   createdAt: number
@@ -84,6 +87,7 @@ export type UserMinAggregateInputType = {
   status?: true
   role?: true
   emailVerifiedAt?: true
+  requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
   createdAt?: true
@@ -100,6 +104,7 @@ export type UserMaxAggregateInputType = {
   status?: true
   role?: true
   emailVerifiedAt?: true
+  requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
   createdAt?: true
@@ -116,6 +121,7 @@ export type UserCountAggregateInputType = {
   status?: true
   role?: true
   emailVerifiedAt?: true
+  requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
   createdAt?: true
@@ -205,6 +211,7 @@ export type UserGroupByOutputType = {
   status: string
   role: $Enums.Role
   emailVerifiedAt: Date | null
+  requiresEmailVerification: boolean
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
   createdAt: Date
@@ -242,6 +249,7 @@ export type UserWhereInput = {
   status?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -253,6 +261,7 @@ export type UserWhereInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
   refreshSessions?: Prisma.RefreshSessionListRelationFilter
   refreshRotationResults?: Prisma.RefreshRotationResultListRelationFilter
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneListRelationFilter
@@ -280,6 +289,7 @@ export type UserOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   role?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -291,6 +301,7 @@ export type UserOrderByWithRelationInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenOrderByRelationAggregateInput
   refreshSessions?: Prisma.RefreshSessionOrderByRelationAggregateInput
   refreshRotationResults?: Prisma.RefreshRotationResultOrderByRelationAggregateInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneOrderByRelationAggregateInput
@@ -321,6 +332,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -332,6 +344,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   checkoutQuotes?: Prisma.CheckoutQuoteListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  emailVerificationTokens?: Prisma.EmailVerificationTokenListRelationFilter
   refreshSessions?: Prisma.RefreshSessionListRelationFilter
   refreshRotationResults?: Prisma.RefreshRotationResultListRelationFilter
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneListRelationFilter
@@ -359,6 +372,7 @@ export type UserOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   role?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -381,6 +395,7 @@ export type UserScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  requiresEmailVerification?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -397,6 +412,7 @@ export type UserCreateInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -408,6 +424,7 @@ export type UserCreateInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -435,6 +452,7 @@ export type UserUncheckedCreateInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -446,6 +464,7 @@ export type UserUncheckedCreateInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -473,6 +492,7 @@ export type UserUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -484,6 +504,7 @@ export type UserUpdateInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -511,6 +532,7 @@ export type UserUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -522,6 +544,7 @@ export type UserUncheckedUpdateInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -549,6 +572,7 @@ export type UserCreateManyInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -565,6 +589,7 @@ export type UserUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -581,6 +606,7 @@ export type UserUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -597,6 +623,7 @@ export type UserCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   role?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -613,6 +640,7 @@ export type UserMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   role?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -629,6 +657,7 @@ export type UserMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   role?: Prisma.SortOrder
   emailVerifiedAt?: Prisma.SortOrder
+  requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -659,6 +688,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -761,6 +794,20 @@ export type UserUpdateOneRequiredWithoutPasswordResetTokensNestedInput = {
   upsert?: Prisma.UserUpsertWithoutPasswordResetTokensInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetTokensInput, Prisma.UserUpdateWithoutPasswordResetTokensInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+}
+
+export type UserCreateNestedOneWithoutEmailVerificationTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailVerificationTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailVerificationTokensInput
+  upsert?: Prisma.UserUpsertWithoutEmailVerificationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailVerificationTokensInput, Prisma.UserUpdateWithoutEmailVerificationTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
 }
 
 export type UserCreateNestedOneWithoutRefreshSessionsInput = {
@@ -989,6 +1036,7 @@ export type UserCreateWithoutRoleChangesMadeInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1000,6 +1048,7 @@ export type UserCreateWithoutRoleChangesMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1026,6 +1075,7 @@ export type UserUncheckedCreateWithoutRoleChangesMadeInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1037,6 +1087,7 @@ export type UserUncheckedCreateWithoutRoleChangesMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1068,6 +1119,7 @@ export type UserCreateWithoutRoleChangesReceivedInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1079,6 +1131,7 @@ export type UserCreateWithoutRoleChangesReceivedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1105,6 +1158,7 @@ export type UserUncheckedCreateWithoutRoleChangesReceivedInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1116,6 +1170,7 @@ export type UserUncheckedCreateWithoutRoleChangesReceivedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1158,6 +1213,7 @@ export type UserUpdateWithoutRoleChangesMadeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1169,6 +1225,7 @@ export type UserUpdateWithoutRoleChangesMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1195,6 +1252,7 @@ export type UserUncheckedUpdateWithoutRoleChangesMadeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1206,6 +1264,7 @@ export type UserUncheckedUpdateWithoutRoleChangesMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1243,6 +1302,7 @@ export type UserUpdateWithoutRoleChangesReceivedInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1254,6 +1314,7 @@ export type UserUpdateWithoutRoleChangesReceivedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1280,6 +1341,7 @@ export type UserUncheckedUpdateWithoutRoleChangesReceivedInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1291,6 +1353,7 @@ export type UserUncheckedUpdateWithoutRoleChangesReceivedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1317,6 +1380,7 @@ export type UserCreateWithoutNotificationsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1328,6 +1392,7 @@ export type UserCreateWithoutNotificationsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1354,6 +1419,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1365,6 +1431,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1407,6 +1474,7 @@ export type UserUpdateWithoutNotificationsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1418,6 +1486,7 @@ export type UserUpdateWithoutNotificationsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1444,6 +1513,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1455,6 +1525,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1481,6 +1552,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1492,6 +1564,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1518,6 +1591,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1529,6 +1603,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1571,6 +1646,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1582,6 +1658,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1608,6 +1685,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1619,6 +1697,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1645,6 +1724,7 @@ export type UserCreateWithoutFeedbackInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1656,6 +1736,7 @@ export type UserCreateWithoutFeedbackInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1682,6 +1763,7 @@ export type UserUncheckedCreateWithoutFeedbackInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1693,6 +1775,7 @@ export type UserUncheckedCreateWithoutFeedbackInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1735,6 +1818,7 @@ export type UserUpdateWithoutFeedbackInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1746,6 +1830,7 @@ export type UserUpdateWithoutFeedbackInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1772,6 +1857,7 @@ export type UserUncheckedUpdateWithoutFeedbackInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1783,6 +1869,7 @@ export type UserUncheckedUpdateWithoutFeedbackInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1809,6 +1896,7 @@ export type UserCreateWithoutIdentitiesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1820,6 +1908,7 @@ export type UserCreateWithoutIdentitiesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -1846,6 +1935,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1857,6 +1947,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -1899,6 +1990,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1910,6 +2002,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -1936,6 +2029,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1947,6 +2041,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -1973,6 +2068,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -1983,6 +2079,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -2010,6 +2107,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2020,6 +2118,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -2063,6 +2162,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2073,6 +2173,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -2100,6 +2201,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2110,6 +2212,179 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  codCollections?: Prisma.CodCollectionUncheckedUpdateManyWithoutCollectedByNestedInput
+  variantCostChanges?: Prisma.VariantCostHistoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  roleChangesReceived?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutTargetNestedInput
+  roleChangesMade?: Prisma.UserRoleChangeUncheckedUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedUpdateManyWithoutCreatedByAdminNestedInput
+  posSaleIdempotencies?: Prisma.PosSaleIdempotencyUncheckedUpdateManyWithoutCashierNestedInput
+}
+
+export type UserCreateWithoutEmailVerificationTokensInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  status: string
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
+  cart?: Prisma.CartCreateNestedOneWithoutUserInput
+  wishlist?: Prisma.WishlistCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutDeliveryStaffInput
+  assignmentsMade?: Prisma.DeliveryAssignmentCreateNestedManyWithoutAssignedByInput
+  codCollections?: Prisma.CodCollectionCreateNestedManyWithoutCollectedByInput
+  variantCostChanges?: Prisma.VariantCostHistoryCreateNestedManyWithoutCreatedByInput
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  roleChangesReceived?: Prisma.UserRoleChangeCreateNestedManyWithoutTargetInput
+  roleChangesMade?: Prisma.UserRoleChangeCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementCreateNestedManyWithoutCreatedByAdminInput
+  posSaleIdempotencies?: Prisma.PosSaleIdempotencyCreateNestedManyWithoutCashierInput
+}
+
+export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  phone?: string | null
+  status: string
+  role?: $Enums.Role
+  emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
+  cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
+  wishlist?: Prisma.WishlistUncheckedCreateNestedOneWithoutUserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutDeliveryStaffInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  codCollections?: Prisma.CodCollectionUncheckedCreateNestedManyWithoutCollectedByInput
+  variantCostChanges?: Prisma.VariantCostHistoryUncheckedCreateNestedManyWithoutCreatedByInput
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  feedback?: Prisma.FeedbackUncheckedCreateNestedManyWithoutCustomerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  roleChangesReceived?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutTargetInput
+  roleChangesMade?: Prisma.UserRoleChangeUncheckedCreateNestedManyWithoutActorInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutCreatedByAdminInput
+  posSaleIdempotencies?: Prisma.PosSaleIdempotencyUncheckedCreateNestedManyWithoutCashierInput
+}
+
+export type UserCreateOrConnectWithoutEmailVerificationTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+}
+
+export type UserUpsertWithoutEmailVerificationTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedCreateWithoutEmailVerificationTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailVerificationTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailVerificationTokensInput, Prisma.UserUncheckedUpdateWithoutEmailVerificationTokensInput>
+}
+
+export type UserUpdateWithoutEmailVerificationTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
+  cart?: Prisma.CartUpdateOneWithoutUserNestedInput
+  wishlist?: Prisma.WishlistUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
+  refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
+  deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutDeliveryStaffNestedInput
+  assignmentsMade?: Prisma.DeliveryAssignmentUpdateManyWithoutAssignedByNestedInput
+  codCollections?: Prisma.CodCollectionUpdateManyWithoutCollectedByNestedInput
+  variantCostChanges?: Prisma.VariantCostHistoryUpdateManyWithoutCreatedByNestedInput
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  feedback?: Prisma.FeedbackUpdateManyWithoutCustomerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  roleChangesReceived?: Prisma.UserRoleChangeUpdateManyWithoutTargetNestedInput
+  roleChangesMade?: Prisma.UserRoleChangeUpdateManyWithoutActorNestedInput
+  inventoryMovementsCreated?: Prisma.InventoryMovementUpdateManyWithoutCreatedByAdminNestedInput
+  posSaleIdempotencies?: Prisma.PosSaleIdempotencyUpdateManyWithoutCashierNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
+  cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
+  wishlist?: Prisma.WishlistUncheckedUpdateOneWithoutUserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -2137,6 +2412,7 @@ export type UserCreateWithoutRefreshSessionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2148,6 +2424,7 @@ export type UserCreateWithoutRefreshSessionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutDeliveryStaffInput
@@ -2174,6 +2451,7 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2185,6 +2463,7 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutDeliveryStaffInput
@@ -2227,6 +2506,7 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2238,6 +2518,7 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutDeliveryStaffNestedInput
@@ -2264,6 +2545,7 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2275,6 +2557,7 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
@@ -2301,6 +2584,7 @@ export type UserCreateWithoutRefreshRotationResultsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2312,6 +2596,7 @@ export type UserCreateWithoutRefreshRotationResultsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutDeliveryStaffInput
@@ -2338,6 +2623,7 @@ export type UserUncheckedCreateWithoutRefreshRotationResultsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2349,6 +2635,7 @@ export type UserUncheckedCreateWithoutRefreshRotationResultsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutDeliveryStaffInput
@@ -2391,6 +2678,7 @@ export type UserUpdateWithoutRefreshRotationResultsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2402,6 +2690,7 @@ export type UserUpdateWithoutRefreshRotationResultsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutDeliveryStaffNestedInput
@@ -2428,6 +2717,7 @@ export type UserUncheckedUpdateWithoutRefreshRotationResultsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2439,6 +2729,7 @@ export type UserUncheckedUpdateWithoutRefreshRotationResultsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
@@ -2465,6 +2756,7 @@ export type UserCreateWithoutRefreshOperationTombstonesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2476,6 +2768,7 @@ export type UserCreateWithoutRefreshOperationTombstonesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentCreateNestedManyWithoutDeliveryStaffInput
@@ -2502,6 +2795,7 @@ export type UserUncheckedCreateWithoutRefreshOperationTombstonesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2513,6 +2807,7 @@ export type UserUncheckedCreateWithoutRefreshOperationTombstonesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedCreateNestedManyWithoutDeliveryStaffInput
@@ -2555,6 +2850,7 @@ export type UserUpdateWithoutRefreshOperationTombstonesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2566,6 +2862,7 @@ export type UserUpdateWithoutRefreshOperationTombstonesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUpdateManyWithoutDeliveryStaffNestedInput
@@ -2592,6 +2889,7 @@ export type UserUncheckedUpdateWithoutRefreshOperationTombstonesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2603,6 +2901,7 @@ export type UserUncheckedUpdateWithoutRefreshOperationTombstonesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   deliveryAssignments?: Prisma.DeliveryAssignmentUncheckedUpdateManyWithoutDeliveryStaffNestedInput
@@ -2629,6 +2928,7 @@ export type UserCreateWithoutVariantCostChangesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2640,6 +2940,7 @@ export type UserCreateWithoutVariantCostChangesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -2666,6 +2967,7 @@ export type UserUncheckedCreateWithoutVariantCostChangesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2677,6 +2979,7 @@ export type UserUncheckedCreateWithoutVariantCostChangesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -2719,6 +3022,7 @@ export type UserUpdateWithoutVariantCostChangesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2730,6 +3034,7 @@ export type UserUpdateWithoutVariantCostChangesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -2756,6 +3061,7 @@ export type UserUncheckedUpdateWithoutVariantCostChangesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2767,6 +3073,7 @@ export type UserUncheckedUpdateWithoutVariantCostChangesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -2793,6 +3100,7 @@ export type UserCreateWithoutInventoryMovementsCreatedInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2804,6 +3112,7 @@ export type UserCreateWithoutInventoryMovementsCreatedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -2830,6 +3139,7 @@ export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2841,6 +3151,7 @@ export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -2883,6 +3194,7 @@ export type UserUpdateWithoutInventoryMovementsCreatedInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2894,6 +3206,7 @@ export type UserUpdateWithoutInventoryMovementsCreatedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -2920,6 +3233,7 @@ export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2931,6 +3245,7 @@ export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -2957,6 +3272,7 @@ export type UserCreateWithoutCartInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -2967,6 +3283,7 @@ export type UserCreateWithoutCartInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -2994,6 +3311,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3004,6 +3322,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3047,6 +3366,7 @@ export type UserUpdateWithoutCartInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3057,6 +3377,7 @@ export type UserUpdateWithoutCartInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3084,6 +3405,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3094,6 +3416,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3121,6 +3444,7 @@ export type UserCreateWithoutWishlistInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3131,6 +3455,7 @@ export type UserCreateWithoutWishlistInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3158,6 +3483,7 @@ export type UserUncheckedCreateWithoutWishlistInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3168,6 +3494,7 @@ export type UserUncheckedCreateWithoutWishlistInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3211,6 +3538,7 @@ export type UserUpdateWithoutWishlistInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3221,6 +3549,7 @@ export type UserUpdateWithoutWishlistInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3248,6 +3577,7 @@ export type UserUncheckedUpdateWithoutWishlistInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3258,6 +3588,7 @@ export type UserUncheckedUpdateWithoutWishlistInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3285,6 +3616,7 @@ export type UserCreateWithoutAddressesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3295,6 +3627,7 @@ export type UserCreateWithoutAddressesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3322,6 +3655,7 @@ export type UserUncheckedCreateWithoutAddressesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3332,6 +3666,7 @@ export type UserUncheckedCreateWithoutAddressesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3375,6 +3710,7 @@ export type UserUpdateWithoutAddressesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3385,6 +3721,7 @@ export type UserUpdateWithoutAddressesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3412,6 +3749,7 @@ export type UserUncheckedUpdateWithoutAddressesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3422,6 +3760,7 @@ export type UserUncheckedUpdateWithoutAddressesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3449,6 +3788,7 @@ export type UserCreateWithoutOrdersInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3459,6 +3799,7 @@ export type UserCreateWithoutOrdersInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3486,6 +3827,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3496,6 +3838,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3539,6 +3882,7 @@ export type UserUpdateWithoutOrdersInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3549,6 +3893,7 @@ export type UserUpdateWithoutOrdersInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3576,6 +3921,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3586,6 +3932,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3613,6 +3960,7 @@ export type UserCreateWithoutDeliveryAssignmentsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3624,6 +3972,7 @@ export type UserCreateWithoutDeliveryAssignmentsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3650,6 +3999,7 @@ export type UserUncheckedCreateWithoutDeliveryAssignmentsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3661,6 +4011,7 @@ export type UserUncheckedCreateWithoutDeliveryAssignmentsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3692,6 +4043,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3703,6 +4055,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3729,6 +4082,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3740,6 +4094,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -3782,6 +4137,7 @@ export type UserUpdateWithoutDeliveryAssignmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3793,6 +4149,7 @@ export type UserUpdateWithoutDeliveryAssignmentsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3819,6 +4176,7 @@ export type UserUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3830,6 +4188,7 @@ export type UserUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3867,6 +4226,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3878,6 +4238,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -3904,6 +4265,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3915,6 +4277,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -3941,6 +4304,7 @@ export type UserCreateWithoutPosSaleIdempotenciesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3952,6 +4316,7 @@ export type UserCreateWithoutPosSaleIdempotenciesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -3978,6 +4343,7 @@ export type UserUncheckedCreateWithoutPosSaleIdempotenciesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -3989,6 +4355,7 @@ export type UserUncheckedCreateWithoutPosSaleIdempotenciesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -4031,6 +4398,7 @@ export type UserUpdateWithoutPosSaleIdempotenciesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4042,6 +4410,7 @@ export type UserUpdateWithoutPosSaleIdempotenciesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -4068,6 +4437,7 @@ export type UserUncheckedUpdateWithoutPosSaleIdempotenciesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4079,6 +4449,7 @@ export type UserUncheckedUpdateWithoutPosSaleIdempotenciesInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -4105,6 +4476,7 @@ export type UserCreateWithoutCheckoutQuotesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4115,6 +4487,7 @@ export type UserCreateWithoutCheckoutQuotesInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -4142,6 +4515,7 @@ export type UserUncheckedCreateWithoutCheckoutQuotesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4152,6 +4526,7 @@ export type UserUncheckedCreateWithoutCheckoutQuotesInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -4195,6 +4570,7 @@ export type UserUpdateWithoutCheckoutQuotesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4205,6 +4581,7 @@ export type UserUpdateWithoutCheckoutQuotesInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -4232,6 +4609,7 @@ export type UserUncheckedUpdateWithoutCheckoutQuotesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4242,6 +4620,7 @@ export type UserUncheckedUpdateWithoutCheckoutQuotesInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -4269,6 +4648,7 @@ export type UserCreateWithoutCodCollectionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4280,6 +4660,7 @@ export type UserCreateWithoutCodCollectionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -4306,6 +4687,7 @@ export type UserUncheckedCreateWithoutCodCollectionsInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4317,6 +4699,7 @@ export type UserUncheckedCreateWithoutCodCollectionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -4359,6 +4742,7 @@ export type UserUpdateWithoutCodCollectionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4370,6 +4754,7 @@ export type UserUpdateWithoutCodCollectionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -4396,6 +4781,7 @@ export type UserUncheckedUpdateWithoutCodCollectionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4407,6 +4793,7 @@ export type UserUncheckedUpdateWithoutCodCollectionsInput = {
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -4433,6 +4820,7 @@ export type UserCreateWithoutPromotionUsagesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4443,6 +4831,7 @@ export type UserCreateWithoutPromotionUsagesInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
   checkoutQuotes?: Prisma.CheckoutQuoteCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneCreateNestedManyWithoutUserInput
@@ -4470,6 +4859,7 @@ export type UserUncheckedCreateWithoutPromotionUsagesInput = {
   status: string
   role?: $Enums.Role
   emailVerifiedAt?: Date | string | null
+  requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
   createdAt?: Date | string
@@ -4480,6 +4870,7 @@ export type UserUncheckedCreateWithoutPromotionUsagesInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedCreateNestedManyWithoutUserInput
   refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedCreateNestedManyWithoutUserInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedCreateNestedManyWithoutUserInput
@@ -4523,6 +4914,7 @@ export type UserUpdateWithoutPromotionUsagesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4533,6 +4925,7 @@ export type UserUpdateWithoutPromotionUsagesInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
   checkoutQuotes?: Prisma.CheckoutQuoteUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUpdateManyWithoutUserNestedInput
@@ -4560,6 +4953,7 @@ export type UserUncheckedUpdateWithoutPromotionUsagesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4570,6 +4964,7 @@ export type UserUncheckedUpdateWithoutPromotionUsagesInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   checkoutQuotes?: Prisma.CheckoutQuoteUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailVerificationTokens?: Prisma.EmailVerificationTokenUncheckedUpdateManyWithoutUserNestedInput
   refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
   refreshRotationResults?: Prisma.RefreshRotationResultUncheckedUpdateManyWithoutUserNestedInput
   refreshOperationTombstones?: Prisma.RefreshOperationTombstoneUncheckedUpdateManyWithoutUserNestedInput
@@ -4598,6 +4993,7 @@ export type UserCountOutputType = {
   checkoutQuotes: number
   promotionUsages: number
   passwordResetTokens: number
+  emailVerificationTokens: number
   refreshSessions: number
   refreshRotationResults: number
   refreshOperationTombstones: number
@@ -4621,6 +5017,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   checkoutQuotes?: boolean | UserCountOutputTypeCountCheckoutQuotesArgs
   promotionUsages?: boolean | UserCountOutputTypeCountPromotionUsagesArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
+  emailVerificationTokens?: boolean | UserCountOutputTypeCountEmailVerificationTokensArgs
   refreshSessions?: boolean | UserCountOutputTypeCountRefreshSessionsArgs
   refreshRotationResults?: boolean | UserCountOutputTypeCountRefreshRotationResultsArgs
   refreshOperationTombstones?: boolean | UserCountOutputTypeCountRefreshOperationTombstonesArgs
@@ -4681,6 +5078,13 @@ export type UserCountOutputTypeCountPromotionUsagesArgs<ExtArgs extends runtime.
  */
 export type UserCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PasswordResetTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailVerificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailVerificationTokenWhereInput
 }
 
 /**
@@ -4799,6 +5203,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   status?: boolean
   role?: boolean
   emailVerifiedAt?: boolean
+  requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
   createdAt?: boolean
@@ -4810,6 +5215,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   checkoutQuotes?: boolean | Prisma.User$checkoutQuotesArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.User$promotionUsagesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.User$refreshSessionsArgs<ExtArgs>
   refreshRotationResults?: boolean | Prisma.User$refreshRotationResultsArgs<ExtArgs>
   refreshOperationTombstones?: boolean | Prisma.User$refreshOperationTombstonesArgs<ExtArgs>
@@ -4838,6 +5244,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   role?: boolean
   emailVerifiedAt?: boolean
+  requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
   createdAt?: boolean
@@ -4854,6 +5261,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   role?: boolean
   emailVerifiedAt?: boolean
+  requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
   createdAt?: boolean
@@ -4870,13 +5278,14 @@ export type UserSelectScalar = {
   status?: boolean
   role?: boolean
   emailVerifiedAt?: boolean
+  requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "passwordHash" | "phone" | "status" | "role" | "emailVerifiedAt" | "lastLoginAt" | "passwordChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "passwordHash" | "phone" | "status" | "role" | "emailVerifiedAt" | "requiresEmailVerification" | "lastLoginAt" | "passwordChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   addresses?: boolean | Prisma.User$addressesArgs<ExtArgs>
   cart?: boolean | Prisma.User$cartArgs<ExtArgs>
@@ -4885,6 +5294,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   checkoutQuotes?: boolean | Prisma.User$checkoutQuotesArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.User$promotionUsagesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  emailVerificationTokens?: boolean | Prisma.User$emailVerificationTokensArgs<ExtArgs>
   refreshSessions?: boolean | Prisma.User$refreshSessionsArgs<ExtArgs>
   refreshRotationResults?: boolean | Prisma.User$refreshRotationResultsArgs<ExtArgs>
   refreshOperationTombstones?: boolean | Prisma.User$refreshOperationTombstonesArgs<ExtArgs>
@@ -4921,6 +5331,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Short-lived, single-use links for setting or changing a local password.
      */
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
+    /**
+     * Single-use, 24-hour links for verifying a newly registered email address.
+     */
+    emailVerificationTokens: Prisma.$EmailVerificationTokenPayload<ExtArgs>[]
     refreshSessions: Prisma.$RefreshSessionPayload<ExtArgs>[]
     refreshRotationResults: Prisma.$RefreshRotationResultPayload<ExtArgs>[]
     refreshOperationTombstones: Prisma.$RefreshOperationTombstonePayload<ExtArgs>[]
@@ -4971,6 +5385,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     status: string
     role: $Enums.Role
     emailVerifiedAt: Date | null
+    /**
+     * Enforced only for newly registered local CUSTOMER accounts; existing rows and
+     * admin-provisioned staff default to `false` so their `emailVerifiedAt` is preserved.
+     */
+    requiresEmailVerification: boolean
     lastLoginAt: Date | null
     /**
      * Set whenever the local password is changed through the verified reset flow.
@@ -5380,6 +5799,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   checkoutQuotes<T extends Prisma.User$checkoutQuotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$checkoutQuotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CheckoutQuotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.User$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailVerificationTokens<T extends Prisma.User$emailVerificationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailVerificationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailVerificationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshSessions<T extends Prisma.User$refreshSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshRotationResults<T extends Prisma.User$refreshRotationResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshRotationResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshRotationResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshOperationTombstones<T extends Prisma.User$refreshOperationTombstonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshOperationTombstonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshOperationTombstonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5433,6 +5853,7 @@ export interface UserFieldRefs {
   readonly status: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly requiresEmailVerification: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly passwordChangedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -5985,6 +6406,30 @@ export type User$passwordResetTokensArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PasswordResetTokenScalarFieldEnum | Prisma.PasswordResetTokenScalarFieldEnum[]
+}
+
+/**
+ * User.emailVerificationTokens
+ */
+export type User$emailVerificationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailVerificationToken
+   */
+  select?: Prisma.EmailVerificationTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailVerificationToken
+   */
+  omit?: Prisma.EmailVerificationTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailVerificationTokenInclude<ExtArgs> | null
+  where?: Prisma.EmailVerificationTokenWhereInput
+  orderBy?: Prisma.EmailVerificationTokenOrderByWithRelationInput | Prisma.EmailVerificationTokenOrderByWithRelationInput[]
+  cursor?: Prisma.EmailVerificationTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailVerificationTokenScalarFieldEnum | Prisma.EmailVerificationTokenScalarFieldEnum[]
 }
 
 /**

@@ -60,6 +60,7 @@ export const ModelName = {
   Feedback: 'Feedback',
   UserIdentity: 'UserIdentity',
   PasswordResetToken: 'PasswordResetToken',
+  EmailVerificationToken: 'EmailVerificationToken',
   RefreshSession: 'RefreshSession',
   RefreshRotationResult: 'RefreshRotationResult',
   RefreshOperationTombstone: 'RefreshOperationTombstone',
@@ -126,6 +127,7 @@ export const UserScalarFieldEnum = {
   status: 'status',
   role: 'role',
   emailVerifiedAt: 'emailVerifiedAt',
+  requiresEmailVerification: 'requiresEmailVerification',
   lastLoginAt: 'lastLoginAt',
   passwordChangedAt: 'passwordChangedAt',
   createdAt: 'createdAt',
@@ -252,6 +254,18 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const EmailVerificationTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationTokenScalarFieldEnum = (typeof EmailVerificationTokenScalarFieldEnum)[keyof typeof EmailVerificationTokenScalarFieldEnum]
 
 
 export const RefreshSessionScalarFieldEnum = {

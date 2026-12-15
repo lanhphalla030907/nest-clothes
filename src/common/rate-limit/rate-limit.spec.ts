@@ -11,6 +11,7 @@ import {
 import { Test } from '@nestjs/testing';
 import { Throttle, ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
+import { CspReportController } from '../csp-report/csp-report.controller.js';
 import { AuthController } from '../../auth/auth.controller.js';
 import { CheckoutController } from '../../checkout/checkout.controller.js';
 import { PaymentsController } from '../../payments/payments.controller.js';
@@ -113,8 +114,12 @@ describe('centralized rate limiting', () => {
       registration: { limit: 5, ttl: 60 * 60_000 },
       forgotPassword: { limit: 3, ttl: 15 * 60_000 },
       resetPassword: { limit: 5, ttl: 15 * 60_000 },
+      verifyEmail: { limit: 10, ttl: 15 * 60_000 },
+      resendVerification: { limit: 3, ttl: 15 * 60_000 },
       checkoutQuote: { limit: 20, ttl: 60_000 },
       orderCreation: { limit: 10, ttl: 60_000 },
+      paywayCallback: { limit: 60, ttl: 60_000 },
+      cspReport: { limit: 30, ttl: 60_000 },
     });
   });
 
@@ -138,6 +143,10 @@ describe('centralized rate limiting', () => {
     expect(ttl(AuthController.prototype.forgotPassword, 'default')).toBe(15 * 60_000);
     expect(limit(AuthController.prototype.resetPassword, 'default')).toBe(5);
     expect(ttl(AuthController.prototype.resetPassword, 'default')).toBe(15 * 60_000);
+    expect(limit(AuthController.prototype.verifyEmail, 'default')).toBe(10);
+    expect(ttl(AuthController.prototype.verifyEmail, 'default')).toBe(15 * 60_000);
+    expect(limit(AuthController.prototype.resendVerification, 'default')).toBe(3);
+    expect(ttl(AuthController.prototype.resendVerification, 'default')).toBe(15 * 60_000);
     expect(limit(UsersController.prototype.create, 'default')).toBe(5);
     expect(ttl(UsersController.prototype.create, 'default')).toBe(60 * 60_000);
     expect(limit(CheckoutController.prototype.createQuote, 'default')).toBe(20);
@@ -151,13 +160,37 @@ describe('centralized rate limiting', () => {
     expect(limit(CheckoutController.prototype.checkout, 'orderCreation')).toBeUndefined();
   });
 
-  it('skips the default limiter for the PayWay callback', () => {
+  it('overrides the default limiter with paywayCallback policy for the PayWay callback', () => {
     expect(
       Reflect.getMetadata(
         'THROTTLER:SKIPdefault',
         PaymentsController.prototype.handlePaywayCallback,
       ),
-    ).toBe(true);
+    ).toBeUndefined();
+    expect(
+      Reflect.getMetadata(
+        'THROTTLER:LIMITdefault',
+        PaymentsController.prototype.handlePaywayCallback,
+      ),
+    ).toBe(RATE_LIMIT_POLICIES.paywayCallback.limit);
+    expect(
+      Reflect.getMetadata(
+        'THROTTLER:TTLdefault',
+        PaymentsController.prototype.handlePaywayCallback,
+      ),
+    ).toBe(RATE_LIMIT_POLICIES.paywayCallback.ttl);
+    expect(
+      Reflect.getMetadata(
+        'THROTTLER:LIMITdefault',
+        CspReportController.prototype.report,
+      ),
+    ).toBe(RATE_LIMIT_POLICIES.cspReport.limit);
+    expect(
+      Reflect.getMetadata(
+        'THROTTLER:TTLdefault',
+        CspReportController.prototype.report,
+      ),
+    ).toBe(RATE_LIMIT_POLICIES.cspReport.ttl);
   });
 
   it('accepts only explicit trusted proxy IP or CIDR values', () => {

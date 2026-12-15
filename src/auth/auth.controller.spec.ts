@@ -12,6 +12,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { LoginResponseDto } from './dto/login-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { EmailVerificationService } from './email-verification/email-verification.service.js';
 import { PasswordResetService } from './password-reset/password-reset.service.js';
 
 const VALID_PASSWORD = 'Str0ng!Passw0rd';
@@ -60,6 +61,10 @@ describe('AuthController', () => {
     requestReset: ReturnType<typeof vi.fn>;
     resetPassword: ReturnType<typeof vi.fn>;
   };
+  let emailVerificationService: {
+    verifyEmail: ReturnType<typeof vi.fn>;
+    resendVerification: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     authService = {
@@ -75,6 +80,10 @@ describe('AuthController', () => {
       requestReset: vi.fn(),
       resetPassword: vi.fn(),
     };
+    emailVerificationService = {
+      verifyEmail: vi.fn(),
+      resendVerification: vi.fn(),
+    };
     const identities = new TestIdentityRegistry();
 
     const module: TestingModule = await Test.createTestingModule({
@@ -83,6 +92,7 @@ describe('AuthController', () => {
         ...identities.providers(),
         { provide: AuthService, useValue: authService },
         { provide: PasswordResetService, useValue: passwordResetService },
+        { provide: EmailVerificationService, useValue: emailVerificationService },
       ],
     }).compile();
 
@@ -194,6 +204,10 @@ describe('AuthController (HTTP)', () => {
     requestReset: ReturnType<typeof vi.fn>;
     resetPassword: ReturnType<typeof vi.fn>;
   };
+  let emailVerificationService: {
+    verifyEmail: ReturnType<typeof vi.fn>;
+    resendVerification: ReturnType<typeof vi.fn>;
+  };
   let identities: TestIdentityRegistry;
   let base: string;
 
@@ -212,6 +226,14 @@ describe('AuthController (HTTP)', () => {
         .fn()
         .mockResolvedValue({ message: 'Your password has been reset. You can now sign in with your new password.' }),
     };
+    emailVerificationService = {
+      verifyEmail: vi
+        .fn()
+        .mockResolvedValue({ message: 'Your email address has been verified. You can now sign in.' }),
+      resendVerification: vi
+        .fn()
+        .mockResolvedValue({ message: 'If an account for that email still needs verification, a new verification link has been sent.' }),
+    };
     identities = new TestIdentityRegistry();
     identities.register({
       id: USER_ID,
@@ -224,6 +246,7 @@ describe('AuthController (HTTP)', () => {
         ...identities.providers(),
         { provide: AuthService, useValue: authService },
         { provide: PasswordResetService, useValue: passwordResetService },
+        { provide: EmailVerificationService, useValue: emailVerificationService },
       ],
     }).compile();
 
@@ -371,6 +394,8 @@ describe('AuthController (HTTP)', () => {
       'google',
       'forgot-password',
       'reset-password',
+      'verify-email',
+      'resend-verification',
       'google/link',
       'identities',
       'me',
@@ -454,5 +479,49 @@ describe('AuthController (HTTP)', () => {
     });
     expect(res.status).toBe(HttpStatus.UNAUTHORIZED);
     expect(authService.changePassword).not.toHaveBeenCalled();
+  });
+
+  it('POST /auth/verify-email delegates a trimmed token and returns 200', async () => {
+    const res = await fetch(`${base}/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: `  ${'c'.repeat(43)}  ` }),
+    });
+
+    expect(res.status).toBe(HttpStatus.OK);
+    await expect(res.json()).resolves.toEqual({
+      message: 'Your email address has been verified. You can now sign in.',
+    });
+    expect(emailVerificationService.verifyEmail).toHaveBeenCalledWith({
+      token: 'c'.repeat(43),
+    });
+  });
+
+  it('POST /auth/verify-email rejects malformed tokens with 400', async () => {
+    const res = await fetch(`${base}/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'short' }),
+    });
+
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST);
+    expect(emailVerificationService.verifyEmail).not.toHaveBeenCalled();
+  });
+
+  it('POST /auth/resend-verification normalizes email and returns 200', async () => {
+    const res = await fetch(`${base}/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: '  Ada.Lovelace@Example.COM  ' }),
+    });
+
+    expect(res.status).toBe(HttpStatus.OK);
+    await expect(res.json()).resolves.toEqual({
+      message:
+        'If an account for that email still needs verification, a new verification link has been sent.',
+    });
+    expect(emailVerificationService.resendVerification).toHaveBeenCalledWith({
+      email: 'ada.lovelace@example.com',
+    });
   });
 });

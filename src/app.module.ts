@@ -35,6 +35,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { createThrottlerOptions } from './common/rate-limit/rate-limit.config.js';
 import { LomorThrottlerGuard } from './common/rate-limit/lomor-throttler.guard.js';
+import { CspReportController } from './common/csp-report/csp-report.controller.js';
 
 @Module({
   imports: [
@@ -70,7 +71,7 @@ import { LomorThrottlerGuard } from './common/rate-limit/lomor-throttler.guard.j
     PosModule,
     ReceiptModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, CspReportController],
   providers: [
     AppService,
     {

@@ -4,7 +4,14 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import {
+  createEmailVerificationTokenMaterial,
+  EMAIL_VERIFICATION_TEMPORARILY_UNAVAILABLE_MESSAGE,
+  EMAIL_VERIFICATION_TOKEN_TTL_HOURS,
+} from '../auth/email-verification/email-verification.constants.js';
+import { EmailVerificationTokenRepository } from '../auth/email-verification/email-verification-token.repository.js';
 import { PasswordService } from '../auth/password/password.service.js';
 import { ASSIGNABLE_ROLES } from '../common/constants/assignable-roles.constants.js';
 import {
@@ -12,6 +19,7 @@ import {
   type ManageableUserStatus,
 } from '../common/constants/user-status.constants.js';
 import { normalizeEmail } from '../common/utils/normalize-email.js';
+import { EmailService } from '../email/email.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -31,17 +39,84 @@ export class UsersService {
     private readonly usersRepository: UsersRepository,
     private readonly passwordService: PasswordService,
     private readonly refreshSessions: RefreshSessionRepository,
+    private readonly emailVerificationTokens: EmailVerificationTokenRepository,
+    private readonly emailService: EmailService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<UserResponseDto> {
-    return this.createWithRole(dto, Role.CUSTOMER);
+    if (!this.emailService.isConfigured) {
+      throw new ServiceUnavailableException(
+        EMAIL_VERIFICATION_TEMPORARILY_UNAVAILABLE_MESSAGE,
+      );
+    }
+
+    const email = normalizeEmail(dto.email);
+    const passwordHash = await this.passwordService.hash(dto.password);
+    const { rawToken, tokenHash, expiresAt } =
+      createEmailVerificationTokenMaterial();
+
+    let createdUser;
+    try {
+      createdUser = await this.usersRepository.runInTransaction(async (tx) => {
+        const user = await this.usersRepository.create(
+          {
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            email,
+            passwordHash,
+            phone: dto.phone,
+            status: ACTIVE_USER_STATUS,
+            role: Role.CUSTOMER,
+            requiresEmailVerification: true,
+          },
+          tx,
+        );
+
+        await this.emailVerificationTokens.create(
+          {
+            userId: user.id,
+            tokenHash,
+            expiresAt,
+          },
+          tx,
+        );
+
+        return user;
+      });
+    } catch (error) {
+      if (this.isEmailUniqueViolation(error)) {
+        throw new ConflictException('A user with this email already exists');
+      }
+
+      throw error;
+    }
+
+    try {
+      await this.emailService.sendEmailVerification({
+        to: createdUser.email,
+        firstName: createdUser.firstName,
+        token: rawToken,
+        expiresInHours: EMAIL_VERIFICATION_TOKEN_TTL_HOURS,
+      });
+    } catch {
+      try {
+        await this.usersRepository.deleteById(createdUser.id);
+      } catch {
+        // Best-effort cleanup so SMTP failure surfaces consistently as 503.
+      }
+      throw new ServiceUnavailableException(
+        EMAIL_VERIFICATION_TEMPORARILY_UNAVAILABLE_MESSAGE,
+      );
+    }
+
+    return UserResponseDto.fromEntity(createdUser);
   }
 
   createDeliveryStaff(dto: CreateUserDto): Promise<UserResponseDto> {
-    return this.createWithRole(dto, Role.DELIVERY_STAFF);
+    return this.createStaffAccount(dto, Role.DELIVERY_STAFF);
   }
 
-  private async createWithRole(
+  private async createStaffAccount(
     dto: CreateUserDto,
     role: Role,
   ): Promise<UserResponseDto> {
@@ -57,6 +132,7 @@ export class UsersService {
         phone: dto.phone,
         status: ACTIVE_USER_STATUS,
         role,
+        requiresEmailVerification: false,
       });
 
       return UserResponseDto.fromEntity(user);

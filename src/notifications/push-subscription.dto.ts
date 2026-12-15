@@ -3,7 +3,36 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  Validate,
+  ValidatorConstraint,
+  type ValidatorConstraintInterface,
 } from 'class-validator';
+import { validatePushEndpoint } from './push-endpoint.validator.js';
+
+/**
+ * DTO-level SSRF validation for push subscription endpoints.
+ *
+ * Returns a generic error message so rejected hosts or network classification
+ * details are never leaked to callers.
+ */
+@ValidatorConstraint({ name: 'isValidPushEndpoint', async: false })
+export class IsValidPushEndpointConstraint
+  implements ValidatorConstraintInterface
+{
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    try {
+      validatePushEndpoint(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  defaultMessage(): string {
+    return 'Invalid push subscription endpoint';
+  }
+}
 
 /**
  * Request body for registering or rebinding a push subscription.
@@ -14,6 +43,7 @@ import {
 export class RegisterSubscriptionDto {
   @IsString()
   @MaxLength(2048)
+  @Validate(IsValidPushEndpointConstraint)
   endpoint: string;
 
   @IsString()

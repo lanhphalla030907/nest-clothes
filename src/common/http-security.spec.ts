@@ -66,6 +66,17 @@ describe('HTTP security configuration', () => {
     expect(allowed.headers['x-frame-options']).toBe('DENY');
     expect(allowed.headers['referrer-policy']).toBe('no-referrer');
     expect(allowed.headers['permissions-policy']).toBeDefined();
+    expect(allowed.headers['cross-origin-opener-policy']).toBe('same-origin');
+    expect(allowed.headers['x-dns-prefetch-control']).toBe('off');
+    expect(allowed.headers['x-permitted-cross-domain-policies']).toBe('none');
+    expect(allowed.headers['origin-agent-cluster']).toBe('?1');
+    expect(allowed.headers['content-security-policy-report-only']).toContain(
+      "default-src 'none'",
+    );
+    expect(allowed.headers['content-security-policy-report-only']).toContain(
+      'report-uri /security/csp-report',
+    );
+    expect(allowed.headers['content-security-policy']).toBeUndefined();
     expect(allowed.headers['strict-transport-security']).toContain('max-age');
 
     const denied = await request(app.getHttpServer())

@@ -11,6 +11,11 @@ import { PushSubscriptionController } from './push-subscription.controller.js';
 import { PushSubscriptionRepository } from './push-subscription.repository.js';
 import { PushDeliveryRepository } from './push-delivery.repository.js';
 import { PushSubscriptionService } from './push-subscription.service.js';
+import {
+  PUSH_DNS_RESOLVER,
+  PushEndpointValidator,
+  defaultPushDnsResolver,
+} from './push-endpoint.validator.js';
 import { PushEnqueueService } from './push-enqueue.service.js';
 import { readVapidSettings, VAPID_SETTINGS } from './vapid/vapid.config.js';
 import { PushDeliveryWorker } from './push-delivery.worker.js';
@@ -44,6 +49,11 @@ const PUSH_WORKER_CONFIG = 'PUSH_WORKER_CONFIG';
     },
     PushSubscriptionRepository,
     PushDeliveryRepository,
+    {
+      provide: PUSH_DNS_RESOLVER,
+      useValue: defaultPushDnsResolver,
+    },
+    PushEndpointValidator,
     PushSubscriptionService,
     PushEnqueueService,
     PushDeliveryWorker,

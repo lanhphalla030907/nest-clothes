@@ -512,10 +512,6 @@ export type PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PushSubscriptionScalarWhereInput | Prisma.PushSubscriptionScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type PushSubscriptionCreateNestedOneWithoutPushDeliveryJobsInput = {
   create?: Prisma.XOR<Prisma.PushSubscriptionCreateWithoutPushDeliveryJobsInput, Prisma.PushSubscriptionUncheckedCreateWithoutPushDeliveryJobsInput>
   connectOrCreate?: Prisma.PushSubscriptionCreateOrConnectWithoutPushDeliveryJobsInput

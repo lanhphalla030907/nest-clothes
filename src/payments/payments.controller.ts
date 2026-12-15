@@ -17,7 +17,8 @@ import { PaywayCallbackAckDto } from './dto/payway-callback-ack.dto.js';
 import { parsePaywayCallback } from './dto/payway-callback.parser.js';
 import { PaymentResponseDto } from './dto/payment-response.dto.js';
 import { PaymentsService } from './payments.service.js';
-import { SkipThrottle } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMIT_POLICIES } from '../common/rate-limit/rate-limit.config.js';
 
 /** The subset of an Express request this controller reads. */
 interface RawBodyRequest {
@@ -108,7 +109,12 @@ export class PaymentsController {
    * before anything is written. See `PaymentsService.handlePaywayCallback`.
    */
   @Post('payments/aba-payway/callback')
-  @SkipThrottle()
+  @Throttle({
+    default: {
+      limit: RATE_LIMIT_POLICIES.paywayCallback.limit,
+      ttl: RATE_LIMIT_POLICIES.paywayCallback.ttl,
+    },
+  })
   @HttpCode(HttpStatus.OK)
   async handlePaywayCallback(
     @Req() request: RawBodyRequest,

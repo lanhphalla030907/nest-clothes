@@ -129,6 +129,16 @@ export type UserIdentity = Prisma.UserIdentityModel
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
+ * Model EmailVerificationToken
+ * A single-use, 24-hour email verification credential.
+ * 
+ * Only the SHA-256 digest of the random token is stored. The raw token travels
+ * by email and is never persisted, logged, or returned by an API. `usedAt`
+ * records consumption so a second attempt with the same link is refused, and
+ * the row is kept as an audit trail rather than deleted.
+ */
+export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
+/**
  * Model RefreshSession
  * A one-browser-session refresh credential and its rotation family.
  * 

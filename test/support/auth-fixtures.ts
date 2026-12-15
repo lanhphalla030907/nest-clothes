@@ -88,6 +88,7 @@ export class TestIdentityRegistry {
       status: 'ACTIVE',
       role: identity.role,
       emailVerifiedAt: null,
+      requiresEmailVerification: false,
       lastLoginAt: null,
       passwordChangedAt: null,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),

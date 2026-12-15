@@ -1,12 +1,16 @@
+import { BadRequestException } from '@nestjs/common';
+import { validate } from 'class-validator';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { PushSubscriptionRepository } from './push-subscription.repository.js';
 import { PushDeliveryRepository } from './push-delivery.repository.js';
 import { PushSubscriptionService } from './push-subscription.service.js';
+import { PushEndpointValidator } from './push-endpoint.validator.js';
+import { RegisterSubscriptionDto } from './push-subscription.dto.js';
 
 const USER_A = '11111111-1111-4111-8111-111111111111';
 const USER_B = '22222222-2222-4222-8222-222222222222';
-const ENDPOINT = 'https://push.example.com/endpoint-abc';
+const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/endpoint-abc';
 
 const makePrismaMock = () => {
   const tx = {
@@ -25,10 +29,11 @@ const makePrismaMock = () => {
 const makeSubscriptionRow = (
   id: string,
   userId: string,
+  endpoint: string = ENDPOINT,
 ): Record<string, unknown> => ({
   id,
   user_id: userId,
-  endpoint: ENDPOINT,
+  endpoint,
   is_active: true,
   revoked_at: null,
 });
@@ -42,7 +47,12 @@ describe('PushSubscriptionService', () => {
     const { prisma, tx } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     vi.spyOn(subRepo, 'findByEndpointForUpdate').mockResolvedValue(null);
     vi.spyOn(subRepo, 'create').mockResolvedValue(makeSubscriptionRow('sub-1', USER_A));
@@ -54,11 +64,45 @@ describe('PushSubscriptionService', () => {
     expect(result).toEqual(makeSubscriptionRow('sub-1', USER_A));
   });
 
+  it('canonicalises uppercase host and explicit port 443 before storing', async () => {
+    const { prisma, tx } = makePrismaMock();
+    const subRepo = new PushSubscriptionRepository(prisma);
+    const delRepo = new PushDeliveryRepository(prisma);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
+
+    vi.spyOn(subRepo, 'findByEndpointForUpdate').mockResolvedValue(null);
+    vi.spyOn(subRepo, 'create').mockResolvedValue(makeSubscriptionRow('sub-1', USER_A));
+
+    await service.registerSubscription(
+      'https://FCM.GOOGLEAPIS.COM:443/fcm/send/endpoint-abc',
+      'p256dh',
+      'auth',
+      null,
+      USER_A,
+    );
+
+    expect(subRepo.findByEndpointForUpdate).toHaveBeenCalledWith(ENDPOINT, tx);
+    expect(subRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({ endpoint: ENDPOINT }),
+      tx,
+    );
+  });
+
   it('refreshes keys and reactivates when the same owner re-registers', async () => {
     const { prisma, tx } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     const existing = makeSubscriptionRow('sub-1', USER_A);
     vi.spyOn(subRepo, 'findByEndpointForUpdate').mockResolvedValue(existing);
@@ -78,7 +122,12 @@ describe('PushSubscriptionService', () => {
     const { prisma, tx } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     const existing = makeSubscriptionRow('sub-1', USER_A);
     vi.spyOn(subRepo, 'findByEndpointForUpdate').mockResolvedValue(existing);
@@ -100,11 +149,57 @@ describe('PushSubscriptionService', () => {
     expect(result).toEqual({ ...existing, userId: USER_B });
   });
 
+  it.each([
+    'http://fcm.googleapis.com/fcm/send/abc',
+    'https://localhost/push',
+    'https://127.0.0.1/push',
+    'https://[::1]/push',
+    'https://169.254.169.254/latest/meta-data/',
+    'https://10.0.0.1/push',
+    'https://user:pass@fcm.googleapis.com/fcm/send/abc',
+    'https://fcm.googleapis.com:8443/fcm/send/abc',
+    'https://evil.example.com/push',
+    'https://fcm.googleapis.com.evil.com/fcm/send/abc',
+    'not-a-url',
+  ])('rejects SSRF/invalid endpoint %s before any database call', async (badEndpoint) => {
+    const { prisma } = makePrismaMock();
+    const subRepo = new PushSubscriptionRepository(prisma);
+    const delRepo = new PushDeliveryRepository(prisma);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
+
+    const findSpy = vi.spyOn(subRepo, 'findByEndpointForUpdate');
+    const createSpy = vi.spyOn(subRepo, 'create');
+
+    let caught: unknown;
+    try {
+      await service.registerSubscription(badEndpoint, 'p256dh', 'auth', null, USER_A);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(BadRequestException);
+    expect((caught as BadRequestException).message).toBe(
+      'Invalid push subscription endpoint',
+    );
+    expect(findSpy).not.toHaveBeenCalled();
+    expect(createSpy).not.toHaveBeenCalled();
+  });
+
   it('lists only active subscriptions for the authenticated user', async () => {
     const { prisma } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     const rows = [makeSubscriptionRow('sub-1', USER_A)];
     vi.spyOn(subRepo, 'findActiveByUser').mockResolvedValue(rows);
@@ -119,7 +214,12 @@ describe('PushSubscriptionService', () => {
     const { prisma } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     vi.spyOn(subRepo, 'revoke').mockResolvedValue(true);
 
@@ -133,12 +233,50 @@ describe('PushSubscriptionService', () => {
     const { prisma } = makePrismaMock();
     const subRepo = new PushSubscriptionRepository(prisma);
     const delRepo = new PushDeliveryRepository(prisma);
-    const service = new PushSubscriptionService(prisma, subRepo, delRepo);
+    const service = new PushSubscriptionService(
+      prisma,
+      subRepo,
+      delRepo,
+      new PushEndpointValidator(),
+    );
 
     vi.spyOn(subRepo, 'revoke').mockResolvedValue(false);
 
     const result = await service.revokeSubscription('sub-1', USER_B);
 
     expect(result).toBe(false);
+  });
+});
+
+describe('RegisterSubscriptionDto', () => {
+  it.each([
+    'https://fcm.googleapis.com/fcm/send/token-123',
+    'https://updates.push.services.mozilla.com/wpush/v2/token-123',
+    'https://web.push.apple.com/token-123',
+    'https://wns2-bn2p.notify.windows.com/w/?token=123',
+  ])('accepts valid browser push endpoint %s', async (endpoint) => {
+    const dto = new RegisterSubscriptionDto();
+    dto.endpoint = endpoint;
+    dto.p256dh = 'p256dh-key';
+    dto.auth = 'auth-secret';
+
+    const errors = await validate(dto);
+    expect(errors).toHaveLength(0);
+  });
+
+  it.each([
+    'http://127.0.0.1/internal',
+    'https://169.254.169.254/latest/meta-data/',
+    'https://evil.com/push',
+  ])('rejects invalid endpoint %s with generic message', async (endpoint) => {
+    const dto = new RegisterSubscriptionDto();
+    dto.endpoint = endpoint;
+    dto.p256dh = 'p256dh-key';
+    dto.auth = 'auth-secret';
+
+    const errors = await validate(dto);
+    expect(errors.length).toBeGreaterThan(0);
+    const constraints = Object.values(errors[0].constraints ?? {});
+    expect(constraints).toContain('Invalid push subscription endpoint');
   });
 });

@@ -2,10 +2,15 @@ import crypto from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import {
+  EMAIL_NOT_VERIFIED_CODE,
+  EMAIL_NOT_VERIFIED_LOGIN_MESSAGE,
+} from './email-verification/email-verification.constants.js';
 import { ACTIVE_USER_STATUS } from '../common/constants/user-status.constants.js';
 import { normalizeEmail } from '../common/utils/normalize-email.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -74,6 +79,15 @@ export class AuthService {
 
     if (user.status !== ACTIVE_USER_STATUS) {
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+    }
+
+    if (user.requiresEmailVerification && user.emailVerifiedAt === null) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: EMAIL_NOT_VERIFIED_CODE,
+        message: EMAIL_NOT_VERIFIED_LOGIN_MESSAGE,
+      });
     }
 
     const authenticatedUser = await this.usersRepository.updateLastLoginAt(

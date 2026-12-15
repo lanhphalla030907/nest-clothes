@@ -18,6 +18,7 @@ export const MAIL_ENV_VARS = {
   password: 'MAIL_PASSWORD',
   from: 'MAIL_FROM',
   resetUrl: 'FRONTEND_RESET_URL',
+  verifyEmailUrl: 'FRONTEND_VERIFY_EMAIL_URL',
 } as const;
 
 export interface MailSettings {
@@ -30,6 +31,8 @@ export interface MailSettings {
   readonly from: string;
   /** Absolute frontend URL that renders the reset form. */
   readonly resetUrl: string;
+  /** Absolute frontend URL that verifies an email address. */
+  readonly verifyEmailUrl: string;
 }
 
 export type ResolvedMailConfig =
@@ -77,8 +80,19 @@ export function readMailConfig(
   const from = requiredValue(env[MAIL_ENV_VARS.from]);
   if (from === null) missing.push(MAIL_ENV_VARS.from);
 
-  const resetUrl = parseResetUrl(env[MAIL_ENV_VARS.resetUrl]);
+  const resetUrl = parseHttpUrl(env[MAIL_ENV_VARS.resetUrl]);
   if (resetUrl === null) missing.push(MAIL_ENV_VARS.resetUrl);
+
+  const explicitVerifyUrl = requiredValue(env[MAIL_ENV_VARS.verifyEmailUrl]);
+  const verifyEmailUrl =
+    explicitVerifyUrl !== null
+      ? parseHttpUrl(explicitVerifyUrl)
+      : resetUrl !== null
+        ? new URL('/verify-email', resetUrl).toString()
+        : null;
+  if (explicitVerifyUrl !== null && verifyEmailUrl === null) {
+    missing.push(MAIL_ENV_VARS.verifyEmailUrl);
+  }
 
   const secure = parseSecure(env[MAIL_ENV_VARS.secure], port ?? 0);
   if (secure === null) missing.push(MAIL_ENV_VARS.secure);
@@ -91,6 +105,7 @@ export function readMailConfig(
     password === null ||
     from === null ||
     resetUrl === null ||
+    verifyEmailUrl === null ||
     secure === null
   ) {
     return Object.freeze({
@@ -106,6 +121,7 @@ export function readMailConfig(
     user,
     from,
     resetUrl,
+    verifyEmailUrl,
   } as MailSettings & { password: string };
 
   // Keep the SMTP password out of `JSON.stringify`, `Object.keys` and any
@@ -163,7 +179,7 @@ function parseSecure(value: string | undefined, port: number): boolean | null {
   return null;
 }
 
-function parseResetUrl(value: string | undefined): string | null {
+function parseHttpUrl(value: string | undefined): string | null {
   const raw = requiredValue(value);
   if (raw === null) {
     return null;

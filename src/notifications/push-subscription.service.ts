@@ -1,8 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  Optional,
+} from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PushSubscriptionRepository } from './push-subscription.repository.js';
 import { PushDeliveryRepository } from './push-delivery.repository.js';
+import {
+  PushEndpointError,
+  PushEndpointValidator,
+} from './push-endpoint.validator.js';
 
 /**
  * Push subscription lifecycle: register/rebind, list, and revoke.
@@ -19,6 +28,8 @@ export class PushSubscriptionService {
     private readonly prisma: PrismaService,
     private readonly subscriptionRepository: PushSubscriptionRepository,
     private readonly deliveryRepository: PushDeliveryRepository,
+    @Optional()
+    private readonly endpointValidator: PushEndpointValidator = new PushEndpointValidator(),
   ) {}
 
   /**
@@ -43,6 +54,11 @@ export class PushSubscriptionService {
     userAgent: string | null | undefined,
     userId: string,
   ) {
+    // Validate and canonicalise before any database work. Invalid endpoints
+    // never reach storage, and the canonical URL prevents parser differentials
+    // between this check and the legacy parser used by `web-push`.
+    const validatedEndpoint = this.validateEndpoint(endpoint);
+
     let attempt = 0;
     const maxAttempts = 2;
 
@@ -52,7 +68,7 @@ export class PushSubscriptionService {
       try {
         return await this.prisma.$transaction(async (tx) => {
           const existing = await this.subscriptionRepository.findByEndpointForUpdate(
-            endpoint,
+            validatedEndpoint,
             tx,
           );
 
@@ -71,7 +87,7 @@ export class PushSubscriptionService {
             // No row: create bound to the authenticated user.
             return this.subscriptionRepository.create(
               {
-                endpoint,
+                endpoint: validatedEndpoint,
                 p256dh,
                 auth,
                 userAgent: userAgent ?? null,
@@ -129,6 +145,24 @@ export class PushSubscriptionService {
 
     // Unreachable: the loop either returns or throws.
     throw new Error('Failed to register push subscription after retries');
+  }
+
+  /**
+   * Validates a browser push endpoint and returns its canonical URL.
+   *
+   * The API deliberately returns a generic 400. The validation code is for
+   * internal classification only and must not expose the rejected host,
+   * address, or network details to the caller.
+   */
+  private validateEndpoint(endpoint: string): string {
+    try {
+      return this.endpointValidator.validate(endpoint).endpoint;
+    } catch (error) {
+      if (error instanceof PushEndpointError) {
+        throw new BadRequestException('Invalid push subscription endpoint');
+      }
+      throw error;
+    }
   }
 
   /**

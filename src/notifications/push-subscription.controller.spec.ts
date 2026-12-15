@@ -32,14 +32,14 @@ describe('PushSubscriptionController', () => {
     const controller = new PushSubscriptionController(service as unknown as PushSubscriptionService);
 
     const dto = new RegisterSubscriptionDto();
-    dto.endpoint = 'https://push.example.com/ep';
+    dto.endpoint = 'https://fcm.googleapis.com/fcm/send/ep';
     dto.p256dh = 'key';
     dto.auth = 'auth';
 
     await controller.register(makeUser(USER_A), dto);
 
     expect(service.registerSubscription).toHaveBeenCalledWith(
-      'https://push.example.com/ep',
+      'https://fcm.googleapis.com/fcm/send/ep',
       'key',
       'auth',
       null,

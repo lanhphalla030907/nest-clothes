@@ -1,10 +1,22 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
+import type { Agent } from 'node:https';
 import { Prisma } from '../generated/prisma/client.js';
 import { PushDeliveryStatus } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { VAPID_SETTINGS, getVapidPrivateKey } from './vapid/vapid.config.js';
 import type { VapidSettings } from './vapid/vapid.config.js';
 import { PushDeliveryRepository, type ClaimedJob } from './push-delivery.repository.js';
+import {
+  PushEndpointError,
+  PushEndpointValidator,
+} from './push-endpoint.validator.js';
 import {
   readPushWorkerConfig,
   type PushWorkerConfig,
@@ -25,6 +37,8 @@ export const JobErrorCode = {
   WEB_PUSH_NOT_FOUND: 'WEB_PUSH_NOT_FOUND',
   WEB_PUSH_TIMEOUT: 'WEB_PUSH_TIMEOUT',
   WEB_PUSH_UNKNOWN: 'WEB_PUSH_UNKNOWN',
+  INVALID_ENDPOINT: 'INVALID_ENDPOINT',
+  ENDPOINT_RESOLUTION_FAILED: 'ENDPOINT_RESOLUTION_FAILED',
 } as const;
 
 type JobErrorCode = (typeof JobErrorCode)[keyof typeof JobErrorCode];
@@ -37,6 +51,35 @@ type DeliveryOutcome =
   | { kind: 'gone'; errorCode: JobErrorCode; message: string }
   | { kind: 'notFound'; errorCode: JobErrorCode; message: string }
   | { kind: 'timeout'; errorCode: JobErrorCode; message: string };
+
+/** Endpoint validation failures that are transient (retry is safe). */
+const RETRYABLE_ENDPOINT_ERROR_CODES: ReadonlySet<PushEndpointError['code']> =
+  new Set(['DNS_RESOLUTION_FAILED', 'DNS_NO_ADDRESSES']);
+
+/**
+ * Finds a `PushEndpointError` in an error chain. The validating agent rejects
+ * the connection with a `PushEndpointError`; Node may wrap it in an
+ * `AggregateError` or expose it as `cause`, so walk the chain defensively.
+ */
+const findPushEndpointError = (
+  error: unknown,
+  depth = 0,
+): PushEndpointError | null => {
+  if (error instanceof PushEndpointError) return error;
+  if (depth >= 4 || error === null || typeof error !== 'object') return null;
+
+  const record = error as { cause?: unknown; errors?: unknown };
+  if (Array.isArray(record.errors)) {
+    for (const nested of record.errors) {
+      const found = findPushEndpointError(nested, depth + 1);
+      if (found !== null) return found;
+    }
+  }
+  if (record.cause !== undefined) {
+    return findPushEndpointError(record.cause, depth + 1);
+  }
+  return null;
+};
 
 const MAX_ATTEMPTS = 5;
 
@@ -65,12 +108,15 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly deliveryRepository: PushDeliveryRepository,
     @Inject('PUSH_WORKER_CONFIG') config: PushWorkerConfig = readPushWorkerConfig(),
+    @Optional()
+    private readonly endpointValidator: PushEndpointValidator = new PushEndpointValidator(),
   ) {
     this.workerId = `push-worker-${crypto.randomUUID()}`;
     this.config = config;
   }
 
   private readonly config: PushWorkerConfig;
+  private safeAgent?: Agent;
 
   /** Whether push is configured and the worker should run. */
   get isEnabled(): boolean {
@@ -102,6 +148,8 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
     this.started = false;
     if (this.pollTimer !== undefined) clearInterval(this.pollTimer);
     if (this.sweepTimer !== undefined) clearInterval(this.sweepTimer);
+    this.safeAgent?.destroy();
+    this.safeAgent = undefined;
   }
 
   /**
@@ -350,15 +398,83 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
+    // Delivery-time revalidation: a stored endpoint may have been written
+    // before validation existed, or corrupted directly in the database. Never
+    // issue an outbound request to an endpoint that fails static validation.
+    const validation = await this.validateEndpointForDelivery(subRow.endpoint);
+    if (!validation.ok) {
+      await this.finalizeOutcome(job, validation.outcome, {
+        deactivateSubscription: validation.deactivate,
+      });
+      return;
+    }
+
     const outcome = await this.sendPush(
       {
-        endpoint: subRow.endpoint,
+        endpoint: validation.endpoint,
         keys: { p256dh: subRow.p256dh, auth: subRow.auth },
       },
       job.payload,
     );
 
-    // ---- Step 5: fenced finalization ----
+    await this.finalizeOutcome(job, outcome, {
+      deactivateSubscription:
+        outcome.kind === 'nonRetryable' &&
+        outcome.errorCode === JobErrorCode.INVALID_ENDPOINT,
+    });
+  }
+
+  /**
+   * Validates a stored endpoint and its DNS answers immediately before the
+   * network call. Static failures and private/reserved resolutions are
+   * non-retryable and deactivate the subscription; transient DNS failures are
+   * retryable. Error messages are generic and never include the endpoint or a
+   * resolved address.
+   */
+  private async validateEndpointForDelivery(endpoint: string): Promise<
+    | { ok: true; endpoint: string }
+    | { ok: false; outcome: DeliveryOutcome; deactivate: boolean }
+  > {
+    try {
+      const validated = this.endpointValidator.validate(endpoint);
+      await this.endpointValidator.assertPublicResolution(validated.hostname);
+      return { ok: true, endpoint: validated.endpoint };
+    } catch (error) {
+      if (!(error instanceof PushEndpointError)) throw error;
+
+      if (RETRYABLE_ENDPOINT_ERROR_CODES.has(error.code)) {
+        return {
+          ok: false,
+          deactivate: false,
+          outcome: {
+            kind: 'retryable',
+            errorCode: JobErrorCode.ENDPOINT_RESOLUTION_FAILED,
+            message: 'Push endpoint could not be resolved.',
+          },
+        };
+      }
+
+      return {
+        ok: false,
+        deactivate: true,
+        outcome: {
+          kind: 'nonRetryable',
+          errorCode: JobErrorCode.INVALID_ENDPOINT,
+          message: 'Push subscription endpoint failed security validation.',
+        },
+      };
+    }
+  }
+
+  /**
+   * Applies a delivery outcome to the job (and, when required, the
+   * subscription) under the existing lease fence.
+   */
+  private async finalizeOutcome(
+    job: ClaimedJob,
+    outcome: DeliveryOutcome,
+    options: { deactivateSubscription?: boolean } = {},
+  ): Promise<void> {
     const now = new Date();
     switch (outcome.kind) {
       case 'sent': {
@@ -429,6 +545,31 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
         break;
       }
       case 'nonRetryable': {
+        if (options.deactivateSubscription === true) {
+          // A malicious or permanently invalid endpoint must not remain
+          // active and must not be retried indefinitely.
+          await this.prisma.$transaction(async (tx) => {
+            await this.deliveryRepository.deactivateSubscription(
+              job.pushSubscriptionId,
+              tx,
+            );
+            await this.finalizeFenced(
+              tx,
+              job.id,
+              {
+                status: PushDeliveryStatus.FAILED,
+                lastErrorCode: outcome.errorCode,
+                lastErrorMessage: outcome.message,
+                lockedAt: null,
+                lockedBy: null,
+                leaseExpiresAt: null,
+                updatedAt: now,
+              },
+            );
+          });
+          break;
+        }
+
         await this.finalizeFencedDirect(job.id, {
           status: PushDeliveryStatus.FAILED,
           lastErrorCode: outcome.errorCode,
@@ -495,9 +636,6 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
       privateKey: getVapidPrivateKey(this.vapidSettings) ?? '',
     };
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10_000);
-
     try {
       const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
       await webPush.sendNotification(
@@ -507,11 +645,33 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
           vapidDetails,
           TTL: 86400,
           contentEncoding: 'aes128gcm',
+          // A real socket timeout: `web-push` ignores extra arguments beyond
+          // `options`, so an AbortSignal cannot cancel the request.
+          timeout: 10_000,
+          // Enforces the approved host and public-address check at connection
+          // time, closing the DNS-rebinding gap after pre-flight validation.
+          agent: this.getSafeAgent(),
         },
-        controller.signal,
       );
       return { kind: 'sent' };
     } catch (error) {
+      // The connection-time validating lookup rejected the destination.
+      const endpointError = findPushEndpointError(error);
+      if (endpointError !== null) {
+        if (RETRYABLE_ENDPOINT_ERROR_CODES.has(endpointError.code)) {
+          return {
+            kind: 'retryable',
+            errorCode: JobErrorCode.ENDPOINT_RESOLUTION_FAILED,
+            message: 'Push endpoint could not be resolved.',
+          };
+        }
+        return {
+          kind: 'nonRetryable',
+          errorCode: JobErrorCode.INVALID_ENDPOINT,
+          message: 'Push subscription endpoint failed security validation.',
+        };
+      }
+
       const status = (error as { statusCode?: number }).statusCode;
 
       if (status === 410) {
@@ -522,6 +682,14 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
           kind: 'notFound',
           errorCode: JobErrorCode.WEB_PUSH_NOT_FOUND,
           message: 'Subscription endpoint not found (404).',
+        };
+      }
+      if (status !== undefined && status >= 300 && status < 400) {
+        // A redirect must never be followed to an unvalidated destination.
+        return {
+          kind: 'nonRetryable',
+          errorCode: JobErrorCode.WEB_PUSH_NON_RETRYABLE,
+          message: 'Push service returned an unexpected redirect.',
         };
       }
       if (status === 400 || status === 403) {
@@ -538,15 +706,19 @@ export class PushDeliveryWorker implements OnModuleInit, OnModuleDestroy {
           message: `Push service temporarily unavailable (HTTP ${status}).`,
         };
       }
-      // AbortError, network errors, unknown status → retryable by default.
+      // Network errors, unknown status → retryable by default.
       return {
         kind: 'timeout',
         errorCode: JobErrorCode.WEB_PUSH_TIMEOUT,
         message: 'Push request timed out or network error.',
       };
-    } finally {
-      clearTimeout(timeout);
     }
+  }
+
+  /** Lazily creates (and reuses) the validating HTTPS agent. */
+  private getSafeAgent(): Agent {
+    this.safeAgent ??= this.endpointValidator.createSafeAgent();
+    return this.safeAgent;
   }
 
   /**

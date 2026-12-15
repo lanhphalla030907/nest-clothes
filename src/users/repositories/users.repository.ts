@@ -69,7 +69,7 @@ export class UsersRepository {
   }
 
   /**
-   * Writes `emailVerifiedAt` for `userId` and nothing else.
+   * Writes `emailVerifiedAt` for `userId` and clears `requiresEmailVerification`.
    */
   updateEmailVerifiedAt(
     userId: string,
@@ -78,8 +78,27 @@ export class UsersRepository {
   ): Promise<User> {
     return client.user.update({
       where: { id: userId },
-      data: { emailVerifiedAt },
+      data: { emailVerifiedAt, requiresEmailVerification: false },
     });
+  }
+
+  markEmailVerified(
+    userId: string,
+    emailVerifiedAt: Date,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<User> {
+    return this.updateEmailVerifiedAt(userId, emailVerifiedAt, client);
+  }
+
+  /**
+   * Removes a newly created unverified user when initial verification email
+   * delivery fails, preventing orphaned unusable accounts.
+   */
+  async deleteById(
+    userId: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<void> {
+    await client.user.deleteMany({ where: { id: userId } });
   }
 
   /**
@@ -101,7 +120,12 @@ export class UsersRepository {
   ): Promise<User> {
     return client.user.update({
       where: { id: userId },
-      data,
+      data: {
+        ...data,
+        ...(data.emailVerifiedAt !== null
+          ? { requiresEmailVerification: false }
+          : {}),
+      },
     });
   }
 

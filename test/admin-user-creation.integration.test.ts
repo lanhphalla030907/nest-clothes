@@ -7,6 +7,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module.js';
+import { EmailService } from '../src/email/email.service.js';
 import { Role } from '../src/generated/prisma/enums.js';
 import { PasswordService } from '../src/auth/password/password.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -98,7 +99,14 @@ describe('Admin delivery staff account creation (PostgreSQL)', () => {
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(EmailService)
+      .useValue({
+        isConfigured: true,
+        sendPasswordReset: vi.fn().mockResolvedValue(undefined),
+        sendEmailVerification: vi.fn().mockResolvedValue(undefined),
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(

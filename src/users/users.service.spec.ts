@@ -1,6 +1,16 @@
-import { ConflictException } from '@nestjs/common';
+import {
+  ConflictException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import {
+  EMAIL_VERIFICATION_TOKEN_TTL_HOURS,
+  EMAIL_VERIFICATION_TOKEN_TTL_MS,
+  hashEmailVerificationToken,
+} from '../auth/email-verification/email-verification.constants.js';
+import { EmailVerificationTokenRepository } from '../auth/email-verification/email-verification-token.repository.js';
 import { PasswordService } from '../auth/password/password.service.js';
+import { EmailService } from '../email/email.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { Role } from '../generated/prisma/enums.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -33,6 +43,7 @@ const buildUser = (data: {
   phone: null,
   status: 'ACTIVE',
   emailVerifiedAt: null,
+  requiresEmailVerification: false,
   lastLoginAt: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -60,9 +71,24 @@ describe('UsersService', () => {
   let service: UsersService;
   let passwordService: PasswordService;
   let repositoryCreate: ReturnType<typeof vi.fn>;
+  let repositoryDeleteById: ReturnType<typeof vi.fn>;
+  let runInTransaction: ReturnType<typeof vi.fn>;
+  let createVerificationToken: ReturnType<typeof vi.fn>;
+  let sendEmailVerification: ReturnType<typeof vi.fn>;
+  let emailService: {
+    isConfigured: boolean;
+    sendEmailVerification: typeof sendEmailVerification;
+  };
 
   beforeEach(async () => {
     repositoryCreate = vi.fn();
+    repositoryDeleteById = vi.fn().mockResolvedValue(undefined);
+    runInTransaction = vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+      cb({ tx: true }),
+    );
+    createVerificationToken = vi.fn().mockResolvedValue({ id: 'tok-1' });
+    sendEmailVerification = vi.fn().mockResolvedValue(undefined);
+    emailService = { isConfigured: true, sendEmailVerification };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -70,11 +96,23 @@ describe('UsersService', () => {
         PasswordService,
         {
           provide: UsersRepository,
-          useValue: { create: repositoryCreate },
+          useValue: {
+            create: repositoryCreate,
+            deleteById: repositoryDeleteById,
+            runInTransaction,
+          },
         },
         {
           provide: RefreshSessionRepository,
           useValue: { revokeUserSessions: vi.fn() },
+        },
+        {
+          provide: EmailVerificationTokenRepository,
+          useValue: { create: createVerificationToken },
+        },
+        {
+          provide: EmailService,
+          useValue: emailService,
         },
       ],
     }).compile();
@@ -148,21 +186,70 @@ describe('UsersService', () => {
     expect(JSON.stringify(result)).not.toContain('$argon2id$');
   });
 
-  it('defaults status to ACTIVE and omits an absent phone', async () => {
+  it('defaults status to ACTIVE, requires email verification, stores a 24h hashed token, and sends email', async () => {
     repositoryCreate.mockImplementation(
       (data: { email: string; passwordHash: string }) =>
         Promise.resolve(buildUser({ id: 'user-1', ...data })),
     );
 
-    await service.create(buildDto());
+    const result = await service.create(buildDto());
 
     const persisted = repositoryCreate.mock.calls[0][0];
     expect(persisted.status).toBe('ACTIVE');
     expect(persisted.role).toBe(Role.CUSTOMER);
+    expect(persisted.requiresEmailVerification).toBe(true);
     expect(persisted.phone).toBeUndefined();
+
+    const persistedToken = createVerificationToken.mock.calls[0][0] as {
+      userId: string;
+      tokenHash: string;
+      expiresAt: Date;
+    };
+    const emailed = sendEmailVerification.mock.calls[0][0] as {
+      to: string;
+      firstName: string;
+      token: string;
+      expiresInHours: number;
+    };
+
+    expect(persistedToken.userId).toBe('user-1');
+    expect(persistedToken.tokenHash).toHaveLength(64);
+    expect(persistedToken.tokenHash).not.toBe(emailed.token);
+    expect(persistedToken.tokenHash).toBe(
+      hashEmailVerificationToken(emailed.token),
+    );
+    expect(persistedToken.expiresAt.getTime()).toBeGreaterThan(
+      Date.now() + EMAIL_VERIFICATION_TOKEN_TTL_MS - 5_000,
+    );
+    expect(emailed.expiresInHours).toBe(EMAIL_VERIFICATION_TOKEN_TTL_HOURS);
+    expect(JSON.stringify(result)).not.toContain(emailed.token);
   });
 
-  it('creates active delivery staff with a hashed password and a safe response', async () => {
+  it('rejects public registration with 503 before creating a user when SMTP is not configured', async () => {
+    emailService.isConfigured = false;
+
+    await expect(service.create(buildDto())).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(repositoryCreate).not.toHaveBeenCalled();
+    expect(createVerificationToken).not.toHaveBeenCalled();
+  });
+
+  it('deletes the newly created user and throws 503 when SMTP delivery fails', async () => {
+    repositoryCreate.mockImplementation(
+      (data: { email: string; passwordHash: string }) =>
+        Promise.resolve(buildUser({ id: 'orphan-user', ...data })),
+    );
+    sendEmailVerification.mockRejectedValue(new Error('smtp timeout'));
+
+    await expect(service.create(buildDto())).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(repositoryDeleteById).toHaveBeenCalledWith('orphan-user');
+  });
+
+  it('creates active delivery staff with a hashed password, no verification gate, and no verification email', async () => {
+    emailService.isConfigured = false;
     const dto = buildDto();
     repositoryCreate.mockImplementation(
       (data: { email: string; passwordHash: string }) =>
@@ -174,6 +261,10 @@ describe('UsersService', () => {
 
     expect(persisted.role).toBe(Role.DELIVERY_STAFF);
     expect(persisted.status).toBe('ACTIVE');
+    expect(persisted.requiresEmailVerification).toBe(false);
+    expect(result.emailVerifiedAt).toBeNull();
+    expect(sendEmailVerification).not.toHaveBeenCalled();
+    expect(createVerificationToken).not.toHaveBeenCalled();
     expect(persisted.passwordHash).not.toBe(dto.password);
     expect(persisted.passwordHash.startsWith('$argon2id$')).toBe(true);
     await expect(

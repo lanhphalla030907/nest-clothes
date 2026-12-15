@@ -4,6 +4,7 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { GoogleAuthService } from './google/google-auth.service.js';
+import { EmailVerificationService } from './email-verification/email-verification.service.js';
 import { JwtAuthModule } from './jwt/jwt-auth.module.js';
 import { PasswordModule } from './password/password.module.js';
 import { PasswordResetTokenRepository } from './password-reset/password-reset-token.repository.js';
@@ -36,6 +37,7 @@ import { RefreshController } from './refresh/refresh.controller.js';
   providers: [
     AuthService,
     GoogleAuthService,
+    EmailVerificationService,
     PasswordResetService,
     PasswordResetTokenRepository,
     AuthSessionService,

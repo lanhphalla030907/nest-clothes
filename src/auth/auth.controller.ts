@@ -17,12 +17,18 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { GoogleLoginDto } from './dto/google-login.dto.js';
 import { LoginResponseDto } from './dto/login-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { ResendVerificationDto } from './dto/resend-verification.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { VerifyEmailDto } from './dto/verify-email.dto.js';
 import { Throttle } from '@nestjs/throttler';
 import { RATE_LIMIT_POLICIES } from '../common/rate-limit/rate-limit.config.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { AuthSessionCookieInterceptor } from './refresh/auth-session-cookie.interceptor.js';
+import {
+  EmailVerificationMessage,
+  EmailVerificationService,
+} from './email-verification/email-verification.service.js';
 import {
   PasswordResetMessage,
   PasswordResetService,
@@ -43,6 +49,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly emailVerificationService: EmailVerificationService,
   ) {}
 
   /**
@@ -105,6 +112,39 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   resetPassword(@Body() dto: ResetPasswordDto): Promise<PasswordResetMessage> {
     return this.passwordResetService.resetPassword(dto);
+  }
+
+  /**
+   * Verifies a newly registered email address using a single-use token.
+   */
+  @Post('verify-email')
+  @Throttle({
+    default: {
+      limit: RATE_LIMIT_POLICIES.verifyEmail.limit,
+      ttl: RATE_LIMIT_POLICIES.verifyEmail.ttl,
+    },
+  })
+  @HttpCode(HttpStatus.OK)
+  verifyEmail(@Body() dto: VerifyEmailDto): Promise<EmailVerificationMessage> {
+    return this.emailVerificationService.verifyEmail(dto);
+  }
+
+  /**
+   * Re-sends a verification email for an unverified account without disclosing
+   * whether the email exists or is already verified.
+   */
+  @Post('resend-verification')
+  @Throttle({
+    default: {
+      limit: RATE_LIMIT_POLICIES.resendVerification.limit,
+      ttl: RATE_LIMIT_POLICIES.resendVerification.ttl,
+    },
+  })
+  @HttpCode(HttpStatus.OK)
+  resendVerification(
+    @Body() dto: ResendVerificationDto,
+  ): Promise<EmailVerificationMessage> {
+    return this.emailVerificationService.resendVerification(dto);
   }
 
   /**

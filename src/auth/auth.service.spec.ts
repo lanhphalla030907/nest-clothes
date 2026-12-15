@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -46,6 +47,7 @@ const buildUser = (overrides: Record<string, unknown> = {}) => ({
   status: 'ACTIVE',
   role: Role.CUSTOMER,
   emailVerifiedAt: null,
+  requiresEmailVerification: false,
   lastLoginAt: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -315,6 +317,91 @@ describe('AuthService', () => {
     updateLastLoginAt.mockRejectedValue(failure);
 
     await expect(service.login(buildLoginDto())).rejects.toBe(failure);
+  });
+
+  it('allows existing accounts with emailVerifiedAt=null and requiresEmailVerification=false to log in without modifying emailVerifiedAt', async () => {
+    const existingUser = buildUser({
+      passwordHash,
+      emailVerifiedAt: null,
+      requiresEmailVerification: false,
+    });
+    findByEmail.mockResolvedValue(existingUser);
+    updateLastLoginAt.mockResolvedValue(existingUser);
+
+    const result = await service.login(buildLoginDto());
+
+    expect(result).toBeInstanceOf(LoginResponseDto);
+    expect(result.user.emailVerifiedAt).toBeNull();
+    expect(updateEmailVerifiedAt).not.toHaveBeenCalled();
+  });
+
+  it('allows admin-created delivery staff with emailVerifiedAt=null and requiresEmailVerification=false to log in', async () => {
+    const staffUser = buildUser({
+      passwordHash,
+      role: Role.DELIVERY_STAFF,
+      emailVerifiedAt: null,
+      requiresEmailVerification: false,
+    });
+    findByEmail.mockResolvedValue(staffUser);
+    updateLastLoginAt.mockResolvedValue(staffUser);
+
+    const result = await service.login(buildLoginDto());
+
+    expect(result).toBeInstanceOf(LoginResponseDto);
+    expect(result.user.role).toBe(Role.DELIVERY_STAFF);
+    expect(result.user.emailVerifiedAt).toBeNull();
+  });
+
+  it('blocks unverified new customer registrations with 403 EMAIL_NOT_VERIFIED after password check', async () => {
+    findByEmail.mockResolvedValue(
+      buildUser({
+        passwordHash,
+        emailVerifiedAt: null,
+        requiresEmailVerification: true,
+      }),
+    );
+
+    const failure = await service
+      .login(buildLoginDto())
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ForbiddenException);
+    expect((failure as ForbiddenException).getStatus()).toBe(403);
+    expect((failure as ForbiddenException).getResponse()).toMatchObject({
+      code: 'EMAIL_NOT_VERIFIED',
+    });
+    expect(updateLastLoginAt).not.toHaveBeenCalled();
+  });
+
+  it('still returns 401 for wrong password on an unverified new customer account', async () => {
+    findByEmail.mockResolvedValue(
+      buildUser({
+        passwordHash,
+        emailVerifiedAt: null,
+        requiresEmailVerification: true,
+      }),
+    );
+
+    await expect(
+      service.login(buildLoginDto({ password: WRONG_PASSWORD })),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(updateLastLoginAt).not.toHaveBeenCalled();
+  });
+
+  it('allows newly registered customer login once emailVerifiedAt is populated', async () => {
+    const verifiedAt = new Date('2026-03-01T00:00:00.000Z');
+    const verifiedCustomer = buildUser({
+      passwordHash,
+      emailVerifiedAt: verifiedAt,
+      requiresEmailVerification: true,
+    });
+    findByEmail.mockResolvedValue(verifiedCustomer);
+    updateLastLoginAt.mockResolvedValue(verifiedCustomer);
+
+    const result = await service.login(buildLoginDto());
+
+    expect(result).toBeInstanceOf(LoginResponseDto);
+    expect(result.user.emailVerifiedAt).toEqual(verifiedAt);
   });
 
   describe('currentUser', () => {

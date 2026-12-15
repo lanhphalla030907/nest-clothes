@@ -6,6 +6,7 @@ import {
   type ResolvedMailConfig,
 } from './email.config.js';
 import { renderPasswordResetEmail } from './password-reset-email.template.js';
+import { renderEmailVerificationEmail } from './email-verification-email.template.js';
 
 export class EmailNotConfiguredError extends Error {
   constructor() {
@@ -27,6 +28,14 @@ export interface SendPasswordResetInput {
   /** Raw single-use token. Never logged and never persisted by this service. */
   token: string;
   expiresInMinutes: number;
+}
+
+export interface SendEmailVerificationInput {
+  to: string;
+  firstName: string;
+  /** Raw single-use token. Never logged and never persisted by this service. */
+  token: string;
+  expiresInHours: number;
 }
 
 /**
@@ -63,7 +72,7 @@ export class EmailService {
       throw new EmailNotConfiguredError();
     }
 
-    const resetUrl = this.buildResetUrl(
+    const resetUrl = this.buildTokenUrl(
       this.#config.settings.resetUrl,
       input.token,
     );
@@ -73,10 +82,55 @@ export class EmailService {
       expiresInMinutes: input.expiresInMinutes,
     });
 
+    await this.deliver(
+      this.#config.settings.from,
+      input.to,
+      rendered,
+      'Password reset',
+    );
+  }
+
+  /**
+   * @throws {EmailNotConfiguredError} when SMTP settings are absent/incomplete.
+   * @throws {EmailDeliveryError} when the provider rejects the message.
+   */
+  async sendEmailVerification(input: SendEmailVerificationInput): Promise<void> {
+    if (!this.#config.configured || this.#transporter === null) {
+      throw new EmailNotConfiguredError();
+    }
+
+    const verifyUrl = this.buildTokenUrl(
+      this.#config.settings.verifyEmailUrl,
+      input.token,
+    );
+    const rendered = renderEmailVerificationEmail({
+      firstName: input.firstName,
+      verifyUrl,
+      expiresInHours: input.expiresInHours,
+    });
+
+    await this.deliver(
+      this.#config.settings.from,
+      input.to,
+      rendered,
+      'Email verification',
+    );
+  }
+
+  private async deliver(
+    from: string,
+    to: string,
+    rendered: { subject: string; text: string; html: string },
+    kind: string,
+  ): Promise<void> {
+    if (this.#transporter === null) {
+      throw new EmailNotConfiguredError();
+    }
+
     try {
       await this.#transporter.sendMail({
-        from: this.#config.settings.from,
-        to: input.to,
+        from,
+        to,
         subject: rendered.subject,
         text: rendered.text,
         html: rendered.html,
@@ -84,13 +138,13 @@ export class EmailService {
     } catch (error) {
       const reason = error instanceof Error ? error.name : 'UnknownError';
       this.#logger.error(
-        `Password reset email delivery failed (${reason}). Check the SMTP configuration and provider status.`,
+        `${kind} email delivery failed (${reason}). Check the SMTP configuration and provider status.`,
       );
       throw new EmailDeliveryError();
     }
   }
 
-  private buildResetUrl(baseUrl: string, token: string): string {
+  private buildTokenUrl(baseUrl: string, token: string): string {
     const url = new URL(baseUrl);
     url.searchParams.set('token', token);
     return url.toString();
