@@ -51,6 +51,19 @@ const buildCartItemCatalog = (overrides: Record<string, unknown> = {}) => ({
       isActive: true,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),
       updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      images: [
+        {
+          id: 'img-1',
+          productId: 'p-1',
+          imageUrl: 'https://cdn.example.com/front.jpg',
+          publicId: 'front',
+          altText: 'Front',
+          sortOrder: 0,
+          isPrimary: true,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+      ],
     },
     inventory: { id: 'i-1', quantity: 10, reservedQuantity: 2 },
   },
@@ -139,7 +152,18 @@ describe('CartRepository', () => {
       expect(query.where).toEqual({ userId: 'u-1' });
       expect(query.include.items.include.variant.include).toEqual({
         options: { orderBy: [{ optionName: 'asc' }, { id: 'asc' }] },
-        product: true,
+        product: {
+          include: {
+            images: {
+              orderBy: [
+                { isPrimary: 'desc' },
+                { sortOrder: 'asc' },
+                { createdAt: 'asc' },
+              ],
+              take: 1,
+            },
+          },
+        },
         inventory: true,
       });
     });

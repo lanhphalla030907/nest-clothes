@@ -28,6 +28,13 @@ export interface CloudinaryUploadInput {
   mimeType: string;
 }
 
+export interface CloudinaryUploadOptions {
+  folder?: string;
+  allowedFormats?: readonly string[];
+  allowedMimeTypes?: readonly string[];
+  maxFileSizeBytes?: number;
+}
+
 export interface CloudinaryUploadResult {
   secureUrl: string;
   publicId: string;

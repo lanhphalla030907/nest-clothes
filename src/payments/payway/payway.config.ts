@@ -31,6 +31,11 @@ export interface PaywaySettings {
   readonly apiKey: string;
   /** Absolute URL PayWay posts the payment callback to; sent to PayWay Base64-encoded. */
   readonly callbackUrl: string;
+  /**
+   * Merchant-capability guard for KHR charging. Defaults to false; must be explicitly
+   * enabled only when the configured ABA PayWay merchant is authorized for KHR.
+   */
+  readonly khrEnabled: boolean;
 }
 
 /**
@@ -187,7 +192,13 @@ export function readPaywayConfig(
 
   return Object.freeze({
     configured: true as const,
-    settings: Object.freeze({ baseUrl, merchantId, apiKey, callbackUrl }),
+    settings: Object.freeze({
+      baseUrl,
+      merchantId,
+      apiKey,
+      callbackUrl,
+      khrEnabled: parseBooleanEnv(env[PAYWAY_ENV_VARS.enableKhr]),
+    }),
     missing: Object.freeze([]) as readonly [],
   });
 }
@@ -245,6 +256,15 @@ function parseUrl(raw: string): URL | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Explicit boolean opt-in. Only the literal string "true" (case-insensitive, trimmed)
+ * enables a capability. Anything else, including "1"/"yes"/blank, keeps it disabled so
+ * merchant authorization is never assumed.
+ */
+function parseBooleanEnv(value: string | undefined): boolean {
+  return value?.trim().toLowerCase() === 'true';
 }
 
 /**

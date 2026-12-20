@@ -330,11 +330,22 @@ describe('FinanceController (HTTP)', () => {
     );
   });
 
+  it('forwards allTime for finance endpoints (no 366-day window required)', async () => {
+    const res = await get('/admin/finance/overview?allTime=true', ADMIN_ID);
+
+    expect(res.status).toBe(HttpStatus.OK);
+    expect(service.getOverview).toHaveBeenCalledWith(
+      expect.objectContaining({ allTime: true }),
+    );
+  });
+
   it.each([
     '/admin/finance/overview?from=2026-2-31',
     '/admin/finance/overview?currency=US',
     '/admin/finance/overview?basis=accrual',
     '/admin/finance/overview?unknown=value',
+    '/admin/finance/overview?allTime=true&from=2020-01-01',
+    '/admin/finance/overview?allTime=maybe',
     '/admin/finance/products?page=0',
     '/admin/finance/products?page=1.5',
     '/admin/finance/products?limit=101',

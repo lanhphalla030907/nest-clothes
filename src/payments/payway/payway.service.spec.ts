@@ -258,7 +258,24 @@ describe('PaywayService', () => {
         ).rejects.toBeInstanceOf(BadGatewayException);
       });
 
-      it("surfaces PayWay's own explanation, which names no credential", async () => {
+      it('rejects KHR when merchant KHR capability is disabled by default', async () => {
+        const client = vi.fn<PaywayHttpClient>();
+        const error = await rejection<UnprocessableEntityException>(
+          service(client).generateQr({
+            transactionId: 'PW261004153007ABC123',
+            amount: '5000',
+            currency: 'KHR',
+          }),
+        );
+
+        expect(error.getStatus()).toBe(422);
+        expect(error.message).toBe(
+          'KHR PayWay payments are not enabled for this merchant account',
+        );
+        expect(client).not.toHaveBeenCalled();
+      });
+
+      it('surfaces PayWay KHR explanation when merchant capability is explicitly enabled', async () => {
         // Without this a merchant cannot diagnose a rejected QR, and swallowing it would
         // be the more "safe" choice that helps nobody.
         const client = vi.fn<PaywayHttpClient>().mockResolvedValue(
@@ -266,9 +283,16 @@ describe('PaywayService', () => {
             status: { code: '13', message: 'KHR Amount must be greater than 100 KHR' },
           }),
         );
+        const khrConfig = readPaywayConfig({
+          PAYWAY_MERCHANT_ID: 'lw00000000',
+          PAYWAY_API_KEY: 'super-secret-api-key-value',
+          PAYWAY_CALLBACK_URL: 'https://example.test/payments/aba-payway/callback',
+          PAYWAY_ENABLE_KHR: 'true',
+        });
+        const khrService = new PaywayService(client as unknown as any, khrConfig);
 
         const error = await rejection<BadGatewayException>(
-          service(client).generateQr({
+          khrService.generateQr({
             transactionId: 'PW261004153007ABC123',
             amount: '50',
             currency: 'KHR',
@@ -276,6 +300,32 @@ describe('PaywayService', () => {
         );
 
         expect(error.message).toBe('KHR Amount must be greater than 100 KHR');
+      });
+
+      it('allows KHR generateQr when merchant capability is explicitly enabled', async () => {
+        const client = vi.fn<PaywayHttpClient>().mockResolvedValue(
+          jsonResponse({
+            status: { code: '0', message: 'ok' },
+            qrString: 'khr-qr',
+          }),
+        );
+        const khrConfig = readPaywayConfig({
+          PAYWAY_MERCHANT_ID: 'lw00000000',
+          PAYWAY_API_KEY: 'super-secret-api-key-value',
+          PAYWAY_CALLBACK_URL: 'https://example.test/payments/aba-payway/callback',
+          PAYWAY_ENABLE_KHR: 'true',
+        });
+        const khrService = new PaywayService(client as unknown as any, khrConfig);
+
+        await khrService.generateQr({
+          transactionId: 'PW261004153007ABC123',
+          amount: '5000',
+          currency: 'KHR',
+        });
+
+        const body = JSON.parse((client.mock.calls[0]![1] as { body: string }).body);
+        expect(body.currency).toBe('KHR');
+        expect(body.amount).toBe('5000');
       });
 
       it('rejects a success code with no qrString, rather than returning an unscannable payment', async () => {

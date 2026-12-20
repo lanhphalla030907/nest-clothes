@@ -33,17 +33,35 @@ export interface CreateCartItemData {
  *
  * A cart line is useless to a storefront on its own: the client needs the SKU and
  * price to label the line, the options to render "Black / M", the product to link
- * to, and the inventory counters to show whether the line is still buyable.
+ * to and thumbnail, and the inventory counters to show whether the line is still
+ * buyable.
  *
  * This lives here rather than in the service so the query shape is stated once
  * and every read path — `GET /cart` and the response returned by a write —
  * returns the identical structure.
+ *
+ * One product image is enough for a bag thumbnail. The primary image comes first,
+ * then display order and creation time break ties deterministically; `take: 1`
+ * keeps a cart read from loading every image of every product just to draw one
+ * thumbnail. There is no variant-specific image in the catalogue, so every
+ * variant of a product legitimately shares this same product image.
  */
+const CART_PRODUCT_INCLUDE = {
+  images: {
+    orderBy: [
+      { isPrimary: 'desc' },
+      { sortOrder: 'asc' },
+      { createdAt: 'asc' },
+    ],
+    take: 1,
+  },
+} satisfies Prisma.ProductInclude;
+
 const CART_ITEM_CATALOG_INCLUDE = {
   variant: {
     include: {
       options: { orderBy: [{ optionName: 'asc' }, { id: 'asc' }] },
-      product: true,
+      product: { include: CART_PRODUCT_INCLUDE },
       inventory: true,
     },
   },
@@ -168,6 +186,28 @@ export class CartRepository {
       data: { userId },
       include: CART_WITH_ITEMS_INCLUDE,
     });
+  }
+
+  countItemsByCart(
+    cartId: string,
+    client: CartTransactionClient = this.prisma,
+  ): Promise<number> {
+    return client.cartItem.count({ where: { cartId } });
+  }
+
+  /**
+   * Locks the cart row so cart-line limit checks and inserts serialize per cart.
+   * Used to prevent concurrent add-item requests from bypassing MAX_CART_LINES.
+   */
+  async lockCartById(
+    cartId: string,
+    client: CartTransactionClient = this.prisma,
+  ): Promise<void> {
+    await client.$queryRaw`
+      SELECT id FROM carts
+      WHERE id = ${cartId}::uuid
+      FOR UPDATE
+    `;
   }
 
   /**

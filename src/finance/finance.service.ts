@@ -49,6 +49,7 @@ import type {
   RevenueTrendResponse,
 } from './finance.types.js';
 import {
+  applyAllTimeStart,
   grossProfitFromKnownCost,
   isCoveragePartial,
   resolveFinanceRange,
@@ -79,8 +80,23 @@ import {
 export class FinanceService {
   constructor(private readonly repository: FinanceRepository) {}
 
-  async getOverview(query: FinanceQueryDto): Promise<FinanceOverviewResponse> {
+  private async resolveRange(query: {
+    from?: string;
+    to?: string;
+    allTime?: boolean;
+    basis?: string;
+    currency?: string;
+  }): Promise<ResolvedFinanceRange> {
     const range = resolveFinanceRange(query);
+    if (query.allTime === true) {
+      const earliest = await this.repository.getEarliestActivityDate();
+      return applyAllTimeStart(range, earliest);
+    }
+    return range;
+  }
+
+  async getOverview(query: FinanceQueryDto): Promise<FinanceOverviewResponse> {
+    const range = await this.resolveRange(query);
     const [overviewRows, cashRows] = await Promise.all([
       this.repository.getOverview(range),
       this.repository.getCashReconciliation(range),
@@ -96,7 +112,7 @@ export class FinanceService {
   async getRevenueTrend(
     query: RevenueTrendQueryDto,
   ): Promise<RevenueTrendResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const granularity: FinanceTrendGranularity =
       query.granularity ?? FINANCE_DEFAULT_GRANULARITY;
     const rows = await this.repository.getRevenueTrend({
@@ -129,7 +145,7 @@ export class FinanceService {
   async getProductProfitability(
     query: ProductProfitQueryDto,
   ): Promise<ProductProfitResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const page = query.page ?? 1;
     const limit = query.limit ?? FINANCE_DEFAULT_PAGE_SIZE;
     const sortBy = query.sortBy ?? 'revenue';
@@ -156,7 +172,7 @@ export class FinanceService {
   }
 
   async getRankings(query: RankingsQueryDto): Promise<ProductRankingsResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const metric: FinanceRankingMetric = query.metric ?? 'revenue';
     const limit = query.limit ?? FINANCE_DEFAULT_RANKING_LIMIT;
     const rows = await this.repository.getRankings({ ...range, metric, limit });
@@ -171,7 +187,7 @@ export class FinanceService {
   async getCashReconciliation(
     query: CashReconciliationQueryDto,
   ): Promise<CashReconciliationResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const rows = await this.repository.getCashReconciliation(range);
 
     return {
@@ -183,7 +199,7 @@ export class FinanceService {
   async getCollectedRevenue(
     query: CollectedRevenueQueryDto,
   ): Promise<CollectedRevenueResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const [summaryRows, methodRows] = await Promise.all([
       this.repository.getCollectedRevenueSummary(range),
       this.repository.getCollectedRevenuePaymentMethods(range),
@@ -214,7 +230,7 @@ export class FinanceService {
   async getCollectedRevenueTrend(
     query: CollectedRevenueTrendQueryDto,
   ): Promise<CollectedRevenueTrendResponse> {
-    const range = resolveFinanceRange(query);
+    const range = await this.resolveRange(query);
     const granularity: FinanceTrendGranularity =
       query.granularity ?? FINANCE_DEFAULT_GRANULARITY;
     const rows = await this.repository.getCollectedRevenueTrend({

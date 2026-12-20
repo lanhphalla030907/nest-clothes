@@ -1820,7 +1820,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     description: string | null
     basePrice: runtime.Decimal
     /**
-     * * Original price before an active promotion; `null` when the product is not on sale.
+     * *
+     *    * Original price before an active promotion; `null` when the product is not on sale.
      */
     originalPrice: runtime.Decimal | null
     status: string

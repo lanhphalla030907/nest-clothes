@@ -98,7 +98,8 @@ export const ModelName = {
   CodReconciliationRunItem: 'CodReconciliationRunItem',
   Promotion: 'Promotion',
   PromotionUsage: 'PromotionUsage',
-  NextDrop: 'NextDrop'
+  NextDrop: 'NextDrop',
+  StoreSetting: 'StoreSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -130,6 +131,7 @@ export const UserScalarFieldEnum = {
   requiresEmailVerification: 'requiresEmailVerification',
   lastLoginAt: 'lastLoginAt',
   passwordChangedAt: 'passwordChangedAt',
+  preferredCurrency: 'preferredCurrency',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -651,6 +653,14 @@ export const OrderScalarFieldEnum = {
   couponCode: 'couponCode',
   totalAmount: 'totalAmount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  subtotalUsd: 'subtotalUsd',
+  shippingFeeUsd: 'shippingFeeUsd',
+  discountAmountUsd: 'discountAmountUsd',
+  totalAmountUsd: 'totalAmountUsd',
   paymentMethod: 'paymentMethod',
   shippingProviderId: 'shippingProviderId',
   shippingProviderCode: 'shippingProviderCode',
@@ -726,6 +736,14 @@ export const CheckoutQuoteScalarFieldEnum = {
   appliedPromotions: 'appliedPromotions',
   totalAmount: 'totalAmount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  subtotalUsd: 'subtotalUsd',
+  shippingFeeUsd: 'shippingFeeUsd',
+  discountAmountUsd: 'discountAmountUsd',
+  totalAmountUsd: 'totalAmountUsd',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
   idempotencyKey: 'idempotencyKey',
@@ -747,6 +765,13 @@ export const OrderItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   quantity: 'quantity',
   lineTotal: 'lineTotal',
+  currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  unitPriceUsd: 'unitPriceUsd',
+  lineTotalUsd: 'lineTotalUsd',
   unitCostSnapshot: 'unitCostSnapshot',
   costCurrency: 'costCurrency',
   costSource: 'costSource',
@@ -765,6 +790,11 @@ export const PaymentScalarFieldEnum = {
   status: 'status',
   amount: 'amount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  amountUsd: 'amountUsd',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
   paymentMethod: 'paymentMethod',
   providerReference: 'providerReference',
   paidAt: 'paidAt',
@@ -783,6 +813,11 @@ export const CodCollectionScalarFieldEnum = {
   collectedById: 'collectedById',
   amount: 'amount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  amountUsd: 'amountUsd',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
   collectedAt: 'collectedAt',
   notes: 'notes',
   receiptProof: 'receiptProof'
@@ -877,8 +912,15 @@ export const PromotionUsageScalarFieldEnum = {
   discountType: 'discountType',
   percentOff: 'percentOff',
   amountOff: 'amountOff',
+  currency: 'currency',
+  baseCurrency: 'baseCurrency',
   discountAmount: 'discountAmount',
   subtotalAtUse: 'subtotalAtUse',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  discountAmountUsd: 'discountAmountUsd',
+  subtotalAtUseUsd: 'subtotalAtUseUsd',
   createdAt: 'createdAt'
 } as const
 
@@ -899,6 +941,25 @@ export const NextDropScalarFieldEnum = {
 } as const
 
 export type NextDropScalarFieldEnum = (typeof NextDropScalarFieldEnum)[keyof typeof NextDropScalarFieldEnum]
+
+
+export const StoreSettingScalarFieldEnum = {
+  id: 'id',
+  storeName: 'storeName',
+  storeLogoUrl: 'storeLogoUrl',
+  storeLogoPublicId: 'storeLogoPublicId',
+  description: 'description',
+  contactEmail: 'contactEmail',
+  phoneNumber: 'phoneNumber',
+  address: 'address',
+  currency: 'currency',
+  usdToKhrRate: 'usdToKhrRate',
+  socialLinks: 'socialLinks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoreSettingScalarFieldEnum = (typeof StoreSettingScalarFieldEnum)[keyof typeof StoreSettingScalarFieldEnum]
 
 
 export const SortOrder = {

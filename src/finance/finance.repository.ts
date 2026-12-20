@@ -576,6 +576,34 @@ export class FinanceRepository {
   }
 
   /**
+   * Earliest reporting-calendar date relevant to finance reporting.
+   *
+   * Used only for the "All Time" window so the start is driven by real records,
+   * not a hardcoded shop opening date. We consider the timestamps that can
+   * contribute to finance metrics (order creation/delivery evidence, payment
+   * collection, COD collection). The result is a `YYYY-MM-DD` label in the
+   * reporting timezone, or null when there is no relevant activity.
+   */
+  async getEarliestActivityDate(): Promise<string | null> {
+    const rows = await this.prisma.$queryRaw<Array<{ earliest: string | null }>>(
+      Prisma.sql`
+        SELECT to_char((MIN(ts) AT TIME ZONE 'Asia/Phnom_Penh')::date, 'YYYY-MM-DD') AS earliest
+        FROM (
+          SELECT o."created_at" AS ts FROM "orders" o
+          UNION ALL
+          SELECT p."paid_at" AS ts FROM "payments" p WHERE p."paid_at" IS NOT NULL
+          UNION ALL
+          SELECT c."collected_at" AS ts FROM "cod_collections" c
+          UNION ALL
+          SELECT d."delivered_at" AS ts FROM "delivery_assignments" d WHERE d."delivered_at" IS NOT NULL
+        ) activity
+        WHERE ts IS NOT NULL
+      `,
+    );
+    return rows[0]?.earliest ?? null;
+  }
+
+  /**
    * The single qualifying-transaction set shared by the collected-revenue
    * summary, breakdown and trend.
    *

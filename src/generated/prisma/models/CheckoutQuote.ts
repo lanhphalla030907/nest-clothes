@@ -32,6 +32,11 @@ export type CheckoutQuoteAvgAggregateOutputType = {
   shippingFee: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
 }
 
 export type CheckoutQuoteSumAggregateOutputType = {
@@ -39,6 +44,11 @@ export type CheckoutQuoteSumAggregateOutputType = {
   shippingFee: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
 }
 
 export type CheckoutQuoteMinAggregateOutputType = {
@@ -58,6 +68,14 @@ export type CheckoutQuoteMinAggregateOutputType = {
   couponCode: string | null
   totalAmount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   expiresAt: Date | null
   consumedAt: Date | null
   idempotencyKey: string | null
@@ -83,6 +101,14 @@ export type CheckoutQuoteMaxAggregateOutputType = {
   couponCode: string | null
   totalAmount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   expiresAt: Date | null
   consumedAt: Date | null
   idempotencyKey: string | null
@@ -111,6 +137,14 @@ export type CheckoutQuoteCountAggregateOutputType = {
   appliedPromotions: number
   totalAmount: number
   currency: number
+  baseCurrency: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
+  subtotalUsd: number
+  shippingFeeUsd: number
+  discountAmountUsd: number
+  totalAmountUsd: number
   expiresAt: number
   consumedAt: number
   idempotencyKey: number
@@ -126,6 +160,11 @@ export type CheckoutQuoteAvgAggregateInputType = {
   shippingFee?: true
   discountAmount?: true
   totalAmount?: true
+  fxRateUsdToKhr?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
 }
 
 export type CheckoutQuoteSumAggregateInputType = {
@@ -133,6 +172,11 @@ export type CheckoutQuoteSumAggregateInputType = {
   shippingFee?: true
   discountAmount?: true
   totalAmount?: true
+  fxRateUsdToKhr?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
 }
 
 export type CheckoutQuoteMinAggregateInputType = {
@@ -152,6 +196,14 @@ export type CheckoutQuoteMinAggregateInputType = {
   couponCode?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
@@ -177,6 +229,14 @@ export type CheckoutQuoteMaxAggregateInputType = {
   couponCode?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
@@ -205,6 +265,14 @@ export type CheckoutQuoteCountAggregateInputType = {
   appliedPromotions?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
@@ -320,6 +388,14 @@ export type CheckoutQuoteGroupByOutputType = {
   appliedPromotions: runtime.JsonValue | null
   totalAmount: runtime.Decimal
   currency: string
+  baseCurrency: string
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   expiresAt: Date
   consumedAt: Date | null
   idempotencyKey: string | null
@@ -371,6 +447,14 @@ export type CheckoutQuoteWhereInput = {
   appliedPromotions?: Prisma.JsonNullableFilter<"CheckoutQuote">
   totalAmount?: Prisma.DecimalFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  baseCurrency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CheckoutQuote"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
@@ -401,6 +485,14 @@ export type CheckoutQuoteOrderByWithRelationInput = {
   appliedPromotions?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -436,6 +528,14 @@ export type CheckoutQuoteWhereUniqueInput = Prisma.AtLeast<{
   appliedPromotions?: Prisma.JsonNullableFilter<"CheckoutQuote">
   totalAmount?: Prisma.DecimalFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  baseCurrency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CheckoutQuote"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
@@ -465,6 +565,14 @@ export type CheckoutQuoteOrderByWithAggregationInput = {
   appliedPromotions?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -501,6 +609,14 @@ export type CheckoutQuoteScalarWhereWithAggregatesInput = {
   appliedPromotions?: Prisma.JsonNullableWithAggregatesFilter<"CheckoutQuote">
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"CheckoutQuote"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"CheckoutQuote"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CheckoutQuote"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"CheckoutQuote"> | string
+  subtotalUsd?: Prisma.DecimalNullableWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"CheckoutQuote"> | string | null
@@ -528,6 +644,14 @@ export type CheckoutQuoteCreateInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -557,6 +681,14 @@ export type CheckoutQuoteUncheckedCreateInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -584,6 +716,14 @@ export type CheckoutQuoteUpdateInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -613,6 +753,14 @@ export type CheckoutQuoteUncheckedUpdateInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -641,6 +789,14 @@ export type CheckoutQuoteCreateManyInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -668,6 +824,14 @@ export type CheckoutQuoteUpdateManyMutationInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -695,6 +859,14 @@ export type CheckoutQuoteUncheckedUpdateManyInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -743,6 +915,14 @@ export type CheckoutQuoteCountOrderByAggregateInput = {
   appliedPromotions?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
@@ -756,6 +936,11 @@ export type CheckoutQuoteAvgOrderByAggregateInput = {
   shippingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
 }
 
 export type CheckoutQuoteMaxOrderByAggregateInput = {
@@ -775,6 +960,14 @@ export type CheckoutQuoteMaxOrderByAggregateInput = {
   couponCode?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
@@ -800,6 +993,14 @@ export type CheckoutQuoteMinOrderByAggregateInput = {
   couponCode?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
@@ -813,6 +1014,11 @@ export type CheckoutQuoteSumOrderByAggregateInput = {
   shippingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
 }
 
 export type CheckoutQuoteCreateNestedManyWithoutUserInput = {
@@ -908,6 +1114,14 @@ export type CheckoutQuoteCreateWithoutUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -935,6 +1149,14 @@ export type CheckoutQuoteUncheckedCreateWithoutUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -992,6 +1214,14 @@ export type CheckoutQuoteScalarWhereInput = {
   appliedPromotions?: Prisma.JsonNullableFilter<"CheckoutQuote">
   totalAmount?: Prisma.DecimalFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  baseCurrency?: Prisma.StringFilter<"CheckoutQuote"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CheckoutQuote"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"CheckoutQuote"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
@@ -1019,6 +1249,14 @@ export type CheckoutQuoteCreateWithoutOrderInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -1047,6 +1285,14 @@ export type CheckoutQuoteUncheckedCreateWithoutOrderInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -1089,6 +1335,14 @@ export type CheckoutQuoteUpdateWithoutOrderInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1117,6 +1371,14 @@ export type CheckoutQuoteUncheckedUpdateWithoutOrderInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1143,6 +1405,14 @@ export type CheckoutQuoteCreateManyUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
@@ -1170,6 +1440,14 @@ export type CheckoutQuoteUpdateWithoutUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1197,6 +1475,14 @@ export type CheckoutQuoteUncheckedUpdateWithoutUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1224,6 +1510,14 @@ export type CheckoutQuoteUncheckedUpdateManyWithoutUserInput = {
   appliedPromotions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1254,6 +1548,14 @@ export type CheckoutQuoteSelect<ExtArgs extends runtime.Types.Extensions.Interna
   appliedPromotions?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
@@ -1284,6 +1586,14 @@ export type CheckoutQuoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   appliedPromotions?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
@@ -1314,6 +1624,14 @@ export type CheckoutQuoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   appliedPromotions?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
@@ -1344,6 +1662,14 @@ export type CheckoutQuoteSelectScalar = {
   appliedPromotions?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
@@ -1352,7 +1678,7 @@ export type CheckoutQuoteSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CheckoutQuoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "addressSnapshot" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "paymentMethod" | "cartSnapshot" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "appliedPromotions" | "totalAmount" | "currency" | "expiresAt" | "consumedAt" | "idempotencyKey" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["checkoutQuote"]>
+export type CheckoutQuoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "addressSnapshot" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "paymentMethod" | "cartSnapshot" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "appliedPromotions" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "expiresAt" | "consumedAt" | "idempotencyKey" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["checkoutQuote"]>
 export type CheckoutQuoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   order?: boolean | Prisma.CheckoutQuote$orderArgs<ExtArgs>
@@ -1399,7 +1725,33 @@ export type $CheckoutQuotePayload<ExtArgs extends runtime.Types.Extensions.Inter
      */
     appliedPromotions: runtime.JsonValue | null
     totalAmount: runtime.Decimal
+    /**
+     * Transaction currency (USD|KHR). `subtotal`, `shippingFee`, `discountAmount`
+     * and `totalAmount` are canonical amounts in this currency.
+     */
     currency: string
+    /**
+     * USD is the permanent base currency for every snapshot on this row.
+     */
+    baseCurrency: string
+    /**
+     * Immutable FX snapshot captured when the quote was priced. NULL for USD rows
+     * and legacy KHR rows whose historical FX is unknown.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    /**
+     * USD_BASE_NO_CONVERSION for new USD; LEGACY_USD_RATE_UNKNOWN for legacy USD;
+     * LEGACY_KHR_FX_UNKNOWN for legacy KHR without reliable FX; MANUAL_ADMIN_RATE for known KHR FX.
+     */
+    fxRateSource: string
+    /**
+     * USD-base mirror of canonical amounts. NULL only for legacy KHR rows with unknown historical FX.
+     */
+    subtotalUsd: runtime.Decimal | null
+    shippingFeeUsd: runtime.Decimal | null
+    discountAmountUsd: runtime.Decimal | null
+    totalAmountUsd: runtime.Decimal | null
     expiresAt: Date
     consumedAt: Date | null
     idempotencyKey: string | null
@@ -1850,6 +2202,14 @@ export interface CheckoutQuoteFieldRefs {
   readonly appliedPromotions: Prisma.FieldRef<"CheckoutQuote", 'Json'>
   readonly totalAmount: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
   readonly currency: Prisma.FieldRef<"CheckoutQuote", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"CheckoutQuote", 'String'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"CheckoutQuote", 'String'>
+  readonly subtotalUsd: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
+  readonly shippingFeeUsd: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
+  readonly discountAmountUsd: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
+  readonly totalAmountUsd: Prisma.FieldRef<"CheckoutQuote", 'Decimal'>
   readonly expiresAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
   readonly consumedAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
   readonly idempotencyKey: Prisma.FieldRef<"CheckoutQuote", 'String'>

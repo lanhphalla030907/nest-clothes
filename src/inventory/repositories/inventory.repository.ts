@@ -122,6 +122,10 @@ export class InventoryRepository {
     totalOnHand: number;
     totalReserved: number;
     totalAvailable: number;
+    stockPurchaseValueUsd: string;
+    potentialSalesValueUsd: string;
+    missingPurchaseCostCount: number;
+    missingPurchaseCostOnHandUnits: number;
   }> {
     const { page, limit, search, status } = params;
     const skip = (page - 1) * limit;
@@ -154,6 +158,10 @@ export class InventoryRepository {
       total_on_hand: string;
       total_reserved: string;
       total_available: string;
+      stock_purchase_value_usd: string;
+      potential_sales_value_usd: string;
+      missing_purchase_cost_count: string;
+      missing_purchase_cost_on_hand_units: string;
     }[]>`
       SELECT
         COUNT(*) AS total,
@@ -162,7 +170,22 @@ export class InventoryRepository {
         COUNT(*) FILTER (WHERE i.quantity - i.reserved_quantity <= 0) AS out_of_stock,
         COALESCE(SUM(i.quantity), 0) AS total_on_hand,
         COALESCE(SUM(i.reserved_quantity), 0) AS total_reserved,
-        COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS total_available
+        COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS total_available,
+        COALESCE(
+          SUM(
+            CASE
+              WHEN v."cost_price" IS NOT NULL THEN i.quantity * v."cost_price"
+              ELSE 0
+            END
+          ),
+          0
+        )::numeric(30,2) AS stock_purchase_value_usd,
+        COALESCE(
+          SUM(GREATEST(i.quantity - i.reserved_quantity, 0) * v."price"),
+          0
+        )::numeric(30,2) AS potential_sales_value_usd,
+        COUNT(*) FILTER (WHERE v."cost_price" IS NULL) AS missing_purchase_cost_count,
+        COALESCE(SUM(CASE WHEN v."cost_price" IS NULL THEN i.quantity ELSE 0 END), 0) AS missing_purchase_cost_on_hand_units
       FROM "inventory" i
       JOIN "product_variants" v ON v.id = i."variant_id"
       JOIN "products" p ON p.id = v."product_id"
@@ -191,6 +214,10 @@ export class InventoryRepository {
       totalOnHand: Number(summaryRow?.total_on_hand ?? 0),
       totalReserved: Number(summaryRow?.total_reserved ?? 0),
       totalAvailable: Number(summaryRow?.total_available ?? 0),
+      stockPurchaseValueUsd: String(summaryRow?.stock_purchase_value_usd ?? '0.00'),
+      potentialSalesValueUsd: String(summaryRow?.potential_sales_value_usd ?? '0.00'),
+      missingPurchaseCostCount: Number(summaryRow?.missing_purchase_cost_count ?? 0),
+      missingPurchaseCostOnHandUnits: Number(summaryRow?.missing_purchase_cost_on_hand_units ?? 0),
     };
   }
 

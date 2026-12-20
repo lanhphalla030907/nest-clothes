@@ -244,6 +244,14 @@ describe('CloudinaryService', () => {
       expect(result).not.toHaveProperty('api_key');
     });
 
+    const VALID_BYTES: Record<string, Buffer> = {
+      'image/jpeg': Buffer.from('ffd8ffe000104a464946', 'hex'),
+      'image/png': Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'),
+      'image/webp': Buffer.from('524946460000000057454250', 'hex'),
+      'image/avif': Buffer.from('000000206674797061766966', 'hex'),
+      'image/gif': Buffer.from('47494638396101000100800000', 'hex'),
+    };
+
     it.each([
       'image/jpeg',
       'image/png',
@@ -254,7 +262,7 @@ describe('CloudinaryService', () => {
       respondWith(sdkResponse());
 
       await expect(
-        service.upload({ buffer: JPEG_BYTES, mimeType }),
+        service.upload({ buffer: VALID_BYTES[mimeType], mimeType }),
       ).resolves.toBeDefined();
     });
 
@@ -307,7 +315,10 @@ describe('CloudinaryService', () => {
       it('accepts a buffer exactly at the limit', async () => {
         respondWith(sdkResponse());
 
-        const atLimit = Buffer.alloc(CLOUDINARY_MAX_FILE_SIZE_BYTES, 0x41);
+        const atLimit = Buffer.concat([
+          JPEG_BYTES,
+          Buffer.alloc(CLOUDINARY_MAX_FILE_SIZE_BYTES - JPEG_BYTES.length, 0x00),
+        ]);
 
         await expect(
           service.upload({ buffer: atLimit, mimeType: 'image/jpeg' }),
@@ -331,6 +342,32 @@ describe('CloudinaryService', () => {
         await expect(
           service.upload({ buffer: JPEG_BYTES, mimeType: '' }),
         ).rejects.toBeInstanceOf(BadRequestException);
+        expect(uploadStream).not.toHaveBeenCalled();
+      });
+
+      it('rejects when file content does not match the declared MIME type', async () => {
+        const pngBytes = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+        await expect(
+          service.upload({ buffer: pngBytes, mimeType: 'image/jpeg' }),
+        ).rejects.toBeInstanceOf(BadRequestException);
+        expect(uploadStream).not.toHaveBeenCalled();
+      });
+
+      it('enforces custom allowed MIME types and max size from options', async () => {
+        await expect(
+          service.upload(
+            { buffer: JPEG_BYTES, mimeType: 'image/jpeg' },
+            { allowedMimeTypes: ['image/png'], maxFileSizeBytes: 1024 },
+          ),
+        ).rejects.toBeInstanceOf(BadRequestException);
+
+        const oversized = Buffer.concat([JPEG_BYTES, Buffer.alloc(2000, 0)]);
+        await expect(
+          service.upload(
+            { buffer: oversized, mimeType: 'image/jpeg' },
+            { allowedMimeTypes: ['image/jpeg'], maxFileSizeBytes: 10 },
+          ),
+        ).rejects.toThrow(/maximum size/);
         expect(uploadStream).not.toHaveBeenCalled();
       });
 

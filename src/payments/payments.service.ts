@@ -490,8 +490,13 @@ export class PaymentsService {
    */
   private payableAmount(order: OrderWithItems): string {
     try {
+      // Merchant capability guard before attempt creation. USD stays operational.
+      this.payway.assertCurrencyChargeable(order.currency);
       return formatPaywayAmount(order.totalAmount, order.currency);
     } catch (error) {
+      if (error instanceof UnprocessableEntityException) {
+        throw error;
+      }
       this.logger.error(
         `Order ${order.id} cannot be charged through PayWay: ${error instanceof Error ? error.message : 'unknown reason'}`,
       );
@@ -500,6 +505,78 @@ export class PaymentsService {
         'This order cannot be paid with the configured payment provider',
       );
     }
+  }
+
+  /**
+   * Copies immutable transaction snapshot fields from the order. The order is the
+   * source of truth (created from a quote snapshot); payment rows must not
+   * recalculate FX or trust client amounts.
+   */
+  private paymentSnapshotFromOrder(
+    order: OrderWithItems,
+    amount: string,
+    currency: string,
+  ): {
+    amount: string;
+    currency: string;
+    baseCurrency: string;
+    amountUsd: string | null;
+    fxRateUsdToKhr: string | null;
+    fxRateCapturedAt: Date | null;
+    fxRateSource: string;
+  } {
+    const orderCurrency = order.currency.toUpperCase();
+    if (currency !== orderCurrency) {
+      throw new ConflictException('Payment currency must match the original order currency');
+    }
+    // Amount is the PayWay-formatted form of order.totalAmount (same canonical value).
+    const canonical = formatPaywayAmount(order.totalAmount, orderCurrency);
+    if (amount !== canonical) {
+      throw new ConflictException('Payment amount must match the original order amount');
+    }
+
+    if (orderCurrency === 'USD') {
+      const usd = new Prisma.Decimal(canonical).toFixed(2);
+      return {
+        amount: usd,
+        currency: 'USD',
+        baseCurrency: 'USD',
+        amountUsd: usd,
+        fxRateUsdToKhr: null,
+        fxRateCapturedAt: order.fxRateCapturedAt ?? null,
+        fxRateSource: order.fxRateSource ?? 'USD_BASE_NO_CONVERSION',
+      };
+    }
+
+    if (orderCurrency === 'KHR') {
+      // KHR must use the original order FX snapshot. Missing snapshot is a data
+      // integrity problem; do not fall back to current store setting rate.
+      if (
+        order.fxRateUsdToKhr === null ||
+        order.fxRateUsdToKhr === undefined ||
+        !(order.fxRateCapturedAt instanceof Date) ||
+        !order.fxRateSource ||
+        order.totalAmountUsd === null ||
+        order.totalAmountUsd === undefined
+      ) {
+        throw new ConflictException(
+          'KHR order is missing its original FX snapshot and cannot be charged safely',
+        );
+      }
+      return {
+        amount: new Prisma.Decimal(canonical).toFixed(0),
+        currency: 'KHR',
+        baseCurrency: order.baseCurrency ?? 'USD',
+        amountUsd: new Prisma.Decimal(order.totalAmountUsd).toFixed(2),
+        fxRateUsdToKhr: new Prisma.Decimal(order.fxRateUsdToKhr).toFixed(4),
+        fxRateCapturedAt: order.fxRateCapturedAt,
+        fxRateSource: order.fxRateSource,
+      };
+    }
+
+    throw new UnprocessableEntityException(
+      'This order cannot be paid with the configured payment provider',
+    );
   }
 
   /**
@@ -533,6 +610,8 @@ export class PaymentsService {
     amount: string,
     currency: string,
   ): Promise<{ payment: Payment; isOwner: boolean }> {
+    const snapshot = this.paymentSnapshotFromOrder(order, amount, currency);
+
     for (
       let attempt = 1;
       attempt <= MAX_TRANSACTION_ID_ATTEMPTS;
@@ -546,8 +625,14 @@ export class PaymentsService {
           provider: PAYWAY_PROVIDER_NAME,
           transactionId,
           status: PAYMENT_STATUS.PENDING,
-          amount,
-          currency,
+          amount: snapshot.amount,
+          currency: snapshot.currency,
+          // Copied from the original order snapshot; never derived from current FX.
+          baseCurrency: snapshot.baseCurrency,
+          amountUsd: snapshot.amountUsd,
+          fxRateUsdToKhr: snapshot.fxRateUsdToKhr,
+          fxRateCapturedAt: snapshot.fxRateCapturedAt,
+          fxRateSource: snapshot.fxRateSource,
         });
 
         return { payment, isOwner: true };

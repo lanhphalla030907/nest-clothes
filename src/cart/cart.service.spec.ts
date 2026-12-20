@@ -95,6 +95,19 @@ const buildCatalog = (
       isActive: true,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),
       updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      images: [
+        {
+          id: 'img-1',
+          productId: 'p-1',
+          imageUrl: 'https://cdn.example.com/front.jpg',
+          publicId: 'front',
+          altText: 'Front',
+          sortOrder: 0,
+          isPrimary: true,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+      ],
     },
     inventory: { id: 'i-1', quantity: 10, reservedQuantity: 0 },
   },
@@ -154,6 +167,8 @@ describe('CartService', () => {
   let service: CartService;
   let cartFindByUserId: ReturnType<typeof vi.fn>;
   let cartCreateForUser: ReturnType<typeof vi.fn>;
+  let cartCountItemsByCart: ReturnType<typeof vi.fn>;
+  let cartLockCartById: ReturnType<typeof vi.fn>;
   let cartFindItemByCartAndVariant: ReturnType<typeof vi.fn>;
   let cartFindItemByIdAndCart: ReturnType<typeof vi.fn>;
   let cartCreateItem: ReturnType<typeof vi.fn>;
@@ -170,6 +185,8 @@ describe('CartService', () => {
   beforeEach(async () => {
     cartFindByUserId = vi.fn();
     cartCreateForUser = vi.fn();
+    cartCountItemsByCart = vi.fn().mockResolvedValue(0);
+    cartLockCartById = vi.fn().mockResolvedValue(undefined);
     cartFindItemByCartAndVariant = vi.fn();
     cartFindItemByIdAndCart = vi.fn();
     cartCreateItem = vi.fn();
@@ -195,6 +212,8 @@ describe('CartService', () => {
           useValue: {
             findByUserId: cartFindByUserId,
             createForUser: cartCreateForUser,
+            countItemsByCart: cartCountItemsByCart,
+            lockCartById: cartLockCartById,
             findItemByCartAndVariant: cartFindItemByCartAndVariant,
             findItemByIdAndCart: cartFindItemByIdAndCart,
             createItem: cartCreateItem,
@@ -242,6 +261,29 @@ describe('CartService', () => {
       expect(result.id).toBe(CART_ID);
       expect(result.userId).toBe(USER_ID);
       expect(result.items).toHaveLength(1);
+    });
+
+    it('exposes the primary product image for the line thumbnail', async () => {
+      cartFindByUserId.mockResolvedValue(
+        buildCart({ items: [buildCatalog(VARIANT_ID)] }),
+      );
+
+      const result = await service.findCart(USER_ID);
+
+      expect(result.items[0]!.product.image).toEqual({
+        imageUrl: 'https://cdn.example.com/front.jpg',
+        altText: 'Front',
+      });
+    });
+
+    it('reports a null image when the product has none', async () => {
+      const catalog = buildCatalog(VARIANT_ID);
+      catalog.variant.product.images = [];
+      cartFindByUserId.mockResolvedValue(buildCart({ items: [catalog] }));
+
+      const result = await service.findCart(USER_ID);
+
+      expect(result.items[0]!.product.image).toBeNull();
     });
 
     it('creates the cart on first read', async () => {
@@ -369,6 +411,44 @@ describe('CartService', () => {
       cartCreateItem.mockImplementation((data: Record<string, unknown>) =>
         Promise.resolve(buildCatalog(String(data.variantId), data)),
       );
+    });
+
+    it('rejects adding a 101st distinct line (max 100)', async () => {
+      cartCountItemsByCart.mockResolvedValue(100);
+
+      await expect(
+        service.addItem(USER_ID, buildAddDto({ variantId: VARIANT_ID, quantity: 1 })),
+      ).rejects.toMatchObject({
+        constructor: BadRequestException,
+        message: 'Cart cannot contain more than 100 distinct items',
+      });
+      expect(cartCreateItem).not.toHaveBeenCalled();
+    });
+
+    it('allows adding when cart has 99 distinct lines (boundary 100th)', async () => {
+      cartCountItemsByCart.mockResolvedValue(99);
+
+      await expect(
+        service.addItem(USER_ID, buildAddDto({ variantId: VARIANT_ID, quantity: 1 })),
+      ).resolves.toBeDefined();
+      expect(cartLockCartById).toHaveBeenCalledWith(CART_ID, { tx: true });
+      expect(cartCreateItem).toHaveBeenCalled();
+    });
+
+    it('allows updating an existing line even when cart is already at 100 lines', async () => {
+      cartCountItemsByCart.mockResolvedValue(100);
+      cartFindItemByCartAndVariant.mockResolvedValue(buildCatalog(VARIANT_ID, { quantity: 2 }));
+      inventoryFindByVariantId.mockResolvedValue(buildInventory({ quantity: 10 }));
+      variantFindById.mockResolvedValue(buildVariant());
+      cartIncrementWithinAvailable.mockResolvedValue(1);
+      cartFindItemByIdAndCart.mockResolvedValue(buildCatalog(VARIANT_ID, { quantity: 3 }));
+
+      await expect(
+        service.addItem(USER_ID, buildAddDto({ variantId: VARIANT_ID, quantity: 1 })),
+      ).resolves.toBeDefined();
+      expect(cartCreateItem).not.toHaveBeenCalled();
+      expect(cartCountItemsByCart).not.toHaveBeenCalled();
+      expect(cartIncrementWithinAvailable).toHaveBeenCalled();
     });
 
     it('creates a line for a variant the cart does not hold yet', async () => {

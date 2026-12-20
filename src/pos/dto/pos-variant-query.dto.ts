@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 /** Page size used when the caller does not send `limit`. */
 export const DEFAULT_POS_VARIANT_LIMIT = 10;
@@ -35,6 +35,11 @@ export class PosVariantQueryDto {
   @IsString()
   @MaxLength(200)
   query?: string;
+
+  /** Optional product category filter (existing category id). */
+  @IsOptional()
+  @IsUUID('4')
+  categoryId?: string;
 
   /** One-based page number. */
   @Type(() => Number)

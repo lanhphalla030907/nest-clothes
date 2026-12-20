@@ -94,6 +94,11 @@ export type OrderAvgAggregateOutputType = {
   shippingFee: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
 }
 
 export type OrderSumAggregateOutputType = {
@@ -101,6 +106,11 @@ export type OrderSumAggregateOutputType = {
   shippingFee: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   totalAmount: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
 }
 
 export type OrderMinAggregateOutputType = {
@@ -114,6 +124,14 @@ export type OrderMinAggregateOutputType = {
   couponCode: string | null
   totalAmount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   paymentMethod: string | null
   shippingProviderId: string | null
   shippingProviderCode: string | null
@@ -145,6 +163,14 @@ export type OrderMaxAggregateOutputType = {
   couponCode: string | null
   totalAmount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   paymentMethod: string | null
   shippingProviderId: string | null
   shippingProviderCode: string | null
@@ -176,6 +202,14 @@ export type OrderCountAggregateOutputType = {
   couponCode: number
   totalAmount: number
   currency: number
+  baseCurrency: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
+  subtotalUsd: number
+  shippingFeeUsd: number
+  discountAmountUsd: number
+  totalAmountUsd: number
   paymentMethod: number
   shippingProviderId: number
   shippingProviderCode: number
@@ -204,6 +238,11 @@ export type OrderAvgAggregateInputType = {
   shippingFee?: true
   discountAmount?: true
   totalAmount?: true
+  fxRateUsdToKhr?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
 }
 
 export type OrderSumAggregateInputType = {
@@ -211,6 +250,11 @@ export type OrderSumAggregateInputType = {
   shippingFee?: true
   discountAmount?: true
   totalAmount?: true
+  fxRateUsdToKhr?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
 }
 
 export type OrderMinAggregateInputType = {
@@ -224,6 +268,14 @@ export type OrderMinAggregateInputType = {
   couponCode?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   paymentMethod?: true
   shippingProviderId?: true
   shippingProviderCode?: true
@@ -255,6 +307,14 @@ export type OrderMaxAggregateInputType = {
   couponCode?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   paymentMethod?: true
   shippingProviderId?: true
   shippingProviderCode?: true
@@ -286,6 +346,14 @@ export type OrderCountAggregateInputType = {
   couponCode?: true
   totalAmount?: true
   currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  subtotalUsd?: true
+  shippingFeeUsd?: true
+  discountAmountUsd?: true
+  totalAmountUsd?: true
   paymentMethod?: true
   shippingProviderId?: true
   shippingProviderCode?: true
@@ -405,6 +473,14 @@ export type OrderGroupByOutputType = {
   couponCode: string | null
   totalAmount: runtime.Decimal
   currency: string
+  baseCurrency: string
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
+  subtotalUsd: runtime.Decimal | null
+  shippingFeeUsd: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  totalAmountUsd: runtime.Decimal | null
   paymentMethod: string | null
   shippingProviderId: string | null
   shippingProviderCode: string | null
@@ -460,6 +536,14 @@ export type OrderWhereInput = {
   couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Order"> | string
+  baseCurrency?: Prisma.StringFilter<"Order"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Order"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingProviderId?: Prisma.UuidNullableFilter<"Order"> | string | null
   shippingProviderCode?: Prisma.StringNullableFilter<"Order"> | string | null
@@ -504,6 +588,14 @@ export type OrderOrderByWithRelationInput = {
   couponCode?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingProviderId?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingProviderCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -551,6 +643,14 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Order"> | string
+  baseCurrency?: Prisma.StringFilter<"Order"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Order"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingProviderId?: Prisma.UuidNullableFilter<"Order"> | string | null
   shippingProviderCode?: Prisma.StringNullableFilter<"Order"> | string | null
@@ -595,6 +695,14 @@ export type OrderOrderByWithAggregationInput = {
   couponCode?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingProviderId?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingProviderCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -635,6 +743,14 @@ export type OrderScalarWhereWithAggregatesInput = {
   couponCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  subtotalUsd?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   shippingProviderId?: Prisma.UuidNullableWithAggregatesFilter<"Order"> | string | null
   shippingProviderCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
@@ -666,6 +782,14 @@ export type OrderCreateInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -707,6 +831,14 @@ export type OrderUncheckedCreateInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -746,6 +878,14 @@ export type OrderUpdateInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -787,6 +927,14 @@ export type OrderUncheckedUpdateInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -827,6 +975,14 @@ export type OrderCreateManyInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -858,6 +1014,14 @@ export type OrderUpdateManyMutationInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -887,6 +1051,14 @@ export type OrderUncheckedUpdateManyInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -934,6 +1106,14 @@ export type OrderCountOrderByAggregateInput = {
   couponCode?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   shippingProviderId?: Prisma.SortOrder
   shippingProviderCode?: Prisma.SortOrder
@@ -960,6 +1140,11 @@ export type OrderAvgOrderByAggregateInput = {
   shippingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
@@ -973,6 +1158,14 @@ export type OrderMaxOrderByAggregateInput = {
   couponCode?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   shippingProviderId?: Prisma.SortOrder
   shippingProviderCode?: Prisma.SortOrder
@@ -1004,6 +1197,14 @@ export type OrderMinOrderByAggregateInput = {
   couponCode?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   shippingProviderId?: Prisma.SortOrder
   shippingProviderCode?: Prisma.SortOrder
@@ -1029,6 +1230,11 @@ export type OrderSumOrderByAggregateInput = {
   shippingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  subtotalUsd?: Prisma.SortOrder
+  shippingFeeUsd?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  totalAmountUsd?: Prisma.SortOrder
 }
 
 export type OrderNullableScalarRelationFilter = {
@@ -1330,6 +1536,14 @@ export type OrderCreateWithoutUserInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1369,6 +1583,14 @@ export type OrderUncheckedCreateWithoutUserInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -1438,6 +1660,14 @@ export type OrderScalarWhereInput = {
   couponCode?: Prisma.StringNullableFilter<"Order"> | string | null
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Order"> | string
+  baseCurrency?: Prisma.StringFilter<"Order"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Order"> | string
+  subtotalUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.DecimalNullableFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingProviderId?: Prisma.UuidNullableFilter<"Order"> | string | null
   shippingProviderCode?: Prisma.StringNullableFilter<"Order"> | string | null
@@ -1469,6 +1699,14 @@ export type OrderCreateWithoutTelegramOrderAlertInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1509,6 +1747,14 @@ export type OrderUncheckedCreateWithoutTelegramOrderAlertInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -1563,6 +1809,14 @@ export type OrderUpdateWithoutTelegramOrderAlertInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1603,6 +1857,14 @@ export type OrderUncheckedUpdateWithoutTelegramOrderAlertInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1641,6 +1903,14 @@ export type OrderCreateWithoutShippingLocationInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1681,6 +1951,14 @@ export type OrderUncheckedCreateWithoutShippingLocationInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -1745,6 +2023,14 @@ export type OrderCreateWithoutShippingProviderInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1785,6 +2071,14 @@ export type OrderUncheckedCreateWithoutShippingProviderInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1849,6 +2143,14 @@ export type OrderCreateWithoutCodAreaInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1889,6 +2191,14 @@ export type OrderUncheckedCreateWithoutCodAreaInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -1953,6 +2263,14 @@ export type OrderCreateWithoutDeliveryAssignmentsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -1993,6 +2311,14 @@ export type OrderUncheckedCreateWithoutDeliveryAssignmentsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2047,6 +2373,14 @@ export type OrderUpdateWithoutDeliveryAssignmentsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2087,6 +2421,14 @@ export type OrderUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2125,6 +2467,14 @@ export type OrderCreateWithoutPosSaleIdempotencyInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -2165,6 +2515,14 @@ export type OrderUncheckedCreateWithoutPosSaleIdempotencyInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2219,6 +2577,14 @@ export type OrderUpdateWithoutPosSaleIdempotencyInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2259,6 +2625,14 @@ export type OrderUncheckedUpdateWithoutPosSaleIdempotencyInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2297,6 +2671,14 @@ export type OrderCreateWithoutCheckoutQuoteInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -2337,6 +2719,14 @@ export type OrderUncheckedCreateWithoutCheckoutQuoteInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2391,6 +2781,14 @@ export type OrderUpdateWithoutCheckoutQuoteInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2431,6 +2829,14 @@ export type OrderUncheckedUpdateWithoutCheckoutQuoteInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2469,6 +2875,14 @@ export type OrderCreateWithoutItemsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -2509,6 +2923,14 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2563,6 +2985,14 @@ export type OrderUpdateWithoutItemsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2603,6 +3033,14 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2641,6 +3079,14 @@ export type OrderCreateWithoutPaymentsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -2681,6 +3127,14 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2735,6 +3189,14 @@ export type OrderUpdateWithoutPaymentsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2775,6 +3237,14 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2813,6 +3283,14 @@ export type OrderCreateWithoutCodCollectionsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -2853,6 +3331,14 @@ export type OrderUncheckedCreateWithoutCodCollectionsInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -2907,6 +3393,14 @@ export type OrderUpdateWithoutCodCollectionsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2947,6 +3441,14 @@ export type OrderUncheckedUpdateWithoutCodCollectionsInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2985,6 +3487,14 @@ export type OrderCreateWithoutPromotionUsagesInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -3025,6 +3535,14 @@ export type OrderUncheckedCreateWithoutPromotionUsagesInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -3079,6 +3597,14 @@ export type OrderUpdateWithoutPromotionUsagesInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3119,6 +3645,14 @@ export type OrderUncheckedUpdateWithoutPromotionUsagesInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3157,6 +3691,14 @@ export type OrderCreateManyUserInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -3188,6 +3730,14 @@ export type OrderUpdateWithoutUserInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3227,6 +3777,14 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3266,6 +3824,14 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3298,6 +3864,14 @@ export type OrderCreateManyShippingLocationInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -3328,6 +3902,14 @@ export type OrderUpdateWithoutShippingLocationInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3368,6 +3950,14 @@ export type OrderUncheckedUpdateWithoutShippingLocationInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3407,6 +3997,14 @@ export type OrderUncheckedUpdateManyWithoutShippingLocationInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3438,6 +4036,14 @@ export type OrderCreateManyShippingProviderInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderCode?: string | null
   shippingProviderName?: string | null
@@ -3468,6 +4074,14 @@ export type OrderUpdateWithoutShippingProviderInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3508,6 +4122,14 @@ export type OrderUncheckedUpdateWithoutShippingProviderInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3547,6 +4169,14 @@ export type OrderUncheckedUpdateManyWithoutShippingProviderInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3578,6 +4208,14 @@ export type OrderCreateManyCodAreaInput = {
   couponCode?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  subtotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: string | null
   shippingProviderId?: string | null
   shippingProviderCode?: string | null
@@ -3608,6 +4246,14 @@ export type OrderUpdateWithoutCodAreaInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3648,6 +4294,14 @@ export type OrderUncheckedUpdateWithoutCodAreaInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3687,6 +4341,14 @@ export type OrderUncheckedUpdateManyWithoutCodAreaInput = {
   couponCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discountAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  totalAmountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingProviderCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3785,6 +4447,14 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   couponCode?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   paymentMethod?: boolean
   shippingProviderId?: boolean
   shippingProviderCode?: boolean
@@ -3830,6 +4500,14 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   couponCode?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   paymentMethod?: boolean
   shippingProviderId?: boolean
   shippingProviderCode?: boolean
@@ -3866,6 +4544,14 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   couponCode?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   paymentMethod?: boolean
   shippingProviderId?: boolean
   shippingProviderCode?: boolean
@@ -3902,6 +4588,14 @@ export type OrderSelectScalar = {
   couponCode?: boolean
   totalAmount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  subtotalUsd?: boolean
+  shippingFeeUsd?: boolean
+  discountAmountUsd?: boolean
+  totalAmountUsd?: boolean
   paymentMethod?: boolean
   shippingProviderId?: boolean
   shippingProviderCode?: boolean
@@ -3923,7 +4617,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderNumber" | "status" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "totalAmount" | "currency" | "paymentMethod" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "shippingRecipientName" | "shippingPhone" | "shippingAddressLine1" | "shippingAddressLine2" | "shippingCity" | "shippingStateProvince" | "shippingLocationPcode" | "shippingLocationSnapshot" | "shippingPostalCode" | "shippingCountryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderNumber" | "status" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "paymentMethod" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "shippingRecipientName" | "shippingPhone" | "shippingAddressLine1" | "shippingAddressLine2" | "shippingCity" | "shippingStateProvince" | "shippingLocationPcode" | "shippingLocationSnapshot" | "shippingPostalCode" | "shippingCountryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -4002,7 +4696,31 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      */
     couponCode: string | null
     totalAmount: runtime.Decimal
+    /**
+     * Transaction currency (USD|KHR). The canonical amounts above are in this
+     * currency and are copied from the consumed quote, never recalculated.
+     */
     currency: string
+    /**
+     * USD is the permanent base currency for every snapshot on this row.
+     */
+    baseCurrency: string
+    /**
+     * Immutable FX snapshot copied from the quote. NULL for USD rows and legacy unknown-FX KHR rows.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    /**
+     * USD_BASE_NO_CONVERSION / LEGACY_USD_RATE_UNKNOWN / LEGACY_KHR_FX_UNKNOWN / MANUAL_ADMIN_RATE.
+     */
+    fxRateSource: string
+    /**
+     * USD-base mirrors of canonical amounts. NULL only for legacy KHR rows with unknown historical FX.
+     */
+    subtotalUsd: runtime.Decimal | null
+    shippingFeeUsd: runtime.Decimal | null
+    discountAmountUsd: runtime.Decimal | null
+    totalAmountUsd: runtime.Decimal | null
     paymentMethod: string | null
     shippingProviderId: string | null
     shippingProviderCode: string | null
@@ -4467,6 +5185,14 @@ export interface OrderFieldRefs {
   readonly couponCode: Prisma.FieldRef<"Order", 'String'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Decimal'>
   readonly currency: Prisma.FieldRef<"Order", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"Order", 'String'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"Order", 'String'>
+  readonly subtotalUsd: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly shippingFeeUsd: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly discountAmountUsd: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly totalAmountUsd: Prisma.FieldRef<"Order", 'Decimal'>
   readonly paymentMethod: Prisma.FieldRef<"Order", 'String'>
   readonly shippingProviderId: Prisma.FieldRef<"Order", 'String'>
   readonly shippingProviderCode: Prisma.FieldRef<"Order", 'String'>

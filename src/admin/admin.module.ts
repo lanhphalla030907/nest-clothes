@@ -41,6 +41,8 @@ import { AdminPromotionsController } from './controllers/admin-promotions.contro
 import { FinanceModule } from '../finance/finance.module.js';
 import { CustomersModule } from '../customers/customers.module.js';
 import { NextDropModule } from '../next-drops/next-drops.module.js';
+import { StoreSettingsModule } from '../store-settings/store-settings.module.js';
+import { AdminStoreSettingsController } from './controllers/admin-store-settings.controller.js';
 
 @Module({
   imports: [
@@ -65,6 +67,7 @@ import { NextDropModule } from '../next-drops/next-drops.module.js';
     FinanceModule,
     CustomersModule,
     NextDropModule,
+    StoreSettingsModule,
   ],
   controllers: [
     AdminController,
@@ -86,6 +89,7 @@ import { NextDropModule } from '../next-drops/next-drops.module.js';
     AdminStockAlertsController,
     AdminPromotionsController,
     NextDropAdminController,
+    AdminStoreSettingsController,
   ],
 })
 export class AdminModule {}

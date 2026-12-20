@@ -38,13 +38,25 @@ export class CheckoutQuoteResponseDto {
   /** The same promotions in application order: coupon first, automatic second. */
   appliedPromotions: AppliedPromotionSnapshot[];
   currency: string;
+  baseCurrency: string;
+  /** Exact rate copied into the quote, or null for a USD quote. */
+  fxRateUsdToKhr: string | null;
+  fxRateCapturedAt: Date | null;
+  fxRateSource: string;
+  /** USD mirrors of the canonical amounts above. */
+  subtotalUsd: string;
+  shippingFeeUsd: string;
+  discountAmountUsd: string;
+  totalAmountUsd: string;
   expiresAt: Date;
 
   static fromValues(values: {
     quoteId: string;
     paymentMethod: CheckoutPaymentMethod;
     addressId: string;
-    provider: { id: string; code: string; name: string; baseFee: unknown };
+    provider: { id: string; code: string; name: string };
+    /** Provider fee already expressed in the quote's transaction currency. */
+    providerFee: { toString(): string };
     administrativeLocationPath: AdministrativeLocationResponseDto[] | null;
     items: {
       variantId: string;
@@ -64,6 +76,14 @@ export class CheckoutQuoteResponseDto {
     appliedAutomaticPromotion: AppliedPromotionSnapshot | null;
     appliedPromotions: AppliedPromotionSnapshot[];
     currency: string;
+    baseCurrency: string;
+    fxRateUsdToKhr: { toFixed(places: number): string } | null;
+    fxRateCapturedAt: Date | null;
+    fxRateSource: string;
+    subtotalUsd: { toString(): string };
+    shippingFeeUsd: { toString(): string };
+    discountAmountUsd: { toString(): string };
+    totalAmountUsd: { toString(): string };
     expiresAt: Date;
   }): CheckoutQuoteResponseDto {
     const dto = new CheckoutQuoteResponseDto();
@@ -74,7 +94,7 @@ export class CheckoutQuoteResponseDto {
       id: values.provider.id,
       code: values.provider.code,
       name: values.provider.name,
-      fee: toMoneyString(values.provider.baseFee),
+      fee: toMoneyString(values.providerFee),
     };
     dto.administrativeLocationPath = values.administrativeLocationPath;
     dto.items = values.items.map((item) => ({
@@ -95,6 +115,14 @@ export class CheckoutQuoteResponseDto {
     dto.appliedAutomaticPromotion = values.appliedAutomaticPromotion;
     dto.appliedPromotions = values.appliedPromotions;
     dto.currency = values.currency;
+    dto.baseCurrency = values.baseCurrency;
+    dto.fxRateUsdToKhr = values.fxRateUsdToKhr?.toFixed(4) ?? null;
+    dto.fxRateCapturedAt = values.fxRateCapturedAt;
+    dto.fxRateSource = values.fxRateSource;
+    dto.subtotalUsd = toMoneyString(values.subtotalUsd);
+    dto.shippingFeeUsd = toMoneyString(values.shippingFeeUsd);
+    dto.discountAmountUsd = toMoneyString(values.discountAmountUsd);
+    dto.totalAmountUsd = toMoneyString(values.totalAmountUsd);
     dto.expiresAt = values.expiresAt;
     return dto;
   }

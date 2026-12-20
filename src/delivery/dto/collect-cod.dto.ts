@@ -7,15 +7,19 @@ import {
   NotEquals,
 } from 'class-validator';
 import { normalizeMoney } from '../../common/utils/normalize-money.js';
+import { toMoneyString } from '../../common/utils/money.js';
+import { Prisma } from '../../generated/prisma/client.js';
 
 /**
- * Accepted monetary shape after `normalizeMoney`: at most ten integer digits
- * (the width of `Decimal(12,2)`) followed by exactly two fraction digits.
+ * Accepted monetary shape after normalization:
+ * - USD: at most ten integer digits and exactly two fraction digits.
+ * - KHR: whole riel only (no decimals).
  */
-const MONEY_PATTERN = /^\d{1,10}\.\d{2}$/;
+const USD_MONEY_PATTERN = /^\d{1,10}\.\d{2}$/;
+const KHR_MONEY_PATTERN = /^\d{1,12}$/;
 
 /** The canonical zero the amount must differ from, so the collection is positive. */
-const ZERO_AMOUNT = '0.00';
+const ZERO_AMOUNTS = new Set(['0.00', '0']);
 
 /** ISO 4217 alphabetic code, matching the shape check on `orders.currency`. */
 const CURRENCY_PATTERN = /^[A-Z]{3}$/;
@@ -23,19 +27,45 @@ const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 /** Mirrors the bound used by the existing delivery-status notes field. */
 const NOTES_MAX_LENGTH = 2000;
 
-/**
- * Coerces a multipart text field to a canonical money string.
- *
- * A multipart body only carries strings, while a JSON body may carry a number.
- * `normalizeMoney` accepts both and always produces the exact two-decimal form
- * the database stores, so the amount is never rounded through a float.
- */
-const toMoney = ({ value }: TransformFnParams): unknown =>
-  normalizeMoney(value);
-
-/** Trims and upper-cases a currency before the shape check runs. */
 const toCurrencyCode = ({ value }: TransformFnParams): unknown =>
   typeof value === 'string' ? value.trim().toUpperCase() : value;
+
+/**
+ * Normalizes amount by declared currency. USD keeps 2 decimals; KHR must be whole riel.
+ * We keep this permissive of numeric input but strict about the final shape.
+ */
+const toMoney = ({ value, obj }: TransformFnParams): unknown => {
+  const currency =
+    obj && typeof (obj as { currency?: unknown }).currency === 'string'
+      ? ((obj as { currency: string }).currency).trim().toUpperCase()
+      : undefined;
+  if (currency === 'KHR') {
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value) || !Number.isInteger(value) || value < 0) return value;
+      return String(Math.trunc(value));
+    }
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (KHR_MONEY_PATTERN.test(trimmed)) return trimmed;
+      // Accept "1000.00" style input and canonicalize only when it is an exact whole amount.
+      if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+        try {
+          const d = new Prisma.Decimal(trimmed);
+          if (d.isInteger() && !d.isNegative()) return d.toFixed(0);
+        } catch {
+          return value;
+        }
+      }
+    }
+    return value;
+  }
+  // Default/USD normalization preserves existing behavior.
+  if (currency === 'USD' || currency === undefined) {
+    return normalizeMoney(value);
+  }
+  // Unknown currencies: keep trim-only; service validates against the order.
+  return typeof value === 'string' ? value.trim() : value;
+};
 
 /** Treats a blank optional note as absent rather than storing an empty string. */
 const toOptionalNote = ({ value }: TransformFnParams): unknown => {
@@ -70,11 +100,12 @@ const toOptionalNote = ({ value }: TransformFnParams): unknown => {
 export class CollectCodDto {
   @Transform(toMoney)
   @IsString()
-  @Matches(MONEY_PATTERN, {
+  @Matches(/^(\d{1,10}\.\d{2}|\d{1,12})$/, {
     message:
-      'amount must be a positive amount with at most 2 decimal places and at most 10 integer digits',
+      'amount must be a positive USD amount with 2 decimal places or a whole-number KHR amount',
   })
-  @NotEquals(ZERO_AMOUNT, { message: 'amount must be greater than 0' })
+  @NotEquals('0.00', { message: 'amount must be greater than 0' })
+  @NotEquals('0', { message: 'amount must be greater than 0' })
   amount!: string;
 
   @Transform(toCurrencyCode)

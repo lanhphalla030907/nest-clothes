@@ -56,6 +56,9 @@ model User {
   /// Set whenever the local password is changed through the verified reset flow.
   /// Access tokens issued before this instant are refused by `JwtAuthGuard`.
   passwordChangedAt         DateTime? @map("password_changed_at") @db.Timestamptz
+  /// Saved checkout/display currency preference for an authenticated customer.
+  /// NULL means no saved preference; application validation restricts USD|KHR.
+  preferredCurrency         String?   @map("preferred_currency") @db.Char(3)
   createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -1306,39 +1309,53 @@ model CodArea {
 /// authenticated checkout operation. Prices, totals, status and snapshots are
 /// written by server-side order services, never accepted from a client.
 model Order {
-  id                       String   @id @default(uuid()) @db.Uuid
+  id                       String    @id @default(uuid()) @db.Uuid
   /// The customer who placed the order. Null for walk-in POS sales created by an
   /// authorised cashier with no customer account.
-  userId                   String?  @map("user_id") @db.Uuid
-  orderNumber              String   @unique @map("order_number") @db.VarChar(30)
-  status                   String   @db.VarChar(30)
-  subtotal                 Decimal  @db.Decimal(12, 2)
-  shippingFee              Decimal  @default(0) @map("shipping_fee") @db.Decimal(12, 2)
-  discountAmount           Decimal  @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  userId                   String?   @map("user_id") @db.Uuid
+  orderNumber              String    @unique @map("order_number") @db.VarChar(30)
+  status                   String    @db.VarChar(30)
+  subtotal                 Decimal   @db.Decimal(30, 2)
+  shippingFee              Decimal   @default(0) @map("shipping_fee") @db.Decimal(30, 2)
+  discountAmount           Decimal   @default(0) @map("discount_amount") @db.Decimal(30, 2)
   /// The coupon code as entered, normalised to uppercase. Null for automatic-only
   /// discounts. The promotion usage ledger is the authoritative record.
-  couponCode               String?  @map("coupon_code") @db.VarChar(50)
-  totalAmount              Decimal  @map("total_amount") @db.Decimal(12, 2)
-  currency                 String   @default("USD") @db.Char(3)
-  paymentMethod            String?  @map("payment_method") @db.VarChar(30)
-  shippingProviderId       String?  @map("shipping_provider_id") @db.Uuid
-  shippingProviderCode     String?  @map("shipping_provider_code") @db.VarChar(50)
-  shippingProviderName     String?  @map("shipping_provider_name") @db.VarChar(120)
-  codAreaId                String?  @map("cod_area_id") @db.Uuid
-  codAreaCode              String?  @map("cod_area_code") @db.VarChar(50)
-  codAreaName              String?  @map("cod_area_name") @db.VarChar(120)
-  shippingRecipientName    String   @map("shipping_recipient_name") @db.VarChar(150)
-  shippingPhone            String   @map("shipping_phone") @db.VarChar(30)
-  shippingAddressLine1     String   @map("shipping_address_line1") @db.VarChar(255)
-  shippingAddressLine2     String?  @map("shipping_address_line2") @db.VarChar(255)
-  shippingCity             String?  @map("shipping_city") @db.VarChar(100)
-  shippingStateProvince    String?  @map("shipping_state_province") @db.VarChar(100)
-  shippingLocationPcode    String?  @map("shipping_location_pcode") @db.VarChar(8)
-  shippingLocationSnapshot Json?    @map("shipping_location_snapshot") @db.JsonB
-  shippingPostalCode       String?  @map("shipping_postal_code") @db.VarChar(20)
-  shippingCountryCode      String   @map("shipping_country_code") @db.Char(2)
-  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  couponCode               String?   @map("coupon_code") @db.VarChar(50)
+  totalAmount              Decimal   @map("total_amount") @db.Decimal(30, 2)
+  /// Transaction currency (USD|KHR). The canonical amounts above are in this
+  /// currency and are copied from the consumed quote, never recalculated.
+  currency                 String    @default("USD") @db.Char(3)
+  /// USD is the permanent base currency for every snapshot on this row.
+  baseCurrency             String    @default("USD") @map("base_currency") @db.Char(3)
+  /// Immutable FX snapshot copied from the quote. NULL for USD rows and legacy unknown-FX KHR rows.
+  fxRateUsdToKhr           Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt         DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  /// USD_BASE_NO_CONVERSION / LEGACY_USD_RATE_UNKNOWN / LEGACY_KHR_FX_UNKNOWN / MANUAL_ADMIN_RATE.
+  fxRateSource             String    @map("fx_rate_source") @db.VarChar(30)
+  /// USD-base mirrors of canonical amounts. NULL only for legacy KHR rows with unknown historical FX.
+  subtotalUsd              Decimal?  @map("subtotal_usd") @db.Decimal(30, 2)
+  shippingFeeUsd           Decimal?  @map("shipping_fee_usd") @db.Decimal(30, 2)
+  discountAmountUsd        Decimal?  @map("discount_amount_usd") @db.Decimal(30, 2)
+  totalAmountUsd           Decimal?  @map("total_amount_usd") @db.Decimal(30, 2)
+  paymentMethod            String?   @map("payment_method") @db.VarChar(30)
+  shippingProviderId       String?   @map("shipping_provider_id") @db.Uuid
+  shippingProviderCode     String?   @map("shipping_provider_code") @db.VarChar(50)
+  shippingProviderName     String?   @map("shipping_provider_name") @db.VarChar(120)
+  codAreaId                String?   @map("cod_area_id") @db.Uuid
+  codAreaCode              String?   @map("cod_area_code") @db.VarChar(50)
+  codAreaName              String?   @map("cod_area_name") @db.VarChar(120)
+  shippingRecipientName    String    @map("shipping_recipient_name") @db.VarChar(150)
+  shippingPhone            String    @map("shipping_phone") @db.VarChar(30)
+  shippingAddressLine1     String    @map("shipping_address_line1") @db.VarChar(255)
+  shippingAddressLine2     String?   @map("shipping_address_line2") @db.VarChar(255)
+  shippingCity             String?   @map("shipping_city") @db.VarChar(100)
+  shippingStateProvince    String?   @map("shipping_state_province") @db.VarChar(100)
+  shippingLocationPcode    String?   @map("shipping_location_pcode") @db.VarChar(8)
+  shippingLocationSnapshot Json?     @map("shipping_location_snapshot") @db.JsonB
+  shippingPostalCode       String?   @map("shipping_postal_code") @db.VarChar(20)
+  shippingCountryCode      String    @map("shipping_country_code") @db.Char(2)
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   user                User?                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   items               OrderItem[]
@@ -1464,35 +1481,51 @@ model PosSaleIdempotency {
 /// A short-lived, server-calculated checkout offer. The immutable snapshots bind
 /// the accepted amount to the cart, address, provider, and delivery eligibility.
 model CheckoutQuote {
-  id                   String    @id @default(uuid()) @db.Uuid
-  userId               String    @map("user_id") @db.Uuid
-  addressId            String    @map("address_id") @db.Uuid
-  addressSnapshot      Json      @map("address_snapshot") @db.JsonB
-  shippingProviderId   String    @map("shipping_provider_id") @db.Uuid
-  shippingProviderCode String    @map("shipping_provider_code") @db.VarChar(50)
-  shippingProviderName String    @map("shipping_provider_name") @db.VarChar(120)
-  codAreaId            String?   @map("cod_area_id") @db.Uuid
-  codAreaCode          String?   @map("cod_area_code") @db.VarChar(50)
-  codAreaName          String?   @map("cod_area_name") @db.VarChar(120)
-  paymentMethod        String    @map("payment_method") @db.VarChar(30)
-  cartSnapshot         Json      @map("cart_snapshot") @db.JsonB
-  subtotal             Decimal   @db.Decimal(12, 2)
-  shippingFee          Decimal   @map("shipping_fee") @db.Decimal(12, 2)
-  discountAmount       Decimal   @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  id                     String    @id @default(uuid()) @db.Uuid
+  userId                 String    @map("user_id") @db.Uuid
+  addressId              String    @map("address_id") @db.Uuid
+  addressSnapshot        Json      @map("address_snapshot") @db.JsonB
+  shippingProviderId     String    @map("shipping_provider_id") @db.Uuid
+  shippingProviderCode   String    @map("shipping_provider_code") @db.VarChar(50)
+  shippingProviderName   String    @map("shipping_provider_name") @db.VarChar(120)
+  codAreaId              String?   @map("cod_area_id") @db.Uuid
+  codAreaCode            String?   @map("cod_area_code") @db.VarChar(50)
+  codAreaName            String?   @map("cod_area_name") @db.VarChar(120)
+  paymentMethod          String    @map("payment_method") @db.VarChar(30)
+  cartSnapshot           Json      @map("cart_snapshot") @db.JsonB
+  subtotal               Decimal   @db.Decimal(30, 2)
+  shippingFee            Decimal   @map("shipping_fee") @db.Decimal(30, 2)
+  discountAmount         Decimal   @default(0) @map("discount_amount") @db.Decimal(30, 2)
   /// The coupon code as entered, normalised to uppercase. Null when no coupon was
   /// applied.
-  couponCode           String?   @map("coupon_code") @db.VarChar(50)
+  couponCode             String?   @map("coupon_code") @db.VarChar(50)
   /// The immutable evaluation snapshot: promotion id, code, name, discount type
   /// and computed discount amount for every promotion applied to this quote.
-  appliedPromotions    Json?     @map("applied_promotions") @db.JsonB
-  totalAmount          Decimal   @map("total_amount") @db.Decimal(12, 2)
-  currency             String    @default("USD") @db.Char(3)
-  expiresAt            DateTime  @map("expires_at") @db.Timestamptz
-  consumedAt           DateTime? @map("consumed_at") @db.Timestamptz
-  idempotencyKey       String?   @map("idempotency_key") @db.VarChar(100)
-  orderId              String?   @unique @map("order_id") @db.Uuid
-  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  appliedPromotions      Json?     @map("applied_promotions") @db.JsonB
+  totalAmount            Decimal   @map("total_amount") @db.Decimal(30, 2)
+  /// Transaction currency (USD|KHR). `subtotal`, `shippingFee`, `discountAmount`
+  /// and `totalAmount` are canonical amounts in this currency.
+  currency               String    @default("USD") @db.Char(3)
+  /// USD is the permanent base currency for every snapshot on this row.
+  baseCurrency           String    @default("USD") @map("base_currency") @db.Char(3)
+  /// Immutable FX snapshot captured when the quote was priced. NULL for USD rows
+  /// and legacy KHR rows whose historical FX is unknown.
+  fxRateUsdToKhr         Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt       DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  /// USD_BASE_NO_CONVERSION for new USD; LEGACY_USD_RATE_UNKNOWN for legacy USD;
+  /// LEGACY_KHR_FX_UNKNOWN for legacy KHR without reliable FX; MANUAL_ADMIN_RATE for known KHR FX.
+  fxRateSource           String    @map("fx_rate_source") @db.VarChar(30)
+  /// USD-base mirror of canonical amounts. NULL only for legacy KHR rows with unknown historical FX.
+  subtotalUsd            Decimal?  @map("subtotal_usd") @db.Decimal(30, 2)
+  shippingFeeUsd         Decimal?  @map("shipping_fee_usd") @db.Decimal(30, 2)
+  discountAmountUsd      Decimal?  @map("discount_amount_usd") @db.Decimal(30, 2)
+  totalAmountUsd         Decimal?  @map("total_amount_usd") @db.Decimal(30, 2)
+  expiresAt              DateTime  @map("expires_at") @db.Timestamptz
+  consumedAt             DateTime? @map("consumed_at") @db.Timestamptz
+  idempotencyKey         String?   @map("idempotency_key") @db.VarChar(100)
+  orderId                String?   @unique @map("order_id") @db.Uuid
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -1560,9 +1593,23 @@ model OrderItem {
   productName            String    @map("product_name") @db.VarChar(255)
   sku                    String    @db.VarChar(100)
   variantOptionsSnapshot Json      @map("variant_options_snapshot") @db.JsonB
-  unitPrice              Decimal   @map("unit_price") @db.Decimal(12, 2)
+  unitPrice              Decimal   @map("unit_price") @db.Decimal(30, 2)
   quantity               Int
-  lineTotal              Decimal   @map("line_total") @db.Decimal(12, 2)
+  lineTotal              Decimal   @map("line_total") @db.Decimal(30, 2)
+  /// Transaction currency of this line, copied from the order. The two canonical
+  /// amounts above are in this currency; no duplicate `*_Transaction` fields exist.
+  currency               String    @default("USD") @db.Char(3)
+  /// USD is the permanent base currency for the two snapshot amounts below.
+  baseCurrency           String    @default("USD") @map("base_currency") @db.Char(3)
+  /// FX snapshot copied from the order for explicit legacy classification/audit.
+  /// NULL for USD rows and legacy unknown-FX KHR rows.
+  fxRateUsdToKhr         Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt       DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  /// Explicit FX provenance/classification (includes LEGACY_KHR_FX_UNKNOWN).
+  fxRateSource           String    @map("fx_rate_source") @db.VarChar(30)
+  /// USD-base mirrors. NULL only for legacy KHR rows with unknown historical FX.
+  unitPriceUsd           Decimal?  @map("unit_price_usd") @db.Decimal(30, 2)
+  lineTotalUsd           Decimal?  @map("line_total_usd") @db.Decimal(30, 2)
   /// Cost is frozen at sale time; null remains an explicit unknown for legacy
   /// orders and variants without a recorded cost.
   unitCostSnapshot       Decimal?  @map("unit_cost_snapshot") @db.Decimal(12, 2)
@@ -1639,11 +1686,21 @@ model Payment {
   status String @db.VarChar(20)
 
   /// Server-derived from `orders.total_amount` at the moment the attempt was made.
-  /// Never from a request body.
-  amount Decimal @db.Decimal(12, 2)
+  /// Never from a request body. This is the canonical transaction-currency amount.
+  amount Decimal @db.Decimal(30, 2)
 
   /// Server-derived from `orders.currency`, `CHAR(3)` like the order's.
   currency String @db.Char(3)
+
+  /// USD is the permanent base currency for the audit snapshot below.
+  baseCurrency     String    @default("USD") @map("base_currency") @db.Char(3)
+  /// USD-base amount copied from the order. NULL only for legacy KHR rows with unknown historical FX.
+  amountUsd        Decimal?  @map("amount_usd") @db.Decimal(30, 2)
+  /// Immutable FX snapshot copied from the order. NULL for USD rows and legacy unknown-FX KHR rows.
+  fxRateUsdToKhr   Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  /// FX provenance/classification (LEGACY_USD_RATE_UNKNOWN, USD_BASE_NO_CONVERSION, LEGACY_KHR_FX_UNKNOWN, MANUAL_ADMIN_RATE).
+  fxRateSource     String    @map("fx_rate_source") @db.VarChar(30)
 
   /// How the customer paid, as reported by the provider (`ABA Pay`, `KHQR`, …).
   /// Nullable because it is only known once a provider confirms the transaction.
@@ -1710,15 +1767,24 @@ model Payment {
 /// actually received must remain a fact even if the order is later adjusted. Delete
 /// behaviour is `RESTRICT` throughout, because this row is financial evidence.
 model CodCollection {
-  id            String   @id @default(uuid()) @db.Uuid
-  orderId       String   @unique @map("order_id") @db.Uuid
-  paymentId     String?  @unique @map("payment_id") @db.Uuid
-  collectedById String   @map("collected_by_id") @db.Uuid
-  amount        Decimal  @db.Decimal(12, 2)
-  currency      String   @default("USD") @db.Char(3)
-  collectedAt   DateTime @default(now()) @map("collected_at") @db.Timestamptz
-  notes         String?  @db.Text
-  receiptProof  Json?    @map("receipt_proof") @db.JsonB
+  id               String    @id @default(uuid()) @db.Uuid
+  orderId          String    @unique @map("order_id") @db.Uuid
+  paymentId        String?   @unique @map("payment_id") @db.Uuid
+  collectedById    String    @map("collected_by_id") @db.Uuid
+  amount           Decimal   @db.Decimal(30, 2)
+  currency         String    @default("USD") @db.Char(3)
+  /// USD is the permanent base currency for the audit snapshot below.
+  baseCurrency     String    @default("USD") @map("base_currency") @db.Char(3)
+  /// USD-base amount copied from the order. NULL only for legacy KHR rows with unknown historical FX.
+  amountUsd        Decimal?  @map("amount_usd") @db.Decimal(30, 2)
+  /// Immutable FX snapshot copied from the order. NULL for USD rows and legacy unknown-FX KHR rows.
+  fxRateUsdToKhr   Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  /// FX provenance/classification (LEGACY_USD_RATE_UNKNOWN, USD_BASE_NO_CONVERSION, LEGACY_KHR_FX_UNKNOWN, MANUAL_ADMIN_RATE).
+  fxRateSource     String    @map("fx_rate_source") @db.VarChar(30)
+  collectedAt      DateTime  @default(now()) @map("collected_at") @db.Timestamptz
+  notes            String?   @db.Text
+  receiptProof     Json?     @map("receipt_proof") @db.JsonB
 
   order       Order    @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -1918,22 +1984,34 @@ model Promotion {
 /// promotion cannot be deleted while a usage references it. That is consistent
 /// with the existing treatment of orders, payments and COD collections.
 model PromotionUsage {
-  id             String   @id @default(uuid()) @db.Uuid
-  promotionId    String   @map("promotion_id") @db.Uuid
-  orderId        String   @map("order_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
+  id                String    @id @default(uuid()) @db.Uuid
+  promotionId       String    @map("promotion_id") @db.Uuid
+  orderId           String    @map("order_id") @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
   /// The coupon code at the time of use; null for an automatic promotion.
-  codeSnapshot   String?  @map("code_snapshot") @db.VarChar(50)
-  nameSnapshot   String   @map("name_snapshot") @db.VarChar(120)
+  codeSnapshot      String?   @map("code_snapshot") @db.VarChar(50)
+  nameSnapshot      String    @map("name_snapshot") @db.VarChar(120)
   /// The discount type at the time of use.
-  discountType   String   @map("discount_type") @db.VarChar(20)
-  percentOff     Decimal? @map("percent_off") @db.Decimal(5, 2)
-  amountOff      Decimal? @map("amount_off") @db.Decimal(12, 2)
+  discountType      String    @map("discount_type") @db.VarChar(20)
+  percentOff        Decimal?  @map("percent_off") @db.Decimal(5, 2)
+  amountOff         Decimal?  @map("amount_off") @db.Decimal(12, 2)
+  /// Transaction currency of the order that consumed this promotion. The two
+  /// canonical amounts below are in this currency.
+  currency          String    @default("USD") @db.Char(3)
+  /// USD is the permanent base currency for the two snapshot amounts below.
+  baseCurrency      String    @default("USD") @map("base_currency") @db.Char(3)
   /// The amount actually deducted from this order's total.
-  discountAmount Decimal  @map("discount_amount") @db.Decimal(12, 2)
+  discountAmount    Decimal   @map("discount_amount") @db.Decimal(30, 2)
   /// The product subtotal the discount was evaluated against.
-  subtotalAtUse  Decimal  @map("subtotal_at_use") @db.Decimal(12, 2)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  subtotalAtUse     Decimal   @map("subtotal_at_use") @db.Decimal(30, 2)
+  /// Immutable FX snapshot copied from the order. NULL only for legacy records.
+  fxRateUsdToKhr    Decimal?  @map("fx_rate_usd_to_khr") @db.Decimal(10, 4)
+  fxRateCapturedAt  DateTime? @map("fx_rate_captured_at") @db.Timestamptz
+  fxRateSource      String    @map("fx_rate_source") @db.VarChar(30)
+  /// USD-base mirrors of the canonical amounts, copied from the quote/order.
+  discountAmountUsd Decimal   @map("discount_amount_usd") @db.Decimal(30, 2)
+  subtotalAtUseUsd  Decimal   @map("subtotal_at_use_usd") @db.Decimal(30, 2)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   order     Order     @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -1976,4 +2054,30 @@ model NextDrop {
 
   @@index([isPublished])
   @@map("next_drops")
+}
+
+/// Singleton row for storefront/admin-managed store identity and contact settings.
+///
+/// There is exactly one logical settings record (`id = "default"`). The service
+/// creates it on first read and rejects any attempt to operate on another row.
+/// Currency is an ISO 4217 code (e.g. USD), never a display symbol.
+model StoreSetting {
+  id                String   @id @default("default") @db.VarChar(32)
+  storeName         String   @default("LOMOR") @map("store_name") @db.VarChar(120)
+  storeLogoUrl      String?  @map("store_logo_url") @db.VarChar(2048)
+  storeLogoPublicId String?  @map("store_logo_public_id") @db.VarChar(255)
+  description       String?  @db.VarChar(1000)
+  contactEmail      String?  @map("contact_email") @db.VarChar(255)
+  phoneNumber       String?  @map("phone_number") @db.VarChar(30)
+  address           Json?    @db.JsonB
+  /// Storefront display currency. Base currency remains USD (product prices are stored in USD).
+  currency          String   @default("USD") @db.Char(3)
+  /// Manual exchange rate: 1 USD = usdToKhrRate KHR. Admin input remains limited
+  /// to 2 decimal places; the wider snapshot column preserves it exactly.
+  usdToKhrRate      Decimal  @default(4100.0000) @map("usd_to_khr_rate") @db.Decimal(10, 4)
+  socialLinks       Json?    @map("social_links") @db.JsonB
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("store_settings")
 }

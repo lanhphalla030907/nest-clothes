@@ -444,7 +444,8 @@ export const ModelName = {
   CodReconciliationRunItem: 'CodReconciliationRunItem',
   Promotion: 'Promotion',
   PromotionUsage: 'PromotionUsage',
-  NextDrop: 'NextDrop'
+  NextDrop: 'NextDrop',
+  StoreSetting: 'StoreSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRoleChange" | "notification" | "telegramOrderAlert" | "pushSubscription" | "pushDeliveryJob" | "feedback" | "userIdentity" | "passwordResetToken" | "emailVerificationToken" | "refreshSession" | "refreshRotationResult" | "refreshOperationTombstone" | "category" | "poster" | "collection" | "collectionProduct" | "product" | "productImage" | "productVariant" | "variantCostHistory" | "productOption" | "productOptionValue" | "variantOptionValue" | "variantOption" | "productAttribute" | "inventory" | "inventoryMovement" | "cart" | "cartItem" | "wishlist" | "wishlistItem" | "address" | "administrativeLocation" | "shippingProvider" | "codArea" | "order" | "deliveryAssignment" | "posSaleIdempotency" | "checkoutQuote" | "orderItem" | "payment" | "codCollection" | "codReconciliationRun" | "codReconciliationRunItem" | "promotion" | "promotionUsage" | "nextDrop"
+    modelProps: "user" | "userRoleChange" | "notification" | "telegramOrderAlert" | "pushSubscription" | "pushDeliveryJob" | "feedback" | "userIdentity" | "passwordResetToken" | "emailVerificationToken" | "refreshSession" | "refreshRotationResult" | "refreshOperationTombstone" | "category" | "poster" | "collection" | "collectionProduct" | "product" | "productImage" | "productVariant" | "variantCostHistory" | "productOption" | "productOptionValue" | "variantOptionValue" | "variantOption" | "productAttribute" | "inventory" | "inventoryMovement" | "cart" | "cartItem" | "wishlist" | "wishlistItem" | "address" | "administrativeLocation" | "shippingProvider" | "codArea" | "order" | "deliveryAssignment" | "posSaleIdempotency" | "checkoutQuote" | "orderItem" | "payment" | "codCollection" | "codReconciliationRun" | "codReconciliationRunItem" | "promotion" | "promotionUsage" | "nextDrop" | "storeSetting"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4016,6 +4017,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StoreSetting: {
+      payload: Prisma.$StoreSettingPayload<ExtArgs>
+      fields: Prisma.StoreSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StoreSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StoreSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.StoreSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StoreSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        findMany: {
+          args: Prisma.StoreSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>[]
+        }
+        create: {
+          args: Prisma.StoreSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        createMany: {
+          args: Prisma.StoreSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StoreSettingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>[]
+        }
+        delete: {
+          args: Prisma.StoreSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        update: {
+          args: Prisma.StoreSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.StoreSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StoreSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StoreSettingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>[]
+        }
+        upsert: {
+          args: Prisma.StoreSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoreSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.StoreSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStoreSetting>
+        }
+        groupBy: {
+          args: Prisma.StoreSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoreSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StoreSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoreSettingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4068,6 +4143,7 @@ export const UserScalarFieldEnum = {
   requiresEmailVerification: 'requiresEmailVerification',
   lastLoginAt: 'lastLoginAt',
   passwordChangedAt: 'passwordChangedAt',
+  preferredCurrency: 'preferredCurrency',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4589,6 +4665,14 @@ export const OrderScalarFieldEnum = {
   couponCode: 'couponCode',
   totalAmount: 'totalAmount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  subtotalUsd: 'subtotalUsd',
+  shippingFeeUsd: 'shippingFeeUsd',
+  discountAmountUsd: 'discountAmountUsd',
+  totalAmountUsd: 'totalAmountUsd',
   paymentMethod: 'paymentMethod',
   shippingProviderId: 'shippingProviderId',
   shippingProviderCode: 'shippingProviderCode',
@@ -4664,6 +4748,14 @@ export const CheckoutQuoteScalarFieldEnum = {
   appliedPromotions: 'appliedPromotions',
   totalAmount: 'totalAmount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  subtotalUsd: 'subtotalUsd',
+  shippingFeeUsd: 'shippingFeeUsd',
+  discountAmountUsd: 'discountAmountUsd',
+  totalAmountUsd: 'totalAmountUsd',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
   idempotencyKey: 'idempotencyKey',
@@ -4685,6 +4777,13 @@ export const OrderItemScalarFieldEnum = {
   unitPrice: 'unitPrice',
   quantity: 'quantity',
   lineTotal: 'lineTotal',
+  currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  unitPriceUsd: 'unitPriceUsd',
+  lineTotalUsd: 'lineTotalUsd',
   unitCostSnapshot: 'unitCostSnapshot',
   costCurrency: 'costCurrency',
   costSource: 'costSource',
@@ -4703,6 +4802,11 @@ export const PaymentScalarFieldEnum = {
   status: 'status',
   amount: 'amount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  amountUsd: 'amountUsd',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
   paymentMethod: 'paymentMethod',
   providerReference: 'providerReference',
   paidAt: 'paidAt',
@@ -4721,6 +4825,11 @@ export const CodCollectionScalarFieldEnum = {
   collectedById: 'collectedById',
   amount: 'amount',
   currency: 'currency',
+  baseCurrency: 'baseCurrency',
+  amountUsd: 'amountUsd',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
   collectedAt: 'collectedAt',
   notes: 'notes',
   receiptProof: 'receiptProof'
@@ -4815,8 +4924,15 @@ export const PromotionUsageScalarFieldEnum = {
   discountType: 'discountType',
   percentOff: 'percentOff',
   amountOff: 'amountOff',
+  currency: 'currency',
+  baseCurrency: 'baseCurrency',
   discountAmount: 'discountAmount',
   subtotalAtUse: 'subtotalAtUse',
+  fxRateUsdToKhr: 'fxRateUsdToKhr',
+  fxRateCapturedAt: 'fxRateCapturedAt',
+  fxRateSource: 'fxRateSource',
+  discountAmountUsd: 'discountAmountUsd',
+  subtotalAtUseUsd: 'subtotalAtUseUsd',
   createdAt: 'createdAt'
 } as const
 
@@ -4837,6 +4953,25 @@ export const NextDropScalarFieldEnum = {
 } as const
 
 export type NextDropScalarFieldEnum = (typeof NextDropScalarFieldEnum)[keyof typeof NextDropScalarFieldEnum]
+
+
+export const StoreSettingScalarFieldEnum = {
+  id: 'id',
+  storeName: 'storeName',
+  storeLogoUrl: 'storeLogoUrl',
+  storeLogoPublicId: 'storeLogoPublicId',
+  description: 'description',
+  contactEmail: 'contactEmail',
+  phoneNumber: 'phoneNumber',
+  address: 'address',
+  currency: 'currency',
+  usdToKhrRate: 'usdToKhrRate',
+  socialLinks: 'socialLinks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoreSettingScalarFieldEnum = (typeof StoreSettingScalarFieldEnum)[keyof typeof StoreSettingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5294,6 +5429,7 @@ export type GlobalOmitConfig = {
   promotion?: Prisma.PromotionOmit
   promotionUsage?: Prisma.PromotionUsageOmit
   nextDrop?: Prisma.NextDropOmit
+  storeSetting?: Prisma.StoreSettingOmit
 }
 
 /* Types for Logging */

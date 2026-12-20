@@ -8,6 +8,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { OrderWithItems } from '../orders/repositories/order.repository.js';
 import type { Payment, PaymentQrPayload } from './repositories/payment.repository.js';
 import { PaymentsService } from './payments.service.js';
+import { formatPaywayAmount } from './payway/payway-hash.js';
 import type { PaywayService } from './payway/payway.service.js';
 import type { PaywayTransactionCheck } from './payway/payway.types.js';
 import type { TransactionIdGenerator } from './payment-transaction-id.generator.js';
@@ -139,6 +140,7 @@ describe('PaymentsService', () => {
     generateQr: ReturnType<typeof vi.fn>;
     checkTransaction: ReturnType<typeof vi.fn>;
     isCollected: ReturnType<typeof vi.fn>;
+    assertCurrencyChargeable: ReturnType<typeof vi.fn>;
   };
   let transactionIds: { build: ReturnType<typeof vi.fn> };
   let service: PaymentsService;
@@ -169,6 +171,7 @@ describe('PaymentsService', () => {
       }),
       checkTransaction: vi.fn().mockResolvedValue(collected()),
       isCollected: vi.fn().mockReturnValue(true),
+      assertCurrencyChargeable: vi.fn(),
     };
     transactionIds = { build: vi.fn().mockReturnValue(TRANSACTION_ID) };
 
@@ -206,6 +209,12 @@ describe('PaymentsService', () => {
         status: 'PENDING',
         amount: '129.00',
         currency: 'USD',
+        // Immutable USD-base snapshot: the canonical amount is mirrored, with no FX.
+        baseCurrency: 'USD',
+        amountUsd: '129.00',
+        fxRateUsdToKhr: null,
+        fxRateCapturedAt: null,
+        fxRateSource: 'USD_BASE_NO_CONVERSION',
       });
       // `expiresAt` is derived from the clock, so it is asserted as an instant rather
       // than as a literal; `qrPayload` itself is a fixed fixture used by the return-value
@@ -216,6 +225,27 @@ describe('PaymentsService', () => {
       });
       expect(response.status).toBe('PENDING');
       expect(response.qrString).toBe(qrPayload.qrString);
+    });
+
+    it('mirrors a non-round canonical USD total into the snapshot without FX', async () => {
+      orders.findById.mockResolvedValue(
+        orderRow({ totalAmount: new Prisma.Decimal('257.50') }),
+      );
+
+      await service.createPayment(USER_ID, ORDER_ID);
+
+      const snapshot = payments.createPending.mock.calls[0]![0];
+      expect(snapshot).toMatchObject({
+        amount: '257.50',
+        currency: 'USD',
+        baseCurrency: 'USD',
+        amountUsd: '257.50',
+        fxRateUsdToKhr: null,
+        fxRateCapturedAt: null,
+        fxRateSource: 'USD_BASE_NO_CONVERSION',
+      });
+      // No legacy/unknown-FX classification may leak from a write path.
+      expect(JSON.stringify(snapshot)).not.toContain('LEGACY_');
     });
 
     it('derives the amount from the order total, formatted for PayWay', async () => {
@@ -230,17 +260,88 @@ describe('PaymentsService', () => {
       });
     });
 
-    it('renders KHR with no decimals', async () => {
+    it('renders KHR with no decimals', () => {
+      // Formatting is a PayWay wire concern, independent of Payment snapshots: the
+      // whole-riel rendering stays supported even though KHR snapshot creation is
+      // refused below until a known-FX snapshot path exists.
+      expect(formatPaywayAmount(new Prisma.Decimal('45000'), 'KHR')).toBe('45000');
+      expect(formatPaywayAmount('45000.00', 'KHR')).toBe('45000');
+    });
+
+    it('creates a KHR attempt from the original order snapshot (no current FX recalculation)', async () => {
       orders.findById.mockResolvedValue(
-        orderRow({ currency: 'KHR', totalAmount: new Prisma.Decimal('45000') }),
+        orderRow({
+          currency: 'KHR',
+          totalAmount: new Prisma.Decimal('45000'),
+          baseCurrency: 'USD',
+          totalAmountUsd: new Prisma.Decimal('10.98'),
+          fxRateUsdToKhr: new Prisma.Decimal('4100.0000'),
+          fxRateCapturedAt: new Date('2026-01-02T00:00:00.000Z'),
+          fxRateSource: 'MANUAL_ADMIN_RATE',
+        }),
       );
 
       await service.createPayment(USER_ID, ORDER_ID);
 
-      expect(payway.generateQr.mock.calls[0]![0]).toMatchObject({
-        amount: '45000',
-        currency: 'KHR',
+      expect(payway.assertCurrencyChargeable).toHaveBeenCalledWith('KHR');
+      expect(payments.createPending).toHaveBeenCalledWith(
+        expect.objectContaining({
+          amount: '45000',
+          currency: 'KHR',
+          baseCurrency: 'USD',
+          amountUsd: '10.98',
+          fxRateUsdToKhr: '4100.0000',
+          fxRateCapturedAt: new Date('2026-01-02T00:00:00.000Z'),
+          fxRateSource: 'MANUAL_ADMIN_RATE',
+        }),
+      );
+      expect(payway.generateQr).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: '45000', currency: 'KHR' }),
+      );
+    });
+
+    it('rejects KHR PayWay when merchant capability guard blocks it (default disabled)', async () => {
+      orders.findById.mockResolvedValue(
+        orderRow({
+          currency: 'KHR',
+          totalAmount: new Prisma.Decimal('45000'),
+          baseCurrency: 'USD',
+          totalAmountUsd: new Prisma.Decimal('10.98'),
+          fxRateUsdToKhr: new Prisma.Decimal('4100.0000'),
+          fxRateCapturedAt: new Date('2026-01-02T00:00:00.000Z'),
+          fxRateSource: 'MANUAL_ADMIN_RATE',
+        }),
+      );
+      payway.assertCurrencyChargeable.mockImplementation(() => {
+        throw new UnprocessableEntityException(
+          'KHR PayWay payments are not enabled for this merchant account',
+        );
       });
+
+      await expect(service.createPayment(USER_ID, ORDER_ID)).rejects.toBeInstanceOf(
+        UnprocessableEntityException,
+      );
+      expect(payments.createPending).not.toHaveBeenCalled();
+      expect(payway.generateQr).not.toHaveBeenCalled();
+    });
+
+    it('rejects a KHR order missing original FX snapshot (no current-rate fallback)', async () => {
+      orders.findById.mockResolvedValue(
+        orderRow({
+          currency: 'KHR',
+          totalAmount: new Prisma.Decimal('45000'),
+          baseCurrency: 'USD',
+          totalAmountUsd: null,
+          fxRateUsdToKhr: null,
+          fxRateCapturedAt: null,
+          fxRateSource: null,
+        }),
+      );
+
+      await expect(service.createPayment(USER_ID, ORDER_ID)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(payments.createPending).not.toHaveBeenCalled();
     });
 
     it('normalises the currency to upper case, which is what PayWay compares', async () => {

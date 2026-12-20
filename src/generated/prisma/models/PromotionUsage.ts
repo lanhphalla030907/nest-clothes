@@ -66,6 +66,9 @@ export type PromotionUsageAvgAggregateOutputType = {
   amountOff: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   subtotalAtUse: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  subtotalAtUseUsd: runtime.Decimal | null
 }
 
 export type PromotionUsageSumAggregateOutputType = {
@@ -73,6 +76,9 @@ export type PromotionUsageSumAggregateOutputType = {
   amountOff: runtime.Decimal | null
   discountAmount: runtime.Decimal | null
   subtotalAtUse: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  discountAmountUsd: runtime.Decimal | null
+  subtotalAtUseUsd: runtime.Decimal | null
 }
 
 export type PromotionUsageMinAggregateOutputType = {
@@ -85,8 +91,15 @@ export type PromotionUsageMinAggregateOutputType = {
   discountType: string | null
   percentOff: runtime.Decimal | null
   amountOff: runtime.Decimal | null
+  currency: string | null
+  baseCurrency: string | null
   discountAmount: runtime.Decimal | null
   subtotalAtUse: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  discountAmountUsd: runtime.Decimal | null
+  subtotalAtUseUsd: runtime.Decimal | null
   createdAt: Date | null
 }
 
@@ -100,8 +113,15 @@ export type PromotionUsageMaxAggregateOutputType = {
   discountType: string | null
   percentOff: runtime.Decimal | null
   amountOff: runtime.Decimal | null
+  currency: string | null
+  baseCurrency: string | null
   discountAmount: runtime.Decimal | null
   subtotalAtUse: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  discountAmountUsd: runtime.Decimal | null
+  subtotalAtUseUsd: runtime.Decimal | null
   createdAt: Date | null
 }
 
@@ -115,8 +135,15 @@ export type PromotionUsageCountAggregateOutputType = {
   discountType: number
   percentOff: number
   amountOff: number
+  currency: number
+  baseCurrency: number
   discountAmount: number
   subtotalAtUse: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
+  discountAmountUsd: number
+  subtotalAtUseUsd: number
   createdAt: number
   _all: number
 }
@@ -127,6 +154,9 @@ export type PromotionUsageAvgAggregateInputType = {
   amountOff?: true
   discountAmount?: true
   subtotalAtUse?: true
+  fxRateUsdToKhr?: true
+  discountAmountUsd?: true
+  subtotalAtUseUsd?: true
 }
 
 export type PromotionUsageSumAggregateInputType = {
@@ -134,6 +164,9 @@ export type PromotionUsageSumAggregateInputType = {
   amountOff?: true
   discountAmount?: true
   subtotalAtUse?: true
+  fxRateUsdToKhr?: true
+  discountAmountUsd?: true
+  subtotalAtUseUsd?: true
 }
 
 export type PromotionUsageMinAggregateInputType = {
@@ -146,8 +179,15 @@ export type PromotionUsageMinAggregateInputType = {
   discountType?: true
   percentOff?: true
   amountOff?: true
+  currency?: true
+  baseCurrency?: true
   discountAmount?: true
   subtotalAtUse?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  discountAmountUsd?: true
+  subtotalAtUseUsd?: true
   createdAt?: true
 }
 
@@ -161,8 +201,15 @@ export type PromotionUsageMaxAggregateInputType = {
   discountType?: true
   percentOff?: true
   amountOff?: true
+  currency?: true
+  baseCurrency?: true
   discountAmount?: true
   subtotalAtUse?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  discountAmountUsd?: true
+  subtotalAtUseUsd?: true
   createdAt?: true
 }
 
@@ -176,8 +223,15 @@ export type PromotionUsageCountAggregateInputType = {
   discountType?: true
   percentOff?: true
   amountOff?: true
+  currency?: true
+  baseCurrency?: true
   discountAmount?: true
   subtotalAtUse?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  discountAmountUsd?: true
+  subtotalAtUseUsd?: true
   createdAt?: true
   _all?: true
 }
@@ -278,8 +332,15 @@ export type PromotionUsageGroupByOutputType = {
   discountType: string
   percentOff: runtime.Decimal | null
   amountOff: runtime.Decimal | null
+  currency: string
+  baseCurrency: string
   discountAmount: runtime.Decimal
   subtotalAtUse: runtime.Decimal
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal
+  subtotalAtUseUsd: runtime.Decimal
   createdAt: Date
   _count: PromotionUsageCountAggregateOutputType | null
   _avg: PromotionUsageAvgAggregateOutputType | null
@@ -316,8 +377,15 @@ export type PromotionUsageWhereInput = {
   discountType?: Prisma.StringFilter<"PromotionUsage"> | string
   percentOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFilter<"PromotionUsage"> | string
+  baseCurrency?: Prisma.StringFilter<"PromotionUsage"> | string
   discountAmount?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"PromotionUsage"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"PromotionUsage"> | string
+  discountAmountUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"PromotionUsage"> | Date | string
   promotion?: Prisma.XOR<Prisma.PromotionScalarRelationFilter, Prisma.PromotionWhereInput>
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
@@ -334,8 +402,15 @@ export type PromotionUsageOrderByWithRelationInput = {
   discountType?: Prisma.SortOrder
   percentOff?: Prisma.SortOrderInput | Prisma.SortOrder
   amountOff?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   promotion?: Prisma.PromotionOrderByWithRelationInput
   order?: Prisma.OrderOrderByWithRelationInput
@@ -356,8 +431,15 @@ export type PromotionUsageWhereUniqueInput = Prisma.AtLeast<{
   discountType?: Prisma.StringFilter<"PromotionUsage"> | string
   percentOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFilter<"PromotionUsage"> | string
+  baseCurrency?: Prisma.StringFilter<"PromotionUsage"> | string
   discountAmount?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"PromotionUsage"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"PromotionUsage"> | string
+  discountAmountUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"PromotionUsage"> | Date | string
   promotion?: Prisma.XOR<Prisma.PromotionScalarRelationFilter, Prisma.PromotionWhereInput>
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
@@ -374,8 +456,15 @@ export type PromotionUsageOrderByWithAggregationInput = {
   discountType?: Prisma.SortOrder
   percentOff?: Prisma.SortOrderInput | Prisma.SortOrder
   amountOff?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PromotionUsageCountOrderByAggregateInput
   _avg?: Prisma.PromotionUsageAvgOrderByAggregateInput
@@ -397,8 +486,15 @@ export type PromotionUsageScalarWhereWithAggregatesInput = {
   discountType?: Prisma.StringWithAggregatesFilter<"PromotionUsage"> | string
   percentOff?: Prisma.DecimalNullableWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.DecimalNullableWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringWithAggregatesFilter<"PromotionUsage"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"PromotionUsage"> | string
   discountAmount?: Prisma.DecimalWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PromotionUsage"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"PromotionUsage"> | string
+  discountAmountUsd?: Prisma.DecimalWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalWithAggregatesFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PromotionUsage"> | Date | string
 }
 
@@ -409,8 +505,15 @@ export type PromotionUsageCreateInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   promotion: Prisma.PromotionCreateNestedOneWithoutUsagesInput
   order: Prisma.OrderCreateNestedOneWithoutPromotionUsagesInput
@@ -427,8 +530,15 @@ export type PromotionUsageUncheckedCreateInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -439,8 +549,15 @@ export type PromotionUsageUpdateInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   promotion?: Prisma.PromotionUpdateOneRequiredWithoutUsagesNestedInput
   order?: Prisma.OrderUpdateOneRequiredWithoutPromotionUsagesNestedInput
@@ -457,8 +574,15 @@ export type PromotionUsageUncheckedUpdateInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -472,8 +596,15 @@ export type PromotionUsageCreateManyInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -484,8 +615,15 @@ export type PromotionUsageUpdateManyMutationInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -499,8 +637,15 @@ export type PromotionUsageUncheckedUpdateManyInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -529,8 +674,15 @@ export type PromotionUsageCountOrderByAggregateInput = {
   discountType?: Prisma.SortOrder
   percentOff?: Prisma.SortOrder
   amountOff?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -539,6 +691,9 @@ export type PromotionUsageAvgOrderByAggregateInput = {
   amountOff?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
 }
 
 export type PromotionUsageMaxOrderByAggregateInput = {
@@ -551,8 +706,15 @@ export type PromotionUsageMaxOrderByAggregateInput = {
   discountType?: Prisma.SortOrder
   percentOff?: Prisma.SortOrder
   amountOff?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -566,8 +728,15 @@ export type PromotionUsageMinOrderByAggregateInput = {
   discountType?: Prisma.SortOrder
   percentOff?: Prisma.SortOrder
   amountOff?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -576,6 +745,9 @@ export type PromotionUsageSumOrderByAggregateInput = {
   amountOff?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   subtotalAtUse?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  discountAmountUsd?: Prisma.SortOrder
+  subtotalAtUseUsd?: Prisma.SortOrder
 }
 
 export type PromotionUsageCreateNestedManyWithoutUserInput = {
@@ -711,8 +883,15 @@ export type PromotionUsageCreateWithoutUserInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   promotion: Prisma.PromotionCreateNestedOneWithoutUsagesInput
   order: Prisma.OrderCreateNestedOneWithoutPromotionUsagesInput
@@ -727,8 +906,15 @@ export type PromotionUsageUncheckedCreateWithoutUserInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -771,8 +957,15 @@ export type PromotionUsageScalarWhereInput = {
   discountType?: Prisma.StringFilter<"PromotionUsage"> | string
   percentOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFilter<"PromotionUsage"> | string
+  baseCurrency?: Prisma.StringFilter<"PromotionUsage"> | string
   discountAmount?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"PromotionUsage"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"PromotionUsage"> | string
+  discountAmountUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFilter<"PromotionUsage"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"PromotionUsage"> | Date | string
 }
 
@@ -783,8 +976,15 @@ export type PromotionUsageCreateWithoutOrderInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   promotion: Prisma.PromotionCreateNestedOneWithoutUsagesInput
   user: Prisma.UserCreateNestedOneWithoutPromotionUsagesInput
@@ -799,8 +999,15 @@ export type PromotionUsageUncheckedCreateWithoutOrderInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -837,8 +1044,15 @@ export type PromotionUsageCreateWithoutPromotionInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutPromotionUsagesInput
   user: Prisma.UserCreateNestedOneWithoutPromotionUsagesInput
@@ -853,8 +1067,15 @@ export type PromotionUsageUncheckedCreateWithoutPromotionInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -893,8 +1114,15 @@ export type PromotionUsageCreateManyUserInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -905,8 +1133,15 @@ export type PromotionUsageUpdateWithoutUserInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   promotion?: Prisma.PromotionUpdateOneRequiredWithoutUsagesNestedInput
   order?: Prisma.OrderUpdateOneRequiredWithoutPromotionUsagesNestedInput
@@ -921,8 +1156,15 @@ export type PromotionUsageUncheckedUpdateWithoutUserInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -935,8 +1177,15 @@ export type PromotionUsageUncheckedUpdateManyWithoutUserInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -949,8 +1198,15 @@ export type PromotionUsageCreateManyOrderInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -961,8 +1217,15 @@ export type PromotionUsageUpdateWithoutOrderInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   promotion?: Prisma.PromotionUpdateOneRequiredWithoutUsagesNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutPromotionUsagesNestedInput
@@ -977,8 +1240,15 @@ export type PromotionUsageUncheckedUpdateWithoutOrderInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -991,8 +1261,15 @@ export type PromotionUsageUncheckedUpdateManyWithoutOrderInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1005,8 +1282,15 @@ export type PromotionUsageCreateManyPromotionInput = {
   discountType: string
   percentOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: string
+  baseCurrency?: string
   discountAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse: runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  discountAmountUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
 }
 
@@ -1017,8 +1301,15 @@ export type PromotionUsageUpdateWithoutPromotionInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutPromotionUsagesNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutPromotionUsagesNestedInput
@@ -1033,8 +1324,15 @@ export type PromotionUsageUncheckedUpdateWithoutPromotionInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1047,8 +1345,15 @@ export type PromotionUsageUncheckedUpdateManyWithoutPromotionInput = {
   discountType?: Prisma.StringFieldUpdateOperationsInput | string
   percentOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   amountOff?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   subtotalAtUse?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  discountAmountUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotalAtUseUsd?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1064,8 +1369,15 @@ export type PromotionUsageSelect<ExtArgs extends runtime.Types.Extensions.Intern
   discountType?: boolean
   percentOff?: boolean
   amountOff?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
   discountAmount?: boolean
   subtotalAtUse?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  discountAmountUsd?: boolean
+  subtotalAtUseUsd?: boolean
   createdAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1082,8 +1394,15 @@ export type PromotionUsageSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   discountType?: boolean
   percentOff?: boolean
   amountOff?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
   discountAmount?: boolean
   subtotalAtUse?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  discountAmountUsd?: boolean
+  subtotalAtUseUsd?: boolean
   createdAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1100,8 +1419,15 @@ export type PromotionUsageSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   discountType?: boolean
   percentOff?: boolean
   amountOff?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
   discountAmount?: boolean
   subtotalAtUse?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  discountAmountUsd?: boolean
+  subtotalAtUseUsd?: boolean
   createdAt?: boolean
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1118,12 +1444,19 @@ export type PromotionUsageSelectScalar = {
   discountType?: boolean
   percentOff?: boolean
   amountOff?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
   discountAmount?: boolean
   subtotalAtUse?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  discountAmountUsd?: boolean
+  subtotalAtUseUsd?: boolean
   createdAt?: boolean
 }
 
-export type PromotionUsageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "promotionId" | "orderId" | "userId" | "codeSnapshot" | "nameSnapshot" | "discountType" | "percentOff" | "amountOff" | "discountAmount" | "subtotalAtUse" | "createdAt", ExtArgs["result"]["promotionUsage"]>
+export type PromotionUsageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "promotionId" | "orderId" | "userId" | "codeSnapshot" | "nameSnapshot" | "discountType" | "percentOff" | "amountOff" | "currency" | "baseCurrency" | "discountAmount" | "subtotalAtUse" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "discountAmountUsd" | "subtotalAtUseUsd" | "createdAt", ExtArgs["result"]["promotionUsage"]>
 export type PromotionUsageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
@@ -1164,6 +1497,15 @@ export type $PromotionUsagePayload<ExtArgs extends runtime.Types.Extensions.Inte
     percentOff: runtime.Decimal | null
     amountOff: runtime.Decimal | null
     /**
+     * Transaction currency of the order that consumed this promotion. The two
+     * canonical amounts below are in this currency.
+     */
+    currency: string
+    /**
+     * USD is the permanent base currency for the two snapshot amounts below.
+     */
+    baseCurrency: string
+    /**
      * The amount actually deducted from this order's total.
      */
     discountAmount: runtime.Decimal
@@ -1171,6 +1513,17 @@ export type $PromotionUsagePayload<ExtArgs extends runtime.Types.Extensions.Inte
      * The product subtotal the discount was evaluated against.
      */
     subtotalAtUse: runtime.Decimal
+    /**
+     * Immutable FX snapshot copied from the order. NULL only for legacy records.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    fxRateSource: string
+    /**
+     * USD-base mirrors of the canonical amounts, copied from the quote/order.
+     */
+    discountAmountUsd: runtime.Decimal
+    subtotalAtUseUsd: runtime.Decimal
     createdAt: Date
   }, ExtArgs["result"]["promotionUsage"]>
   composites: {}
@@ -1607,8 +1960,15 @@ export interface PromotionUsageFieldRefs {
   readonly discountType: Prisma.FieldRef<"PromotionUsage", 'String'>
   readonly percentOff: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
   readonly amountOff: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
+  readonly currency: Prisma.FieldRef<"PromotionUsage", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"PromotionUsage", 'String'>
   readonly discountAmount: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
   readonly subtotalAtUse: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"PromotionUsage", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"PromotionUsage", 'String'>
+  readonly discountAmountUsd: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
+  readonly subtotalAtUseUsd: Prisma.FieldRef<"PromotionUsage", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"PromotionUsage", 'DateTime'>
 }
     

@@ -62,10 +62,14 @@ export type AggregatePayment = {
 
 export type PaymentAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
 }
 
 export type PaymentSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
 }
 
 export type PaymentMinAggregateOutputType = {
@@ -76,6 +80,11 @@ export type PaymentMinAggregateOutputType = {
   status: string | null
   amount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
   paymentMethod: string | null
   providerReference: string | null
   paidAt: Date | null
@@ -91,6 +100,11 @@ export type PaymentMaxAggregateOutputType = {
   status: string | null
   amount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
   paymentMethod: string | null
   providerReference: string | null
   paidAt: Date | null
@@ -106,6 +120,11 @@ export type PaymentCountAggregateOutputType = {
   status: number
   amount: number
   currency: number
+  baseCurrency: number
+  amountUsd: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
   paymentMethod: number
   providerReference: number
   paidAt: number
@@ -118,10 +137,14 @@ export type PaymentCountAggregateOutputType = {
 
 export type PaymentAvgAggregateInputType = {
   amount?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
 }
 
 export type PaymentSumAggregateInputType = {
   amount?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
 }
 
 export type PaymentMinAggregateInputType = {
@@ -132,6 +155,11 @@ export type PaymentMinAggregateInputType = {
   status?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   paymentMethod?: true
   providerReference?: true
   paidAt?: true
@@ -147,6 +175,11 @@ export type PaymentMaxAggregateInputType = {
   status?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   paymentMethod?: true
   providerReference?: true
   paidAt?: true
@@ -162,6 +195,11 @@ export type PaymentCountAggregateInputType = {
   status?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   paymentMethod?: true
   providerReference?: true
   paidAt?: true
@@ -265,6 +303,11 @@ export type PaymentGroupByOutputType = {
   status: string
   amount: runtime.Decimal
   currency: string
+  baseCurrency: string
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
   paymentMethod: string | null
   providerReference: string | null
   paidAt: Date | null
@@ -304,6 +347,11 @@ export type PaymentWhereInput = {
   status?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Payment"> | string
+  baseCurrency?: Prisma.StringFilter<"Payment"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerReference?: Prisma.StringNullableFilter<"Payment"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -322,6 +370,11 @@ export type PaymentOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   providerReference?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -343,6 +396,11 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Payment"> | string
+  baseCurrency?: Prisma.StringFilter<"Payment"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerReference?: Prisma.StringNullableFilter<"Payment"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -361,6 +419,11 @@ export type PaymentOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   providerReference?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -385,6 +448,11 @@ export type PaymentScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"Payment"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"Payment"> | string
+  amountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   providerReference?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
@@ -400,6 +468,11 @@ export type PaymentCreateInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -418,6 +491,11 @@ export type PaymentUncheckedCreateInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -434,6 +512,11 @@ export type PaymentUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -452,6 +535,11 @@ export type PaymentUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469,6 +557,11 @@ export type PaymentCreateManyInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -484,6 +577,11 @@ export type PaymentUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -500,6 +598,11 @@ export type PaymentUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -526,6 +629,11 @@ export type PaymentCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   providerReference?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -536,6 +644,8 @@ export type PaymentCountOrderByAggregateInput = {
 
 export type PaymentAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
 }
 
 export type PaymentMaxOrderByAggregateInput = {
@@ -546,6 +656,11 @@ export type PaymentMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   providerReference?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -561,6 +676,11 @@ export type PaymentMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   providerReference?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
@@ -570,6 +690,8 @@ export type PaymentMinOrderByAggregateInput = {
 
 export type PaymentSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
 }
 
 export type PaymentNullableScalarRelationFilter = {
@@ -642,6 +764,11 @@ export type PaymentCreateWithoutOrderInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -658,6 +785,11 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -704,6 +836,11 @@ export type PaymentScalarWhereInput = {
   status?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Payment"> | string
+  baseCurrency?: Prisma.StringFilter<"Payment"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"Payment"> | string
   paymentMethod?: Prisma.StringNullableFilter<"Payment"> | string | null
   providerReference?: Prisma.StringNullableFilter<"Payment"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -719,6 +856,11 @@ export type PaymentCreateWithoutCodCollectionInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -736,6 +878,11 @@ export type PaymentUncheckedCreateWithoutCodCollectionInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -767,6 +914,11 @@ export type PaymentUpdateWithoutCodCollectionInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -784,6 +936,11 @@ export type PaymentUncheckedUpdateWithoutCodCollectionInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -799,6 +956,11 @@ export type PaymentCreateManyOrderInput = {
   status: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   paymentMethod?: string | null
   providerReference?: string | null
   paidAt?: Date | string | null
@@ -814,6 +976,11 @@ export type PaymentUpdateWithoutOrderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -830,6 +997,11 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -846,6 +1018,11 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -864,6 +1041,11 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   paymentMethod?: boolean
   providerReference?: boolean
   paidAt?: boolean
@@ -882,6 +1064,11 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   paymentMethod?: boolean
   providerReference?: boolean
   paidAt?: boolean
@@ -899,6 +1086,11 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   paymentMethod?: boolean
   providerReference?: boolean
   paidAt?: boolean
@@ -916,6 +1108,11 @@ export type PaymentSelectScalar = {
   status?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   paymentMethod?: boolean
   providerReference?: boolean
   paidAt?: boolean
@@ -924,7 +1121,7 @@ export type PaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "provider" | "transactionId" | "status" | "amount" | "currency" | "paymentMethod" | "providerReference" | "paidAt" | "qrPayload" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "provider" | "transactionId" | "status" | "amount" | "currency" | "baseCurrency" | "amountUsd" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "paymentMethod" | "providerReference" | "paidAt" | "qrPayload" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   codCollection?: boolean | Prisma.Payment$codCollectionArgs<ExtArgs>
@@ -971,13 +1168,30 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     status: string
     /**
      * Server-derived from `orders.total_amount` at the moment the attempt was made.
-     * Never from a request body.
+     * Never from a request body. This is the canonical transaction-currency amount.
      */
     amount: runtime.Decimal
     /**
      * Server-derived from `orders.currency`, `CHAR(3)` like the order's.
      */
     currency: string
+    /**
+     * USD is the permanent base currency for the audit snapshot below.
+     */
+    baseCurrency: string
+    /**
+     * USD-base amount copied from the order. NULL only for legacy KHR rows with unknown historical FX.
+     */
+    amountUsd: runtime.Decimal | null
+    /**
+     * Immutable FX snapshot copied from the order. NULL for USD rows and legacy unknown-FX KHR rows.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    /**
+     * FX provenance/classification (LEGACY_USD_RATE_UNKNOWN, USD_BASE_NO_CONVERSION, LEGACY_KHR_FX_UNKNOWN, MANUAL_ADMIN_RATE).
+     */
+    fxRateSource: string
     /**
      * How the customer paid, as reported by the provider (`ABA Pay`, `KHQR`, …).
      * Nullable because it is only known once a provider confirms the transaction.
@@ -1444,6 +1658,11 @@ export interface PaymentFieldRefs {
   readonly status: Prisma.FieldRef<"Payment", 'String'>
   readonly amount: Prisma.FieldRef<"Payment", 'Decimal'>
   readonly currency: Prisma.FieldRef<"Payment", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"Payment", 'String'>
+  readonly amountUsd: Prisma.FieldRef<"Payment", 'Decimal'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"Payment", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"Payment", 'String'>
   readonly paymentMethod: Prisma.FieldRef<"Payment", 'String'>
   readonly providerReference: Prisma.FieldRef<"Payment", 'String'>
   readonly paidAt: Prisma.FieldRef<"Payment", 'DateTime'>

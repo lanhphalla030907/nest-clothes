@@ -1,13 +1,36 @@
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  Matches,
+  Validate,
+  ValidatorConstraint,
+  type ValidationArguments,
+  type ValidatorConstraintInterface,
+} from 'class-validator';
 import {
   FINANCE_CURRENCY_PATTERN,
   FINANCE_DATE_PATTERN,
 } from '../finance.constants.js';
 import {
   toCurrencyCode,
+  toOptionalBoolean,
   toOptionalTrimmed,
 } from './finance-query.transforms.js';
+
+@ValidatorConstraint({ name: 'allTimeRange', async: false })
+class AllTimeRangeConstraint implements ValidatorConstraintInterface {
+  validate(_: unknown, args: ValidationArguments): boolean {
+    const obj = args.object as FinanceDateRangeQueryDto;
+    if (obj.allTime !== true) return true;
+    return obj.from === undefined && obj.to === undefined;
+  }
+
+  defaultMessage(): string {
+    return 'from/to must not be provided when allTime is true';
+  }
+}
 
 /**
  * The date range and currency filter shared by every finance endpoint.
@@ -43,4 +66,15 @@ export class FinanceDateRangeQueryDto {
     message: 'currency must be a three-letter ISO 4217 code',
   })
   currency?: string;
+
+  /**
+   * When true, the reporting window starts at the earliest relevant recorded
+   * business activity and ends today (reporting timezone). The 366-day custom
+   * limit does not apply. `from`/`to` must be omitted when this is set.
+   */
+  @IsOptional()
+  @Transform(toOptionalBoolean)
+  @IsBoolean({ message: 'allTime must be a boolean' })
+  @Validate(AllTimeRangeConstraint)
+  allTime?: boolean;
 }

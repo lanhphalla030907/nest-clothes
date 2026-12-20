@@ -37,6 +37,7 @@ export type UserMinAggregateOutputType = {
   requiresEmailVerification: boolean | null
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
+  preferredCurrency: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type UserMaxAggregateOutputType = {
   requiresEmailVerification: boolean | null
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
+  preferredCurrency: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -71,6 +73,7 @@ export type UserCountAggregateOutputType = {
   requiresEmailVerification: number
   lastLoginAt: number
   passwordChangedAt: number
+  preferredCurrency: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -90,6 +93,7 @@ export type UserMinAggregateInputType = {
   requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
+  preferredCurrency?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -107,6 +111,7 @@ export type UserMaxAggregateInputType = {
   requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
+  preferredCurrency?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +129,7 @@ export type UserCountAggregateInputType = {
   requiresEmailVerification?: true
   lastLoginAt?: true
   passwordChangedAt?: true
+  preferredCurrency?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -214,6 +220,7 @@ export type UserGroupByOutputType = {
   requiresEmailVerification: boolean
   lastLoginAt: Date | null
   passwordChangedAt: Date | null
+  preferredCurrency: string | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -252,6 +259,7 @@ export type UserWhereInput = {
   requiresEmailVerification?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  preferredCurrency?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   addresses?: Prisma.AddressListRelationFilter
@@ -292,6 +300,7 @@ export type UserOrderByWithRelationInput = {
   requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  preferredCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   addresses?: Prisma.AddressOrderByRelationAggregateInput
@@ -335,6 +344,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   requiresEmailVerification?: Prisma.BoolFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  preferredCurrency?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   addresses?: Prisma.AddressListRelationFilter
@@ -375,6 +385,7 @@ export type UserOrderByWithAggregationInput = {
   requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  preferredCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -398,6 +409,7 @@ export type UserScalarWhereWithAggregatesInput = {
   requiresEmailVerification?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   passwordChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  preferredCurrency?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -415,6 +427,7 @@ export type UserCreateInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -455,6 +468,7 @@ export type UserUncheckedCreateInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -495,6 +509,7 @@ export type UserUpdateInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -535,6 +550,7 @@ export type UserUncheckedUpdateInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -575,6 +591,7 @@ export type UserCreateManyInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -592,6 +609,7 @@ export type UserUpdateManyMutationInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -609,6 +627,7 @@ export type UserUncheckedUpdateManyInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -626,6 +645,7 @@ export type UserCountOrderByAggregateInput = {
   requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
+  preferredCurrency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -643,6 +663,7 @@ export type UserMaxOrderByAggregateInput = {
   requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
+  preferredCurrency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -660,6 +681,7 @@ export type UserMinOrderByAggregateInput = {
   requiresEmailVerification?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   passwordChangedAt?: Prisma.SortOrder
+  preferredCurrency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1039,6 +1061,7 @@ export type UserCreateWithoutRoleChangesMadeInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1078,6 +1101,7 @@ export type UserUncheckedCreateWithoutRoleChangesMadeInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1122,6 +1146,7 @@ export type UserCreateWithoutRoleChangesReceivedInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1161,6 +1186,7 @@ export type UserUncheckedCreateWithoutRoleChangesReceivedInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1216,6 +1242,7 @@ export type UserUpdateWithoutRoleChangesMadeInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -1255,6 +1282,7 @@ export type UserUncheckedUpdateWithoutRoleChangesMadeInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -1305,6 +1333,7 @@ export type UserUpdateWithoutRoleChangesReceivedInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -1344,6 +1373,7 @@ export type UserUncheckedUpdateWithoutRoleChangesReceivedInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -1383,6 +1413,7 @@ export type UserCreateWithoutNotificationsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1422,6 +1453,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1477,6 +1509,7 @@ export type UserUpdateWithoutNotificationsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -1516,6 +1549,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -1555,6 +1589,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1594,6 +1629,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1649,6 +1685,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -1688,6 +1725,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -1727,6 +1765,7 @@ export type UserCreateWithoutFeedbackInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1766,6 +1805,7 @@ export type UserUncheckedCreateWithoutFeedbackInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1821,6 +1861,7 @@ export type UserUpdateWithoutFeedbackInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -1860,6 +1901,7 @@ export type UserUncheckedUpdateWithoutFeedbackInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -1899,6 +1941,7 @@ export type UserCreateWithoutIdentitiesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -1938,6 +1981,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -1993,6 +2037,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2032,6 +2077,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2071,6 +2117,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2110,6 +2157,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -2165,6 +2213,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2204,6 +2253,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2243,6 +2293,7 @@ export type UserCreateWithoutEmailVerificationTokensInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2282,6 +2333,7 @@ export type UserUncheckedCreateWithoutEmailVerificationTokensInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -2337,6 +2389,7 @@ export type UserUpdateWithoutEmailVerificationTokensInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2376,6 +2429,7 @@ export type UserUncheckedUpdateWithoutEmailVerificationTokensInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2415,6 +2469,7 @@ export type UserCreateWithoutRefreshSessionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2454,6 +2509,7 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -2509,6 +2565,7 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2548,6 +2605,7 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2587,6 +2645,7 @@ export type UserCreateWithoutRefreshRotationResultsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2626,6 +2685,7 @@ export type UserUncheckedCreateWithoutRefreshRotationResultsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -2681,6 +2741,7 @@ export type UserUpdateWithoutRefreshRotationResultsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2720,6 +2781,7 @@ export type UserUncheckedUpdateWithoutRefreshRotationResultsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2759,6 +2821,7 @@ export type UserCreateWithoutRefreshOperationTombstonesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2798,6 +2861,7 @@ export type UserUncheckedCreateWithoutRefreshOperationTombstonesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -2853,6 +2917,7 @@ export type UserUpdateWithoutRefreshOperationTombstonesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -2892,6 +2957,7 @@ export type UserUncheckedUpdateWithoutRefreshOperationTombstonesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -2931,6 +2997,7 @@ export type UserCreateWithoutVariantCostChangesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -2970,6 +3037,7 @@ export type UserUncheckedCreateWithoutVariantCostChangesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -3025,6 +3093,7 @@ export type UserUpdateWithoutVariantCostChangesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -3064,6 +3133,7 @@ export type UserUncheckedUpdateWithoutVariantCostChangesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -3103,6 +3173,7 @@ export type UserCreateWithoutInventoryMovementsCreatedInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -3142,6 +3213,7 @@ export type UserUncheckedCreateWithoutInventoryMovementsCreatedInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -3197,6 +3269,7 @@ export type UserUpdateWithoutInventoryMovementsCreatedInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -3236,6 +3309,7 @@ export type UserUncheckedUpdateWithoutInventoryMovementsCreatedInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -3275,6 +3349,7 @@ export type UserCreateWithoutCartInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -3314,6 +3389,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -3369,6 +3445,7 @@ export type UserUpdateWithoutCartInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -3408,6 +3485,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -3447,6 +3525,7 @@ export type UserCreateWithoutWishlistInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -3486,6 +3565,7 @@ export type UserUncheckedCreateWithoutWishlistInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -3541,6 +3621,7 @@ export type UserUpdateWithoutWishlistInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -3580,6 +3661,7 @@ export type UserUncheckedUpdateWithoutWishlistInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -3619,6 +3701,7 @@ export type UserCreateWithoutAddressesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
@@ -3658,6 +3741,7 @@ export type UserUncheckedCreateWithoutAddressesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
@@ -3713,6 +3797,7 @@ export type UserUpdateWithoutAddressesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
@@ -3752,6 +3837,7 @@ export type UserUncheckedUpdateWithoutAddressesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
@@ -3791,6 +3877,7 @@ export type UserCreateWithoutOrdersInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -3830,6 +3917,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -3885,6 +3973,7 @@ export type UserUpdateWithoutOrdersInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -3924,6 +4013,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -3963,6 +4053,7 @@ export type UserCreateWithoutDeliveryAssignmentsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4002,6 +4093,7 @@ export type UserUncheckedCreateWithoutDeliveryAssignmentsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4046,6 +4138,7 @@ export type UserCreateWithoutAssignmentsMadeInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4085,6 +4178,7 @@ export type UserUncheckedCreateWithoutAssignmentsMadeInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4140,6 +4234,7 @@ export type UserUpdateWithoutDeliveryAssignmentsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4179,6 +4274,7 @@ export type UserUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -4229,6 +4325,7 @@ export type UserUpdateWithoutAssignmentsMadeInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4268,6 +4365,7 @@ export type UserUncheckedUpdateWithoutAssignmentsMadeInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -4307,6 +4405,7 @@ export type UserCreateWithoutPosSaleIdempotenciesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4346,6 +4445,7 @@ export type UserUncheckedCreateWithoutPosSaleIdempotenciesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4401,6 +4501,7 @@ export type UserUpdateWithoutPosSaleIdempotenciesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4440,6 +4541,7 @@ export type UserUncheckedUpdateWithoutPosSaleIdempotenciesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -4479,6 +4581,7 @@ export type UserCreateWithoutCheckoutQuotesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4518,6 +4621,7 @@ export type UserUncheckedCreateWithoutCheckoutQuotesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4573,6 +4677,7 @@ export type UserUpdateWithoutCheckoutQuotesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4612,6 +4717,7 @@ export type UserUncheckedUpdateWithoutCheckoutQuotesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -4651,6 +4757,7 @@ export type UserCreateWithoutCodCollectionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4690,6 +4797,7 @@ export type UserUncheckedCreateWithoutCodCollectionsInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4745,6 +4853,7 @@ export type UserUpdateWithoutCodCollectionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4784,6 +4893,7 @@ export type UserUncheckedUpdateWithoutCodCollectionsInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -4823,6 +4933,7 @@ export type UserCreateWithoutPromotionUsagesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressCreateNestedManyWithoutUserInput
@@ -4862,6 +4973,7 @@ export type UserUncheckedCreateWithoutPromotionUsagesInput = {
   requiresEmailVerification?: boolean
   lastLoginAt?: Date | string | null
   passwordChangedAt?: Date | string | null
+  preferredCurrency?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   addresses?: Prisma.AddressUncheckedCreateNestedManyWithoutUserInput
@@ -4917,6 +5029,7 @@ export type UserUpdateWithoutPromotionUsagesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUpdateManyWithoutUserNestedInput
@@ -4956,6 +5069,7 @@ export type UserUncheckedUpdateWithoutPromotionUsagesInput = {
   requiresEmailVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addresses?: Prisma.AddressUncheckedUpdateManyWithoutUserNestedInput
@@ -5206,6 +5320,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
+  preferredCurrency?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   addresses?: boolean | Prisma.User$addressesArgs<ExtArgs>
@@ -5247,6 +5362,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
+  preferredCurrency?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -5264,6 +5380,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
+  preferredCurrency?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -5281,11 +5398,12 @@ export type UserSelectScalar = {
   requiresEmailVerification?: boolean
   lastLoginAt?: boolean
   passwordChangedAt?: boolean
+  preferredCurrency?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "passwordHash" | "phone" | "status" | "role" | "emailVerifiedAt" | "requiresEmailVerification" | "lastLoginAt" | "passwordChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "passwordHash" | "phone" | "status" | "role" | "emailVerifiedAt" | "requiresEmailVerification" | "lastLoginAt" | "passwordChangedAt" | "preferredCurrency" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   addresses?: boolean | Prisma.User$addressesArgs<ExtArgs>
   cart?: boolean | Prisma.User$cartArgs<ExtArgs>
@@ -5396,6 +5514,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Access tokens issued before this instant are refused by `JwtAuthGuard`.
      */
     passwordChangedAt: Date | null
+    /**
+     * Saved checkout/display currency preference for an authenticated customer.
+     * NULL means no saved preference; application validation restricts USD|KHR.
+     */
+    preferredCurrency: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -5856,6 +5979,7 @@ export interface UserFieldRefs {
   readonly requiresEmailVerification: Prisma.FieldRef<"User", 'Boolean'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly passwordChangedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly preferredCurrency: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }

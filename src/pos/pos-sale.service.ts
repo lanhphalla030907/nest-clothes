@@ -14,11 +14,17 @@ import { calculateLineTotal, calculateOrderTotal, sumLineTotals } from '../order
 import { OrderNumberGenerator } from '../orders/order-number.generator.js';
 import { OrderRepository } from '../orders/repositories/order.repository.js';
 import { CreatePosSaleDto, PosPaymentMethod, PosPaymentProvider } from './dto/create-pos-sale.dto.js';
+import { StoreSettingsService } from '../store-settings/store-settings.service.js';
+import {
+  convertLineUsdAmount,
+  priceUsdCheckoutAmounts,
+  USD_BASE_CURRENCY,
+  type CheckoutPricingSnapshot,
+} from '../common/utils/currency-money.js';
 
 const POS_ORDER_STATUS = 'DELIVERED';
 const POS_PAYMENT_PROVIDER = PosPaymentProvider.POS;
 const POS_QR_PAYMENT_PROVIDER = PosPaymentProvider.ABA;
-const POS_CURRENCY = 'USD';
 const POS_PAYMENT_STATUS = 'PAID';
 const POS_IDEMPOTENCY_PENDING = 'PENDING';
 const POS_IDEMPOTENCY_COMPLETED = 'COMPLETED';
@@ -98,6 +104,7 @@ export class PosSaleService {
     private readonly prisma: PrismaService,
     private readonly orderRepository: OrderRepository,
     private readonly orderNumberGenerator: OrderNumberGenerator,
+    private readonly storeSettingsService?: StoreSettingsService,
   ) {}
 
   async createSale(
@@ -132,30 +139,52 @@ export class PosSaleService {
           const subtotal = sumLineTotals(resolvedLines.map((line) => line.lineTotal));
           const shippingFee = new Prisma.Decimal(0);
           const discountAmount = new Prisma.Decimal(0);
-          const totalAmount = calculateOrderTotal(subtotal, shippingFee, discountAmount);
+          const totalUsd = calculateOrderTotal(subtotal, shippingFee, discountAmount);
           const now = new Date();
+          const pricing = await this.resolveSalePricing(dto, {
+            subtotalUsd: subtotal,
+            shippingFeeUsd: shippingFee,
+            discountAmountUsd: discountAmount,
+            totalUsd,
+          });
 
           // Validate any manual QR confirmation against the server-calculated
           // total before a single row is written. The cashier's amount is
           // evidence to compare, never the price of the sale.
           const resolvedPayment = this.resolvePayment(
             dto,
-            totalAmount,
-            POS_CURRENCY,
+            pricing.totalAmount,
+            pricing.currency,
             orderNumber,
             cashier,
             now,
           );
 
+          const subtotalAmount = pricing.subtotal.toFixed(2);
+          const shippingFeeAmount = pricing.shippingFee.toFixed(2);
+          const discountAmountValue = pricing.discountAmount.toFixed(2);
+          const totalAmountValue = pricing.totalAmount.toFixed(2);
+          const subtotalUsdAmount = pricing.subtotalUsd.toFixed(2);
+          const shippingFeeUsdAmount = pricing.shippingFeeUsd.toFixed(2);
+          const discountAmountUsdAmount = pricing.discountAmountUsd.toFixed(2);
+          const totalUsdAmount = pricing.totalAmountUsd.toFixed(2);
           const order = await tx.order.create({
             data: {
               orderNumber,
               status: POS_ORDER_STATUS,
-              subtotal: subtotal.toFixed(2),
-              shippingFee: shippingFee.toFixed(2),
-              discountAmount: discountAmount.toFixed(2),
-              totalAmount: totalAmount.toFixed(2),
-              currency: POS_CURRENCY,
+              subtotal: subtotalAmount,
+              shippingFee: shippingFeeAmount,
+              discountAmount: discountAmountValue,
+              totalAmount: totalAmountValue,
+              currency: pricing.currency,
+              baseCurrency: pricing.baseCurrency,
+              fxRateUsdToKhr: pricing.fxRateUsdToKhr,
+              fxRateCapturedAt: pricing.fxRateCapturedAt,
+              fxRateSource: pricing.fxRateSource,
+              subtotalUsd: subtotalUsdAmount,
+              shippingFeeUsd: shippingFeeUsdAmount,
+              discountAmountUsd: discountAmountUsdAmount,
+              totalAmountUsd: totalUsdAmount,
               paymentMethod: dto.paymentMethod,
               shippingProviderCode: 'POS',
               shippingProviderName: 'In-store pickup',
@@ -171,19 +200,32 @@ export class PosSaleService {
               shippingPostalCode: null,
               shippingCountryCode: 'KH',
               items: {
-                create: resolvedLines.map((line) => ({
-                  variantId: line.variantId,
-                  productName: line.productName,
-                  sku: line.sku,
-                  variantOptionsSnapshot: line.variantOptionsSnapshot,
-                  unitPrice: line.unitPrice.toFixed(2),
-                  quantity: line.quantity,
-                  lineTotal: line.lineTotal.toFixed(2),
-                  unitCostSnapshot: line.unitCostSnapshot?.toFixed(2) ?? null,
-                  costCurrency: line.costCurrency,
-                  costSource: line.costSource,
-                  costCapturedAt: line.costCapturedAt,
-                })),
+                create: resolvedLines.map((line) => {
+                  const unitPriceUsd = line.unitPrice.toFixed(2);
+                  const lineTotalUsd = line.lineTotal.toFixed(2);
+                  const unitPrice = convertLineUsdAmount(line.unitPrice, pricing).toFixed(2);
+                  const lineTotal = convertLineUsdAmount(line.lineTotal, pricing).toFixed(2);
+                  return {
+                    variantId: line.variantId,
+                    productName: line.productName,
+                    sku: line.sku,
+                    variantOptionsSnapshot: line.variantOptionsSnapshot,
+                    unitPrice,
+                    quantity: line.quantity,
+                    lineTotal,
+                    currency: pricing.currency,
+                    baseCurrency: pricing.baseCurrency,
+                    fxRateUsdToKhr: pricing.fxRateUsdToKhr,
+                    fxRateCapturedAt: pricing.fxRateCapturedAt,
+                    fxRateSource: pricing.fxRateSource,
+                    unitPriceUsd,
+                    lineTotalUsd,
+                    unitCostSnapshot: line.unitCostSnapshot?.toFixed(2) ?? null,
+                    costCurrency: line.costCurrency,
+                    costSource: line.costSource,
+                    costCapturedAt: line.costCapturedAt,
+                  };
+                }),
               },
             },
             include: { items: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
@@ -191,8 +233,7 @@ export class PosSaleService {
 
           const payment = await this.createPaidPayment(tx, {
             orderId: order.id,
-            amount: totalAmount,
-            currency: POS_CURRENCY,
+            pricing,
             method: dto.paymentMethod,
             provider: resolvedPayment.provider,
             providerReference: resolvedPayment.providerReference,
@@ -518,6 +559,7 @@ export class PosSaleService {
       paymentReference: trimmedReference ? trimmedReference : null,
       confirmedAmount: dto.confirmedAmount ?? null,
       confirmedCurrency: dto.confirmedCurrency?.toUpperCase() ?? null,
+      currency: (dto.currency ?? 'USD').toUpperCase(),
       note: dto.note?.trim() || null,
       items: [...dto.items]
         .map((i) => ({ variantId: i.variantId, quantity: i.quantity }))
@@ -699,8 +741,7 @@ export class PosSaleService {
     tx: Tx,
     args: {
       orderId: string;
-      amount: Prisma.Decimal;
-      currency: string;
+      pricing: CheckoutPricingSnapshot;
       method: PosPaymentMethod;
       provider: PosPaymentProvider;
       providerReference: string | null;
@@ -712,14 +753,21 @@ export class PosSaleService {
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       const transactionId = this.buildPosTransactionId();
       try {
+        const amount = args.pricing.totalAmount.toFixed(2);
+        const amountUsd = args.pricing.totalAmountUsd.toFixed(2);
         return await tx.payment.create({
           data: {
             orderId: args.orderId,
             provider: args.provider,
             transactionId,
             status: POS_PAYMENT_STATUS,
-            amount: args.amount.toFixed(2),
-            currency: args.currency,
+            amount,
+            currency: args.pricing.currency,
+            baseCurrency: args.pricing.baseCurrency,
+            amountUsd,
+            fxRateUsdToKhr: args.pricing.fxRateUsdToKhr,
+            fxRateCapturedAt: args.pricing.fxRateCapturedAt,
+            fxRateSource: args.pricing.fxRateSource,
             paymentMethod: args.method,
             providerReference: args.providerReference,
             paidAt: args.paidAt,
@@ -742,6 +790,53 @@ export class PosSaleService {
       }
     }
     throw new ConflictException('Could not allocate a unique payment transaction id. Please retry.');
+  }
+
+  private async resolveSalePricing(
+    dto: CreatePosSaleDto,
+    usdAmounts: {
+      subtotalUsd: Prisma.Decimal;
+      shippingFeeUsd: Prisma.Decimal;
+      discountAmountUsd: Prisma.Decimal;
+      totalUsd: Prisma.Decimal;
+    },
+  ): Promise<CheckoutPricingSnapshot> {
+    const currency = (dto.currency ?? 'USD') as 'USD' | 'KHR';
+    if (currency !== 'USD' && currency !== 'KHR') {
+      throw new BadRequestException('Currency must be one of: USD, KHR');
+    }
+
+    const pricing = priceUsdCheckoutAmounts(
+      {
+        subtotal: usdAmounts.subtotalUsd,
+        shippingFee: usdAmounts.shippingFeeUsd,
+        discountAmount: usdAmounts.discountAmountUsd,
+      },
+      currency,
+      currency === 'KHR'
+        ? {
+            rate: await this.requireStoreSettings().requireCheckoutUsdToKhrRate(),
+            capturedAt: new Date(),
+          }
+        : undefined,
+    );
+
+    // Guard: ensure total is consistent (sumLineTotals already used for USD; this keeps behavior explicit).
+    if (!pricing.totalAmountUsd.equals(usdAmounts.totalUsd.toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP))) {
+      // should not happen; keep server authoritative
+      throw new BadRequestException('POS total calculation mismatch.');
+    }
+
+    return pricing;
+  }
+
+  private requireStoreSettings(): StoreSettingsService {
+    if (!this.storeSettingsService) {
+      throw new BadRequestException(
+        'KHR checkout requires an admin-configured USD to KHR rate',
+      );
+    }
+    return this.storeSettingsService;
   }
 
   private buildPosTransactionId(date: Date = new Date()): string {

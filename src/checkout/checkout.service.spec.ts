@@ -22,6 +22,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { TelegramOrderAlertsService } from '../notifications/telegram/telegram-order-alerts.service.js';
 import { CheckoutService } from './checkout.service.js';
 import { CheckoutQuotesRepository } from './repositories/checkout-quotes.repository.js';
+import { StoreSettingsService } from '../store-settings/store-settings.service.js';
 
 /**
  * The rules of checkout, with the database replaced by mocks.
@@ -265,6 +266,14 @@ describe('CheckoutService', () => {
         {
           provide: TelegramOrderAlertsService,
           useValue: { enqueueNewOrderAlert: vi.fn().mockResolvedValue(undefined) },
+        },
+        {
+          provide: StoreSettingsService,
+          useValue: {
+            requireCheckoutUsdToKhrRate: vi
+              .fn()
+              .mockResolvedValue(new Prisma.Decimal('4100')),
+          },
         },
       ],
     }).compile();

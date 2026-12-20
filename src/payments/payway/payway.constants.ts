@@ -29,6 +29,11 @@ export const PAYWAY_ENV_VARS = {
   merchantId: 'PAYWAY_MERCHANT_ID',
   apiKey: 'PAYWAY_API_KEY',
   callbackUrl: 'PAYWAY_CALLBACK_URL',
+  /**
+   * Explicit merchant capability guard. KHR PayWay is disabled by default because
+   * sandbox availability does not prove production merchant authorization.
+   */
+  enableKhr: 'PAYWAY_ENABLE_KHR',
 } as const;
 
 /**

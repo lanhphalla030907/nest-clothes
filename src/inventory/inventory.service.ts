@@ -223,6 +223,11 @@ export class InventoryService {
     response.summary.totalOnHand = result.totalOnHand;
     response.summary.totalReserved = result.totalReserved;
     response.summary.totalAvailable = result.totalAvailable;
+    // USD base-currency valuations (calculated in DB using Decimal-safe SQL).
+    response.summary.stockPurchaseValueUsd = result.stockPurchaseValueUsd;
+    response.summary.potentialSalesValueUsd = result.potentialSalesValueUsd;
+    response.summary.missingPurchaseCostCount = result.missingPurchaseCostCount;
+    response.summary.missingPurchaseCostOnHandUnits = result.missingPurchaseCostOnHandUnits;
     response.items = result.items.map((row) => this.toStockAlertItem(row));
     response.pagination = new StockAlertsPaginationDto();
     response.pagination.page = page;

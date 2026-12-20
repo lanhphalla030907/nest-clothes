@@ -5,6 +5,7 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -43,6 +44,9 @@ export enum PosPaymentProvider {
   POS = 'POS',
   ABA = 'ABA',
 }
+
+export const POS_SALE_CURRENCIES = ['USD', 'KHR'] as const;
+export type PosSaleCurrency = (typeof POS_SALE_CURRENCIES)[number];
 
 export class CreatePosSaleItemDto {
   @IsUUID('4')
@@ -114,6 +118,11 @@ export class CreatePosSaleDto {
     message: 'confirmedCurrency must be a three-letter currency code.',
   })
   confirmedCurrency?: string;
+
+  /** Transaction currency for the sale. Defaults to USD for backward compatibility. */
+  @IsOptional()
+  @IsIn(POS_SALE_CURRENCIES)
+  currency?: PosSaleCurrency;
 
   @IsString()
   @Length(1, 100)

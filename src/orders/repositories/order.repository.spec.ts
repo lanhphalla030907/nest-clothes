@@ -21,6 +21,14 @@ const buildCreateData = (
   discountAmount: '8.00',
   totalAmount: '128.50',
   currency: 'USD',
+  baseCurrency: 'USD',
+  fxRateUsdToKhr: null,
+  fxRateCapturedAt: null,
+  fxRateSource: 'USD_BASE_NO_CONVERSION',
+  subtotalUsd: '129.00',
+  shippingFeeUsd: '7.50',
+  discountAmountUsd: '8.00',
+  totalAmountUsd: '128.50',
   shippingRecipientName: 'Ada Lovelace',
   shippingPhone: '+15555550100',
   shippingAddressLine1: '18 Mill Lane',
@@ -39,6 +47,10 @@ const buildCreateData = (
         unitPrice: '129.00',
         quantity: 1,
         lineTotal: '129.00',
+        currency: 'USD',
+        baseCurrency: 'USD',
+        unitPriceUsd: '129.00',
+        lineTotalUsd: '129.00',
         unitCostSnapshot: null,
         costCurrency: null,
         costSource: 'UNKNOWN',
@@ -582,6 +594,10 @@ describe('OrderRepository', () => {
             unitPrice: '129.00',
             quantity: 1,
             lineTotal: '129.00',
+            currency: 'USD',
+            baseCurrency: 'USD',
+            unitPriceUsd: '129.00',
+            lineTotalUsd: '129.00',
             unitCostSnapshot: null,
             costCurrency: null,
             costSource: 'UNKNOWN',
@@ -892,6 +908,17 @@ describe('OrderRepository', () => {
       expect(call.select.variant).toBeUndefined();
       expect(call.select.items.select.productName).toBe(true);
       expect(call.select.items.select.unitPrice).toBe(true);
+      // The DTO maps the whole OrderItem row, so every snapshot column must be
+      // projected even though only the original receipt fields reach the response.
+      expect(call.select.items.select).toMatchObject({
+        currency: true,
+        baseCurrency: true,
+        fxRateUsdToKhr: true,
+        fxRateCapturedAt: true,
+        fxRateSource: true,
+        unitPriceUsd: true,
+        lineTotalUsd: true,
+      });
     });
 
     it('reads the COD collection with only safe collector fields', async () => {

@@ -46,6 +46,15 @@ export interface CreateOrderData {
   discountAmount: string;
   totalAmount: string;
   currency: string;
+  // Immutable USD-base snapshot (USD-only compatibility path).
+  baseCurrency: string;
+  fxRateUsdToKhr: string | null;
+  fxRateCapturedAt: Date | null;
+  fxRateSource: string;
+  subtotalUsd: string | null;
+  shippingFeeUsd: string | null;
+  discountAmountUsd: string | null;
+  totalAmountUsd: string | null;
   paymentMethod?: string | null;
   shippingProviderId?: string | null;
   shippingProviderCode?: string | null;
@@ -85,6 +94,14 @@ export interface CreateOrderItemData {
   unitPrice: string;
   quantity: number;
   lineTotal: string;
+  // Immutable USD-base snapshot (USD-only compatibility path).
+  currency: string;
+  baseCurrency: string;
+  fxRateUsdToKhr: string | null;
+  fxRateCapturedAt: Date | null;
+  fxRateSource: string;
+  unitPriceUsd: string | null;
+  lineTotalUsd: string | null;
   unitCostSnapshot: string | null;
   costCurrency: string | null;
   costSource: 'VARIANT_AT_ORDER' | 'UNKNOWN';
@@ -297,6 +314,15 @@ const ADMIN_ORDER_DETAIL_SELECT = {
       unitPrice: true,
       quantity: true,
       lineTotal: true,
+      // Immutable currency snapshot: the DTO consumes the full OrderItem row, so
+      // every snapshot column it carries must be part of this projection.
+      currency: true,
+      baseCurrency: true,
+      fxRateUsdToKhr: true,
+      fxRateCapturedAt: true,
+      fxRateSource: true,
+      unitPriceUsd: true,
+      lineTotalUsd: true,
       unitCostSnapshot: true,
       costCurrency: true,
       costSource: true,

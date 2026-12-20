@@ -631,7 +631,12 @@ describe('InventoryRepository', () => {
       queryRaw
         .mockResolvedValueOnce([{ id: 'i-in' }])
         .mockResolvedValueOnce([
-          { total: '3', in_stock: '3', low_stock: '0', out_of_stock: '0' },
+          {
+            total: '3', in_stock: '3', low_stock: '0', out_of_stock: '0',
+            total_on_hand: '30', total_reserved: '5', total_available: '25',
+            stock_purchase_value_usd: '150.00', potential_sales_value_usd: '500.00',
+            missing_purchase_cost_count: '1', missing_purchase_cost_on_hand_units: '2',
+          },
         ]);
       findMany.mockResolvedValue([
         buildRow('i-in', { quantity: 20, reservedQuantity: 5 }),
@@ -650,6 +655,13 @@ describe('InventoryRepository', () => {
       expect(result.lowStock).toBe(0);
       expect(result.outOfStock).toBe(0);
       expect(result.total).toBe(3);
+      expect(result.totalOnHand).toBe(30);
+      expect(result.totalReserved).toBe(5);
+      expect(result.totalAvailable).toBe(25);
+      expect(result.stockPurchaseValueUsd).toBe('150.00');
+      expect(result.potentialSalesValueUsd).toBe('500.00');
+      expect(result.missingPurchaseCostCount).toBe(1);
+      expect(result.missingPurchaseCostOnHandUnits).toBe(2);
       expect(readQueryRaw(0).sql).toMatch(/i\.quantity - i\.reserved_quantity > 10/);
       // Summary uses `all` so every matching record is counted regardless of tab.
       expect(readQueryRaw(1).sql).toMatch(/WHERE TRUE/);
@@ -659,7 +671,10 @@ describe('InventoryRepository', () => {
       queryRaw
         .mockResolvedValueOnce([{ id: 'i-low' }])
         .mockResolvedValueOnce([
-          { total: '2', in_stock: '1', low_stock: '2', out_of_stock: '0' },
+          { total: '2', in_stock: '1', low_stock: '2', out_of_stock: '0',
+            total_on_hand: '0', total_reserved: '0', total_available: '0',
+            stock_purchase_value_usd: '0.00', potential_sales_value_usd: '0.00',
+            missing_purchase_cost_count: '0', missing_purchase_cost_on_hand_units: '0' },
         ]);
       findMany.mockResolvedValue([
         buildRow('i-low', { quantity: 8, reservedQuantity: 2 }),
@@ -685,7 +700,10 @@ describe('InventoryRepository', () => {
       queryRaw
         .mockResolvedValueOnce([{ id: 'i-out' }])
         .mockResolvedValueOnce([
-          { total: '1', in_stock: '0', low_stock: '0', out_of_stock: '1' },
+          { total: '1', in_stock: '0', low_stock: '0', out_of_stock: '1',
+            total_on_hand: '0', total_reserved: '0', total_available: '0',
+            stock_purchase_value_usd: '0.00', potential_sales_value_usd: '0.00',
+            missing_purchase_cost_count: '0', missing_purchase_cost_on_hand_units: '0' },
         ]);
       findMany.mockResolvedValue([
         buildRow('i-out', { quantity: 4, reservedQuantity: 4 }),
@@ -711,7 +729,10 @@ describe('InventoryRepository', () => {
       queryRaw
         .mockResolvedValueOnce([{ id: 'i-low' }, { id: 'i-out' }])
         .mockResolvedValueOnce([
-          { total: '4', in_stock: '1', low_stock: '2', out_of_stock: '1' },
+          { total: '4', in_stock: '1', low_stock: '2', out_of_stock: '1',
+            total_on_hand: '0', total_reserved: '0', total_available: '0',
+            stock_purchase_value_usd: '0.00', potential_sales_value_usd: '0.00',
+            missing_purchase_cost_count: '0', missing_purchase_cost_on_hand_units: '0' },
         ]);
       findMany.mockResolvedValue([
         buildRow('i-low', { quantity: 8, reservedQuantity: 2 }),
@@ -738,7 +759,10 @@ describe('InventoryRepository', () => {
       queryRaw
         .mockResolvedValueOnce([{ id: 'i-1' }, { id: 'i-2' }])
         .mockResolvedValueOnce([
-          { total: '5', in_stock: '3', low_stock: '1', out_of_stock: '1' },
+          { total: '5', in_stock: '3', low_stock: '1', out_of_stock: '1',
+            total_on_hand: '0', total_reserved: '0', total_available: '0',
+            stock_purchase_value_usd: '0.00', potential_sales_value_usd: '0.00',
+            missing_purchase_cost_count: '0', missing_purchase_cost_on_hand_units: '0' },
         ]);
       findMany.mockResolvedValue([
         buildRow('i-1', { quantity: 20, reservedQuantity: 5 }),

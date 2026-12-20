@@ -10,6 +10,7 @@ import { CartController } from './cart.controller.js';
 import { CartService } from './cart.service.js';
 import { AddCartItemDto } from './dto/add-cart-item.dto.js';
 import {
+  CartItemImageDto,
   CartItemProductDto,
   CartItemResponseDto,
   CartItemVariantDto,
@@ -55,6 +56,10 @@ const buildItemResponse = (
       basePrice: '19.99',
       status: 'ACTIVE',
       isActive: true,
+      image: Object.assign(new CartItemImageDto(), {
+        imageUrl: 'https://cdn.example.com/front.jpg',
+        altText: 'Front',
+      }),
     }),
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -242,9 +247,35 @@ describe('CartController (HTTP)', () => {
       ['id', 'isActive', 'options', 'price', 'sku'].sort(),
     );
     expect(Object.keys(body.items[0].product).sort()).toEqual(
-      ['basePrice', 'id', 'isActive', 'name', 'slug', 'status'].sort(),
+      ['basePrice', 'id', 'image', 'isActive', 'name', 'slug', 'status'].sort(),
     );
     expect(JSON.stringify(body)).not.toContain('passwordHash');
+  });
+
+  it('GET exposes the thumbnail image without extra image fields', async () => {
+    service.findCart.mockResolvedValue(buildCartResponse());
+
+    const body = await (await request('')).json();
+
+    expect(body.items[0].product.image).toEqual({
+      imageUrl: 'https://cdn.example.com/front.jpg',
+      altText: 'Front',
+    });
+    expect(Object.keys(body.items[0].product.image).sort()).toEqual(
+      ['altText', 'imageUrl'].sort(),
+    );
+  });
+
+  it('GET reports a null image when the product has none', async () => {
+    const withoutImage = buildItemResponse();
+    withoutImage.product.image = null;
+    service.findCart.mockResolvedValue(
+      buildCartResponse({ items: [withoutImage] }),
+    );
+
+    const body = await (await request('')).json();
+
+    expect(body.items[0].product.image).toBeNull();
   });
 
   it('POST /cart/items → 201 and the service receives the parsed body', async () => {

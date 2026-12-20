@@ -74,6 +74,24 @@ describe('readPaywayConfig', () => {
         (config.settings as { apiKey: string }).apiKey = 'overwritten';
       }).toThrow();
     });
+
+    it('defaults KHR PayWay capability to disabled (merchant authorization not assumed)', () => {
+      const config = readPaywayConfig(completeEnv);
+      expect(config.configured).toBe(true);
+      if (config.configured) expect(config.settings.khrEnabled).toBe(false);
+    });
+
+    it('enables KHR PayWay only when explicitly configured true', () => {
+      const config = readPaywayConfig({ ...completeEnv, PAYWAY_ENABLE_KHR: 'true' });
+      expect(config.configured).toBe(true);
+      if (config.configured) expect(config.settings.khrEnabled).toBe(true);
+    });
+
+    it('keeps KHR disabled for non-true values', () => {
+      const config = readPaywayConfig({ ...completeEnv, PAYWAY_ENABLE_KHR: '1' });
+      expect(config.configured).toBe(true);
+      if (config.configured) expect(config.settings.khrEnabled).toBe(false);
+    });
   });
 
   describe('an incomplete configuration', () => {

@@ -19,6 +19,7 @@ import { PromotionEvaluatorService } from '../promotions/promotion-evaluator.ser
 import { PromotionsRepository } from '../promotions/repositories/promotions.repository.js';
 import { TelegramOrderAlertsService } from '../notifications/telegram/telegram-order-alerts.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { StoreSettingsService } from '../store-settings/store-settings.service.js';
 
 const USER_ID = 'a1b2c3d4-e5f6-4f70-8a9b-0c1d2e3f4a5b';
 const ADDRESS_ID = 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e';
@@ -147,7 +148,12 @@ const order = {
   items: [],
 };
 
-const buildQuote = (overrides: Record<string, unknown> = {}) => ({
+const buildQuote = (overrides: Record<string, unknown> = {}) => {
+  const subtotal = (overrides.subtotal as Prisma.Decimal) ?? new Prisma.Decimal('25.00');
+  const shippingFee = (overrides.shippingFee as Prisma.Decimal) ?? new Prisma.Decimal('3.50');
+  const discountAmount = (overrides.discountAmount as Prisma.Decimal) ?? new Prisma.Decimal(0);
+  const totalAmount = (overrides.totalAmount as Prisma.Decimal) ?? new Prisma.Decimal('28.50');
+  return {
   id: QUOTE_ID,
   userId: USER_ID,
   addressId: ADDRESS_ID,
@@ -160,13 +166,21 @@ const buildQuote = (overrides: Record<string, unknown> = {}) => ({
   codAreaName: null,
   paymentMethod: 'ABA_PAYWAY',
   cartSnapshot: snapshotCart,
-  subtotal: new Prisma.Decimal('25.00'),
-  shippingFee: new Prisma.Decimal('3.50'),
-  discountAmount: new Prisma.Decimal(0),
-  totalAmount: new Prisma.Decimal('28.50'),
+  subtotal,
+  shippingFee,
+  discountAmount,
+  totalAmount,
   couponCode: null,
   appliedPromotions: [],
   currency: 'USD',
+  baseCurrency: 'USD',
+  fxRateUsdToKhr: null,
+  fxRateCapturedAt: null,
+  fxRateSource: 'USD_BASE_NO_CONVERSION',
+  subtotalUsd: subtotal,
+  shippingFeeUsd: shippingFee,
+  discountAmountUsd: discountAmount,
+  totalAmountUsd: totalAmount,
   expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   consumedAt: null,
   idempotencyKey: null,
@@ -174,7 +188,8 @@ const buildQuote = (overrides: Record<string, unknown> = {}) => ({
   createdAt: new Date(),
   updatedAt: new Date(),
   ...overrides,
-});
+  };
+};
 
 const buildPromotionSnapshot = (overrides: Record<string, unknown> = {}) => ({
   promotionId: 'f7a8b9c0-d1e2-4f34-8052-6d7e8f901234',
@@ -222,6 +237,7 @@ describe('Checkout quotes', () => {
     findAreaForCheckout: vi.fn(),
     assertCodEligible: vi.fn(),
     findUser: vi.fn(),
+    requireCheckoutUsdToKhrRate: vi.fn(),
     evaluatePromotions: vi.fn(),
     createPromotionUsages: vi.fn(),
     telegramOrderAlertsService: {
@@ -272,6 +288,7 @@ describe('Checkout quotes', () => {
     mocks.findAreaForCheckout.mockResolvedValue(area);
     mocks.assertCodEligible.mockResolvedValue(address.administrativeLocationPath);
     mocks.findUser.mockResolvedValue({ id: USER_ID });
+    mocks.requireCheckoutUsdToKhrRate.mockResolvedValue(new Prisma.Decimal('4100'));
     mocks.telegramOrderAlertsService.enqueueNewOrderAlert.mockResolvedValue(undefined);
     mocks.evaluatePromotions.mockResolvedValue({
       subtotal: new Prisma.Decimal('25.00'),
@@ -330,6 +347,9 @@ describe('Checkout quotes', () => {
       } as unknown as PromotionsRepository,
       { enqueueNewOrderAlert: mocks.telegramOrderAlertsService.enqueueNewOrderAlert } as unknown as TelegramOrderAlertsService,
       mocks.notificationsService as unknown as NotificationsService,
+      {
+        requireCheckoutUsdToKhrRate: mocks.requireCheckoutUsdToKhrRate,
+      } as unknown as StoreSettingsService,
     );
   });
 
@@ -364,6 +384,116 @@ describe('Checkout quotes', () => {
       }),
       TX,
     );
+  });
+
+  it('creates a whole-riel KHR quote with exact FX snapshot and USD mirrors', async () => {
+    mocks.requireCheckoutUsdToKhrRate.mockResolvedValueOnce(
+      new Prisma.Decimal('4100'),
+    );
+
+    const result = await service.createQuote(USER_ID, {
+      addressId: ADDRESS_ID,
+      shippingProviderId: PROVIDER_ID,
+      paymentMethod: 'ABA_PAYWAY',
+      currency: 'KHR',
+    });
+
+    // 25.00 * 4100 = 102500; 3.50 * 4100 = 14350; total = 116850.
+    expect(result).toMatchObject({
+      currency: 'KHR',
+      baseCurrency: 'USD',
+      fxRateUsdToKhr: '4100.0000',
+      fxRateSource: 'MANUAL_ADMIN_RATE',
+      subtotal: '102500.00',
+      shippingFee: '14350.00',
+      discountAmount: '0.00',
+      totalAmount: '116850.00',
+      subtotalUsd: '25.00',
+      shippingFeeUsd: '3.50',
+      totalAmountUsd: '28.50',
+    });
+    expect(result.fxRateCapturedAt).toBeInstanceOf(Date);
+    expect(result.shippingProvider.fee).toBe('14350.00');
+    expect(result.items[0]).toMatchObject({
+      unitPrice: '51250.00',
+      lineTotal: '102500.00',
+    });
+    expect(mocks.requireCheckoutUsdToKhrRate).toHaveBeenCalledTimes(1);
+    expect(mocks.createQuote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: 'KHR',
+        baseCurrency: 'USD',
+        fxRateSource: 'MANUAL_ADMIN_RATE',
+        subtotalUsd: '25.00',
+        shippingFeeUsd: '3.50',
+        discountAmountUsd: '0.00',
+        totalAmountUsd: '28.50',
+      }),
+      TX,
+    );
+  });
+
+  it('rounds converted KHR components to whole riel before summing the total', async () => {
+    mocks.requireCheckoutUsdToKhrRate.mockResolvedValueOnce(
+      new Prisma.Decimal('100.5'),
+    );
+    mocks.resolveOrderLines.mockResolvedValueOnce([
+      {
+        ...resolvedLine,
+        unitPrice: new Prisma.Decimal('1.01'),
+        lineTotal: new Prisma.Decimal('1.01'),
+      },
+    ]);
+    mocks.evaluatePromotions.mockResolvedValueOnce(
+      buildEvaluation({
+        subtotal: new Prisma.Decimal('1.01'),
+        shippingFee: new Prisma.Decimal('0.51'),
+        discountAmount: new Prisma.Decimal('0.01'),
+        totalAmount: new Prisma.Decimal('2.02'),
+      }),
+    );
+
+    const result = await service.createQuote(USER_ID, {
+      addressId: ADDRESS_ID,
+      shippingProviderId: PROVIDER_ID,
+      paymentMethod: 'ABA_PAYWAY',
+      currency: 'KHR',
+    });
+
+    expect(result).toMatchObject({
+      subtotal: '102.00',
+      shippingFee: '51.00',
+      discountAmount: '1.00',
+      totalAmount: '152.00',
+    });
+  });
+
+  it('rejects an unsupported currency before writing a quote', async () => {
+    await expect(
+      service.createQuote(USER_ID, {
+        addressId: ADDRESS_ID,
+        shippingProviderId: PROVIDER_ID,
+        paymentMethod: 'ABA_PAYWAY',
+        currency: 'EUR' as 'USD',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(mocks.createQuote).not.toHaveBeenCalled();
+  });
+
+  it('rejects a KHR quote when the database has no configured FX rate', async () => {
+    mocks.requireCheckoutUsdToKhrRate.mockRejectedValueOnce(
+      new BadRequestException('missing rate'),
+    );
+
+    await expect(
+      service.createQuote(USER_ID, {
+        addressId: ADDRESS_ID,
+        shippingProviderId: PROVIDER_ID,
+        paymentMethod: 'ABA_PAYWAY',
+        currency: 'KHR',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(mocks.createQuote).not.toHaveBeenCalled();
   });
 
   it('does not issue a quote for an address the caller does not own', async () => {
@@ -534,6 +664,59 @@ describe('Checkout quotes', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(mocks.writeOrder).not.toHaveBeenCalled();
+  });
+
+  it('places a KHR order from the quote snapshot without reading a newer rate', async () => {
+    const capturedAt = new Date('2026-12-18T12:00:00.000Z');
+    const khrQuote = buildQuote({
+      currency: 'KHR',
+      subtotal: new Prisma.Decimal('102500.00'),
+      shippingFee: new Prisma.Decimal('14350.00'),
+      discountAmount: new Prisma.Decimal('0.00'),
+      totalAmount: new Prisma.Decimal('116850.00'),
+      fxRateUsdToKhr: new Prisma.Decimal('4100.0000'),
+      fxRateCapturedAt: capturedAt,
+      fxRateSource: 'MANUAL_ADMIN_RATE',
+      subtotalUsd: new Prisma.Decimal('25.00'),
+      shippingFeeUsd: new Prisma.Decimal('3.50'),
+      discountAmountUsd: new Prisma.Decimal('0.00'),
+      totalAmountUsd: new Prisma.Decimal('28.50'),
+    });
+    mocks.findForOwner.mockResolvedValueOnce(khrQuote);
+    mocks.requireCheckoutUsdToKhrRate.mockClear();
+
+    await service.checkout(USER_ID, {
+      quoteId: QUOTE_ID,
+      idempotencyKey: IDEMPOTENCY_KEY,
+    });
+
+    expect(mocks.requireCheckoutUsdToKhrRate).not.toHaveBeenCalled();
+    const evaluationInput = mocks.evaluatePromotions.mock.calls.at(-1)?.[0] as {
+      shippingFee: Prisma.Decimal;
+    };
+    expect(evaluationInput.shippingFee.equals(new Prisma.Decimal('3.50'))).toBe(true);
+    expect(mocks.writeOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currency: 'KHR',
+        shippingFee: '3.50',
+        discountAmount: '0.00',
+        currencySnapshot: expect.objectContaining({
+          subtotal: khrQuote.subtotal,
+          shippingFee: khrQuote.shippingFee,
+          totalAmount: khrQuote.totalAmount,
+          subtotalUsd: khrQuote.subtotalUsd,
+          shippingFeeUsd: khrQuote.shippingFeeUsd,
+          totalAmountUsd: khrQuote.totalAmountUsd,
+          baseCurrency: 'USD',
+          fxRateUsdToKhr: khrQuote.fxRateUsdToKhr,
+          fxRateCapturedAt: capturedAt,
+          fxRateSource: 'MANUAL_ADMIN_RATE',
+        }),
+      }),
+      [resolvedLine],
+      'ORD-20261029-AAAAAA',
+      TX,
+    );
   });
 
   it('consumes a valid quote atomically with order creation and cart clearing', async () => {
@@ -782,6 +965,14 @@ describe('Checkout quotes', () => {
             discountType: couponSnapshot.discountType,
             discountAmount: '2.50',
             subtotalAtUse: '25.00',
+            // Immutable USD snapshot: no FX, and no legacy marker on new writes.
+            currency: 'USD',
+            baseCurrency: 'USD',
+            fxRateUsdToKhr: null,
+            fxRateCapturedAt: null,
+            fxRateSource: 'USD_BASE_NO_CONVERSION',
+            discountAmountUsd: '2.50',
+            subtotalAtUseUsd: '25.00',
           }),
         ],
         TX,

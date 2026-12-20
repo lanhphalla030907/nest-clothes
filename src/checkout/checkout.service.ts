@@ -50,6 +50,15 @@ import {
   stockStatusFor,
   type StockStatus,
 } from '../common/utils/available-stock.js';
+import {
+  assertCheckoutCurrency,
+  convertLineUsdAmount,
+  priceUsdCheckoutAmounts,
+  rebuildPricingFromSnapshot,
+  USD_BASE_CURRENCY,
+  type CheckoutPricingSnapshot,
+} from '../common/utils/currency-money.js';
+import { StoreSettingsService } from '../store-settings/store-settings.service.js';
 
 export type CheckoutTransactionClient = Prisma.TransactionClient;
 
@@ -69,6 +78,8 @@ const EMPTY_CART_MESSAGE = 'Cannot check out an empty cart';
 const CART_MISSING_MESSAGE = 'Cart does not exist';
 const NON_POSITIVE_QUANTITY_MESSAGE =
   'Cart line quantity must be a positive whole number';
+const MAX_CART_LINES = 100;
+const CART_TOO_MANY_LINES_MESSAGE = `Cart cannot contain more than ${MAX_CART_LINES} distinct items`;
 const NOT_STOCKED_MESSAGE =
   'Product variant is not stocked and cannot be ordered';
 const INSUFFICIENT_STOCK_MESSAGE =
@@ -106,6 +117,7 @@ export class CheckoutService {
     private readonly promotionsRepository: PromotionsRepository,
     private readonly telegramOrderAlertsService: TelegramOrderAlertsService,
     private readonly notificationsService: NotificationsService,
+    private readonly storeSettingsService: StoreSettingsService,
   ) {}
 
   async createQuote(
@@ -187,6 +199,39 @@ export class CheckoutService {
         const cartSnapshot = this.cartSnapshot(resolved);
         const couponCode = evaluation.coupon?.code ?? null;
 
+        const currency = dto.currency ?? USD_BASE_CURRENCY;
+        assertCheckoutCurrency(currency);
+        const pricing = priceUsdCheckoutAmounts(
+          {
+            subtotal: evaluation.subtotal,
+            shippingFee: evaluation.shippingFee,
+            discountAmount: evaluation.discountAmount,
+          },
+          currency,
+          currency === 'KHR'
+            ? {
+                rate: await this.storeSettingsService.requireCheckoutUsdToKhrRate(),
+                capturedAt: new Date(),
+              }
+            : undefined,
+        );
+
+        // A whole-riel line price of zero cannot satisfy the financial checks
+        // on order_items. Reject the quote instead of writing an invalid line.
+        if (currency === 'KHR') {
+          for (const line of resolved) {
+            if (convertLineUsdAmount(line.unitPrice, pricing).isZero()) {
+              throw new BadRequestException(
+                `Product variant ${line.sku} has no whole-riel price at the current rate`,
+              );
+            }
+          }
+        }
+
+        const subtotalAmount = pricing.subtotal.toFixed(2);
+        const shippingFeeAmount = pricing.shippingFee.toFixed(2);
+        const discountAmountValue = pricing.discountAmount.toFixed(2);
+        const totalAmountValue = pricing.totalAmount.toFixed(2);
         const quote = await this.checkoutQuotesRepository.create(
           {
             userId,
@@ -200,15 +245,23 @@ export class CheckoutService {
             codAreaName: null,
             paymentMethod: dto.paymentMethod,
             cartSnapshot,
-            subtotal: evaluation.subtotal.toFixed(2),
-            shippingFee: evaluation.shippingFee.toFixed(2),
-            discountAmount: evaluation.discountAmount.toFixed(2),
-            totalAmount: evaluation.totalAmount.toFixed(2),
+            subtotal: subtotalAmount,
+            shippingFee: shippingFeeAmount,
+            discountAmount: discountAmountValue,
+            totalAmount: totalAmountValue,
             couponCode,
             appliedPromotions: this.promotionSnapshotJson(
               evaluation.appliedPromotions,
             ),
-            currency: 'USD',
+            currency: pricing.currency,
+            baseCurrency: pricing.baseCurrency,
+            fxRateUsdToKhr: pricing.fxRateUsdToKhr,
+            fxRateCapturedAt: pricing.fxRateCapturedAt,
+            fxRateSource: pricing.fxRateSource,
+            subtotalUsd: pricing.subtotalUsd.toFixed(2),
+            shippingFeeUsd: pricing.shippingFeeUsd.toFixed(2),
+            discountAmountUsd: pricing.discountAmountUsd.toFixed(2),
+            totalAmountUsd: pricing.totalAmountUsd.toFixed(2),
             expiresAt,
           },
           tx,
@@ -219,17 +272,30 @@ export class CheckoutService {
           paymentMethod: dto.paymentMethod,
           addressId: quote.addressId,
           provider,
+          providerFee: convertLineUsdAmount(shippingFee, pricing),
           administrativeLocationPath,
-          items: resolved,
-          subtotal: evaluation.subtotal,
-          shippingFee: evaluation.shippingFee,
-          discountAmount: evaluation.discountAmount,
-          totalAmount: evaluation.totalAmount,
+          items: resolved.map((line) => ({
+            ...line,
+            unitPrice: convertLineUsdAmount(line.unitPrice, pricing),
+            lineTotal: convertLineUsdAmount(line.lineTotal, pricing),
+          })),
+          subtotal: pricing.subtotal,
+          shippingFee: pricing.shippingFee,
+          discountAmount: pricing.discountAmount,
+          totalAmount: pricing.totalAmount,
           couponCode,
           appliedCoupon: evaluation.coupon,
           appliedAutomaticPromotion: evaluation.automatic,
           appliedPromotions: evaluation.appliedPromotions,
-          currency: quote.currency,
+          currency: pricing.currency,
+          baseCurrency: pricing.baseCurrency,
+          fxRateUsdToKhr: pricing.fxRateUsdToKhr,
+          fxRateCapturedAt: pricing.fxRateCapturedAt,
+          fxRateSource: pricing.fxRateSource,
+          subtotalUsd: pricing.subtotalUsd,
+          shippingFeeUsd: pricing.shippingFeeUsd,
+          discountAmountUsd: pricing.discountAmountUsd,
+          totalAmountUsd: pricing.totalAmountUsd,
           expiresAt,
         });
       },
@@ -446,6 +512,9 @@ export class CheckoutService {
     if (quote.expiresAt.getTime() <= Date.now()) {
       throw new ConflictException(QUOTE_EXPIRED_MESSAGE);
     }
+    if (!this.quotePricingIsValid(quote)) {
+      throw new ConflictException(QUOTE_EXPIRED_MESSAGE);
+    }
 
     const [cart, address, provider] = await Promise.all([
       this.requireCartWithItems(userId, tx, true),
@@ -461,7 +530,8 @@ export class CheckoutService {
       !provider.isActive ||
       provider.code !== quote.shippingProviderCode ||
       provider.name !== quote.shippingProviderName ||
-      !new Prisma.Decimal(provider.baseFee).equals(quote.shippingFee)
+      quote.shippingFeeUsd === null ||
+      !new Prisma.Decimal(provider.baseFee).equals(quote.shippingFeeUsd)
     ) {
       throw new ConflictException(QUOTE_EXPIRED_MESSAGE);
     }
@@ -525,11 +595,14 @@ export class CheckoutService {
     const stockBeforeReservation = await this.requireAvailableStock(resolved, tx);
 
     const subtotal = sumLineTotals(resolved.map((line) => line.lineTotal));
+    // Promotions are priced in the USD catalogue. The quote's canonical
+    // shipping fee is already in the transaction currency, so a KHR quote must
+    // be re-checked against its stored USD mirror — never against a new rate.
     const evaluation = await this.promotionEvaluator.evaluate(
       {
         userId,
         subtotal,
-        shippingFee: quote.shippingFee,
+        shippingFee: quote.shippingFeeUsd ?? quote.shippingFee,
         couponCode: quote.couponCode,
       },
       tx,
@@ -539,13 +612,7 @@ export class CheckoutService {
       throw new ConflictException(PROMOTION_MESSAGES.COUPON_NO_LONGER_VALID);
     }
 
-    if (
-      !evaluation.subtotal.equals(quote.subtotal) ||
-      !evaluation.shippingFee.equals(quote.shippingFee) ||
-      !evaluation.discountAmount.equals(quote.discountAmount) ||
-      !evaluation.totalAmount.equals(quote.totalAmount) ||
-      quote.currency !== 'USD'
-    ) {
+    if (!this.quoteMatchesEvaluation(quote, evaluation)) {
       throw new ConflictException(QUOTE_EXPIRED_MESSAGE);
     }
 
@@ -564,6 +631,20 @@ export class CheckoutService {
     input.discountAmount = evaluation.discountAmount.toFixed(2);
     input.couponCode = evaluation.coupon?.code ?? null;
     input.currency = quote.currency;
+    input.currencySnapshot = {
+      subtotal: quote.subtotal,
+      shippingFee: quote.shippingFee,
+      discountAmount: quote.discountAmount,
+      totalAmount: quote.totalAmount,
+      subtotalUsd: quote.subtotalUsd,
+      shippingFeeUsd: quote.shippingFeeUsd,
+      discountAmountUsd: quote.discountAmountUsd,
+      totalAmountUsd: quote.totalAmountUsd,
+      baseCurrency: quote.baseCurrency,
+      fxRateUsdToKhr: quote.fxRateUsdToKhr,
+      fxRateCapturedAt: quote.fxRateCapturedAt,
+      fxRateSource: quote.fxRateSource,
+    };
     input.paymentMethod = quote.paymentMethod;
     input.shippingProviderId = provider.id;
     input.shippingProviderCode = provider.code;
@@ -584,6 +665,7 @@ export class CheckoutService {
       userId,
       evaluation.appliedPromotions,
       tx,
+      this.rebuildQuotePricing(quote),
     );
 
     await this.cartRepository.deleteItemsByCart(cart.id, tx);
@@ -758,10 +840,20 @@ export class CheckoutService {
     userId: string,
     snapshots: AppliedPromotionSnapshot[],
     tx: CheckoutTransactionClient,
+    pricing?: CheckoutPricingSnapshot,
   ): Promise<void> {
     if (snapshots.length === 0) {
       return;
     }
+
+    const snapshotPricing = pricing ?? priceUsdCheckoutAmounts(
+      {
+        subtotal: new Prisma.Decimal(0),
+        shippingFee: new Prisma.Decimal(0),
+        discountAmount: new Prisma.Decimal(0),
+      },
+      USD_BASE_CURRENCY,
+    );
 
     await this.promotionsRepository.createUsages(
       snapshots.map((snapshot) => ({
@@ -773,8 +865,15 @@ export class CheckoutService {
         discountType: snapshot.discountType,
         percentOff: snapshot.percentOff,
         amountOff: snapshot.amountOff,
-        discountAmount: snapshot.discountAmount,
-        subtotalAtUse: snapshot.subtotalAtUse,
+        discountAmount: convertLineUsdAmount(new Prisma.Decimal(snapshot.discountAmount), snapshotPricing).toFixed(2),
+        subtotalAtUse: convertLineUsdAmount(new Prisma.Decimal(snapshot.subtotalAtUse), snapshotPricing).toFixed(2),
+        currency: snapshotPricing.currency,
+        baseCurrency: snapshotPricing.baseCurrency,
+        fxRateUsdToKhr: snapshotPricing.fxRateUsdToKhr?.toFixed(4) ?? null,
+        fxRateCapturedAt: snapshotPricing.fxRateCapturedAt,
+        fxRateSource: snapshotPricing.fxRateSource,
+        discountAmountUsd: new Prisma.Decimal(snapshot.discountAmount).toFixed(2),
+        subtotalAtUseUsd: new Prisma.Decimal(snapshot.subtotalAtUse).toFixed(2),
       })),
       tx,
     );
@@ -795,6 +894,88 @@ export class CheckoutService {
       return value;
     };
     return JSON.stringify(canonicalize(left)) === JSON.stringify(canonicalize(right));
+  }
+
+  /**
+   * Validates a stored quote against its own FX snapshot. A current rate is
+   * never consulted here: changing the admin rate must not invalidate or alter
+   * a quote that was already priced.
+   */
+  private quotePricingIsValid(quote: {
+    currency: string;
+    subtotalUsd: Prisma.Decimal | null;
+    shippingFeeUsd: Prisma.Decimal | null;
+    discountAmountUsd: Prisma.Decimal | null;
+    totalAmountUsd: Prisma.Decimal | null;
+    fxRateUsdToKhr: Prisma.Decimal | null;
+    fxRateCapturedAt: Date | null;
+    fxRateSource: string;
+  }): boolean {
+    try {
+      this.rebuildQuotePricing(quote);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private quoteMatchesEvaluation(
+    quote: {
+      currency: string;
+      subtotal: Prisma.Decimal;
+      shippingFee: Prisma.Decimal;
+      discountAmount: Prisma.Decimal;
+      totalAmount: Prisma.Decimal;
+      subtotalUsd: Prisma.Decimal | null;
+      shippingFeeUsd: Prisma.Decimal | null;
+      discountAmountUsd: Prisma.Decimal | null;
+      totalAmountUsd: Prisma.Decimal | null;
+      fxRateUsdToKhr: Prisma.Decimal | null;
+      fxRateCapturedAt: Date | null;
+      fxRateSource: string;
+    },
+    evaluation: {
+      subtotal: Prisma.Decimal;
+      shippingFee: Prisma.Decimal;
+      discountAmount: Prisma.Decimal;
+      totalAmount: Prisma.Decimal;
+    },
+  ): boolean {
+    try {
+      const pricing = this.rebuildQuotePricing(quote);
+      return (
+        pricing.subtotalUsd.equals(evaluation.subtotal) &&
+        pricing.shippingFeeUsd.equals(evaluation.shippingFee) &&
+        pricing.discountAmountUsd.equals(evaluation.discountAmount) &&
+        pricing.totalAmountUsd.equals(evaluation.totalAmount) &&
+        pricing.subtotal.equals(quote.subtotal) &&
+        pricing.shippingFee.equals(quote.shippingFee) &&
+        pricing.discountAmount.equals(quote.discountAmount) &&
+        pricing.totalAmount.equals(quote.totalAmount)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  private rebuildQuotePricing(quote: {
+    currency: string;
+    subtotalUsd: Prisma.Decimal | null;
+    shippingFeeUsd: Prisma.Decimal | null;
+    discountAmountUsd: Prisma.Decimal | null;
+    fxRateUsdToKhr: Prisma.Decimal | null;
+    fxRateCapturedAt: Date | null;
+    fxRateSource: string;
+  }) {
+    return rebuildPricingFromSnapshot({
+      currency: quote.currency,
+      subtotalUsd: quote.subtotalUsd,
+      shippingFeeUsd: quote.shippingFeeUsd,
+      discountAmountUsd: quote.discountAmountUsd,
+      fxRateUsdToKhr: quote.fxRateUsdToKhr,
+      fxRateCapturedAt: quote.fxRateCapturedAt,
+      fxRateSource: quote.fxRateSource,
+    });
   }
 
   private async reserveStockForLines(
@@ -856,6 +1037,9 @@ export class CheckoutService {
   }
 
   private cartLines(cart: CartWithItems): PlaceOrderLine[] {
+    if (cart.items.length > MAX_CART_LINES) {
+      throw new BadRequestException(CART_TOO_MANY_LINES_MESSAGE);
+    }
     return cart.items.map((item) => ({
       variantId: item.variantId,
       quantity: item.quantity,

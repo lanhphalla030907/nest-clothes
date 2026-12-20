@@ -314,6 +314,11 @@ export class DeliveryRepository {
         paymentMethod: true,
         totalAmount: true,
         currency: true,
+        baseCurrency: true,
+        totalAmountUsd: true,
+        fxRateUsdToKhr: true,
+        fxRateCapturedAt: true,
+        fxRateSource: true,
       },
     });
   }
@@ -647,6 +652,11 @@ export class DeliveryRepository {
       collectedById: string;
       amount: Prisma.Decimal | string;
       currency: string;
+      baseCurrency: string;
+      amountUsd: Prisma.Decimal | string | null;
+      fxRateUsdToKhr?: Prisma.Decimal | string | null;
+      fxRateCapturedAt?: Date | null;
+      fxRateSource: string;
       notes?: string;
       receiptProof?: Prisma.InputJsonValue;
     },

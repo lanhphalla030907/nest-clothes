@@ -36,11 +36,18 @@ import {
 } from './repositories/order.repository.js';
 import {
   calculateLineTotal,
-  calculateOrderTotal,
   InvalidMoneyValueError,
   sumLineTotals,
   toNonNegativeDecimal,
 } from './utils/order-money.js';
+import {
+  assertCheckoutCurrency,
+  convertLineUsdAmount,
+  priceUsdCheckoutAmounts,
+  rebuildPricingFromSnapshot,
+  USD_BASE_CURRENCY,
+  type CheckoutPricingSnapshot,
+} from '../common/utils/currency-money.js';
 
 const PRISMA_UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 const ORDER_MODEL = 'Order';
@@ -77,6 +84,24 @@ export interface PlaceOrderInput {
   shippingFee?: unknown;
   discountAmount?: unknown;
   currency?: string;
+  /**
+   * Immutable currency/FX snapshot copied from the consumed quote. Required for
+   * KHR orders so no write can price a historical transaction with a newer rate.
+   */
+  currencySnapshot?: {
+    subtotal: unknown;
+    shippingFee: unknown;
+    discountAmount: unknown;
+    totalAmount: unknown;
+    subtotalUsd: unknown;
+    shippingFeeUsd: unknown;
+    discountAmountUsd: unknown;
+    totalAmountUsd: unknown;
+    baseCurrency?: string;
+    fxRateUsdToKhr?: unknown;
+    fxRateCapturedAt?: Date | null;
+    fxRateSource?: string;
+  };
   paymentMethod?: string | null;
   shippingProviderId?: string | null;
   shippingProviderCode?: string | null;
@@ -426,22 +451,37 @@ async shipOrderForAdmin(
       'discountAmount',
     );
     const subtotal = sumLineTotals(lines.map((line) => line.lineTotal));
-    const totalAmount = calculateOrderTotal(
+    const currency = input.currency ?? DEFAULT_ORDER_CURRENCY;
+    const pricing = this.resolveWritePricing(
+      input,
+      currency,
       subtotal,
       shippingFee,
       discountAmount,
     );
+    const subtotalAmount = pricing.subtotal.toFixed(2);
+    const shippingFeeAmount = pricing.shippingFee.toFixed(2);
+    const discountAmountValue = pricing.discountAmount.toFixed(2);
+    const totalAmountValue = pricing.totalAmount.toFixed(2);
 
     return this.orderRepository.createOrder(
       {
         userId: input.userId,
         orderNumber,
         status: DEFAULT_ORDER_STATUS,
-        subtotal: subtotal.toFixed(2),
-        shippingFee: shippingFee.toFixed(2),
-        discountAmount: discountAmount.toFixed(2),
-        totalAmount: totalAmount.toFixed(2),
-        currency: input.currency ?? DEFAULT_ORDER_CURRENCY,
+        subtotal: subtotalAmount,
+        shippingFee: shippingFeeAmount,
+        discountAmount: discountAmountValue,
+        totalAmount: totalAmountValue,
+        currency: pricing.currency,
+        baseCurrency: pricing.baseCurrency,
+        fxRateUsdToKhr: pricing.fxRateUsdToKhr?.toFixed(4) ?? null,
+        fxRateCapturedAt: pricing.fxRateCapturedAt,
+        fxRateSource: pricing.fxRateSource,
+        subtotalUsd: pricing.subtotalUsd.toFixed(2),
+        shippingFeeUsd: pricing.shippingFeeUsd.toFixed(2),
+        discountAmountUsd: pricing.discountAmountUsd.toFixed(2),
+        totalAmountUsd: pricing.totalAmountUsd.toFixed(2),
         paymentMethod: input.paymentMethod ?? null,
         shippingProviderId: input.shippingProviderId ?? null,
         shippingProviderCode: input.shippingProviderCode ?? null,
@@ -466,13 +506,80 @@ async shipOrderForAdmin(
             }),
         shippingPostalCode: input.shipping.postalCode ?? null,
         shippingCountryCode: input.shipping.countryCode,
-        items: { create: lines.map(toOrderItemCreateInput) },
+        items: { create: lines.map((line) => toOrderItemCreateInput(line, pricing)) },
       },
       tx,
     );
   }
 
- 
+  /**
+   * Resolves the snapshot an order must write. A quote-backed KHR order reuses
+   * the quote's FX instant and USD mirrors; no current setting is read here.
+   */
+  private resolveWritePricing(
+    input: PlaceOrderInput,
+    currency: unknown,
+    subtotalFromLines: Prisma.Decimal,
+    shippingFee: Prisma.Decimal,
+    discountAmount: Prisma.Decimal,
+  ): CheckoutPricingSnapshot {
+    assertCheckoutCurrency(currency);
+
+    if (input.currencySnapshot === undefined) {
+      if (currency !== USD_BASE_CURRENCY) {
+        throw new BadRequestException(
+          'A KHR order requires the currency snapshot from its quote',
+        );
+      }
+      const snapshot = priceUsdCheckoutAmounts(
+        {
+          subtotal: subtotalFromLines,
+          shippingFee,
+          discountAmount,
+        },
+        currency,
+      );
+      if (snapshot.totalAmount.isNegative()) {
+        throw new BadRequestException('Discount cannot exceed the order total');
+      }
+      return snapshot;
+    }
+
+    const snapshot = input.currencySnapshot;
+    if (
+      snapshot.baseCurrency !== undefined &&
+      snapshot.baseCurrency !== USD_BASE_CURRENCY
+    ) {
+      throw new BadRequestException('The order snapshot has an invalid base currency');
+    }
+
+    const pricing = rebuildPricingFromSnapshot({
+      currency,
+      subtotalUsd: snapshot.subtotalUsd,
+      shippingFeeUsd: snapshot.shippingFeeUsd,
+      discountAmountUsd: snapshot.discountAmountUsd,
+      fxRateUsdToKhr: snapshot.fxRateUsdToKhr,
+      fxRateCapturedAt: snapshot.fxRateCapturedAt,
+      fxRateSource: snapshot.fxRateSource,
+    });
+
+    if (
+      !pricing.subtotalUsd.equals(subtotalFromLines) ||
+      !pricing.shippingFeeUsd.equals(shippingFee) ||
+      !pricing.discountAmountUsd.equals(discountAmount)
+    ) {
+      throw new BadRequestException(
+        'The order currency snapshot does not match the priced lines',
+      );
+    }
+    if (pricing.totalAmount.isNegative()) {
+      throw new BadRequestException('Discount cannot exceed the order total');
+    }
+
+    return pricing;
+  }
+
+  
   async resolveOrderLines(
     lines: PlaceOrderLine[],
     tx: OrderTransactionClient,
@@ -750,15 +857,29 @@ async shipOrderForAdmin(
 export { ORDER_STATUS };
 
 /** Projects a resolved line into the nested `items.create` write shape. */
-function toOrderItemCreateInput(line: ResolvedOrderLine) {
+function toOrderItemCreateInput(
+  line: ResolvedOrderLine,
+  pricing: CheckoutPricingSnapshot,
+) {
+  const unitPriceUsd = line.unitPrice.toFixed(2);
+  const lineTotalUsd = line.lineTotal.toFixed(2);
+  const unitPrice = convertLineUsdAmount(line.unitPrice, pricing).toFixed(2);
+  const lineTotal = convertLineUsdAmount(line.lineTotal, pricing).toFixed(2);
   return {
     variantId: line.variantId,
     productName: line.productName,
     sku: line.sku,
     variantOptionsSnapshot: line.variantOptionsSnapshot,
-    unitPrice: line.unitPrice.toFixed(2),
+    unitPrice,
     quantity: line.quantity,
-    lineTotal: line.lineTotal.toFixed(2),
+    lineTotal,
+    currency: pricing.currency,
+    baseCurrency: pricing.baseCurrency,
+    fxRateUsdToKhr: pricing.fxRateUsdToKhr?.toFixed(4) ?? null,
+    fxRateCapturedAt: pricing.fxRateCapturedAt,
+    fxRateSource: pricing.fxRateSource,
+    unitPriceUsd,
+    lineTotalUsd,
     unitCostSnapshot:
       line.unitCostSnapshot == null
         ? null

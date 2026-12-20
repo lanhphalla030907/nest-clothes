@@ -51,6 +51,17 @@ export interface CreatePromotionUsageData {
   amountOff: string | null;
   discountAmount: string;
   subtotalAtUse: string;
+  // Immutable USD-base snapshot (USD-only compatibility path).
+  currency: string;
+  baseCurrency: string;
+  fxRateUsdToKhr: string | null;
+  fxRateCapturedAt: Date | null;
+  // Prisma requires explicit, non-null provenance on every new row. USD writes use
+  // USD_BASE_NO_CONVERSION; LEGACY_* markers exist only on historical rows written
+  // by migration/backfill and must never be produced by an application write path.
+  fxRateSource: string;
+  discountAmountUsd: string;
+  subtotalAtUseUsd: string;
 }
 
 /** Filters the service has already validated and normalised. */

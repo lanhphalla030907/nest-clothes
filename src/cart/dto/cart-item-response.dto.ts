@@ -28,6 +28,23 @@ export class CartItemVariantDto {
   }
 }
 
+/** The one image a bag line renders as its thumbnail. */
+export class CartItemImageDto {
+  imageUrl: string;
+  altText: string | null;
+
+  static fromImage(image: {
+    imageUrl: string;
+    altText: string | null;
+  }): CartItemImageDto {
+    const dto = new CartItemImageDto();
+
+    dto.imageUrl = image.imageUrl;
+    dto.altText = image.altText;
+    return dto;
+  }
+}
+
 /** Public catalog facts about the product the line's variant belongs to. */
 export class CartItemProductDto {
   id: string;
@@ -36,11 +53,14 @@ export class CartItemProductDto {
   basePrice: string;
   status: ProductStatus;
   isActive: boolean;
+  /** The primary product image, falling back to the earliest by display order. */
+  image: CartItemImageDto | null;
 
   static fromCatalog(
     product: NonNullable<CartItemCatalog['variant']['product']>,
   ): CartItemProductDto {
     const dto = new CartItemProductDto();
+    const image = product.images[0];
 
     dto.id = product.id;
     dto.name = product.name;
@@ -48,6 +68,7 @@ export class CartItemProductDto {
     dto.basePrice = toMoneyString(product.basePrice);
     dto.status = product.status as ProductStatus;
     dto.isActive = product.isActive;
+    dto.image = image === undefined ? null : CartItemImageDto.fromImage(image);
     return dto;
   }
 }

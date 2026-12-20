@@ -12,6 +12,7 @@ import {
   CLOUDINARY_RESOURCE_TYPE,
   CLOUDINARY_UPLOAD_FOLDER,
   isAllowedImageMimeType,
+  normalizeImageMimeType,
 } from './cloudinary.constants.js';
 import {
   CLOUDINARY_CLIENT,
@@ -19,6 +20,7 @@ import {
   type CloudinaryClient,
   type CloudinaryCredentials,
   type CloudinaryUploadInput,
+  type CloudinaryUploadOptions,
   type CloudinaryUploadResult,
 } from './cloudinary.types.js';
 
@@ -32,12 +34,15 @@ export class CloudinaryService {
     private readonly credentials: CloudinaryCredentials,
   ) {}
 
-  async upload(input: CloudinaryUploadInput): Promise<CloudinaryUploadResult> {
+  async upload(
+    input: CloudinaryUploadInput,
+    options: CloudinaryUploadOptions = {},
+  ): Promise<CloudinaryUploadResult> {
     this.assertBufferIsPresent(input.buffer);
-    this.assertWithinSizeLimit(input.buffer);
-    this.assertMimeTypeIsAllowed(input.mimeType);
+    this.assertWithinSizeLimit(input.buffer, options.maxFileSizeBytes);
+    this.assertMimeTypeIsAllowed(input.buffer, input.mimeType, options.allowedMimeTypes);
 
-    const response = await this.runUpload(input.buffer);
+    const response = await this.runUpload(input.buffer, options);
 
     return this.toUploadResult(response);
   }
@@ -56,22 +61,70 @@ export class CloudinaryService {
     }
   }
 
-  private assertWithinSizeLimit(buffer: Buffer): void {
-    if (buffer.length > CLOUDINARY_MAX_FILE_SIZE_BYTES) {
+  private assertWithinSizeLimit(buffer: Buffer, maxFileSizeBytes = CLOUDINARY_MAX_FILE_SIZE_BYTES): void {
+    if (buffer.length > maxFileSizeBytes) {
       throw new BadRequestException(
-        `Image file exceeds the maximum size of ${CLOUDINARY_MAX_FILE_SIZE_BYTES} bytes`,
+        `Image file exceeds the maximum size of ${maxFileSizeBytes} bytes`,
       );
     }
   }
 
-  private assertMimeTypeIsAllowed(mimeType: string): void {
-    if (isAllowedImageMimeType(mimeType)) {
-      return;
+  private assertMimeTypeIsAllowed(
+    buffer: Buffer,
+    mimeType: string,
+    allowedMimeTypes: readonly string[] = CLOUDINARY_ALLOWED_MIME_TYPES,
+  ): void {
+    const normalized = normalizeImageMimeType(mimeType);
+    if (normalized.length === 0 || !allowedMimeTypes.includes(normalized)) {
+      throw new BadRequestException(
+        `Unsupported image type. Allowed types: ${allowedMimeTypes.join(', ')}`,
+      );
     }
 
-    throw new BadRequestException(
-      `Unsupported image type. Allowed types: ${CLOUDINARY_ALLOWED_MIME_TYPES.join(', ')}`,
-    );
+    const detected = this.detectImageMimeType(buffer);
+    if (!detected || detected !== normalized || !allowedMimeTypes.includes(detected)) {
+      throw new BadRequestException('Image file content does not match an allowed image type');
+    }
+  }
+
+  private detectImageMimeType(buffer: Buffer): string | null {
+    if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+      return 'image/jpeg';
+    }
+    if (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a
+    ) {
+      return 'image/png';
+    }
+    if (
+      buffer.length >= 12 &&
+      buffer.toString('ascii', 0, 4) === 'RIFF' &&
+      buffer.toString('ascii', 8, 12) === 'WEBP'
+    ) {
+      return 'image/webp';
+    }
+    if (
+      buffer.length >= 12 &&
+      buffer.toString('ascii', 4, 8) === 'ftyp'
+    ) {
+      const brand = buffer.toString('ascii', 8, 12);
+      if (brand === 'avif' || brand === 'avis') return 'image/avif';
+    }
+    if (
+      buffer.length >= 6 &&
+      (buffer.toString('ascii', 0, 6) === 'GIF87a' || buffer.toString('ascii', 0, 6) === 'GIF89a')
+    ) {
+      return 'image/gif';
+    }
+    return null;
   }
 
   private assertPublicIdIsPresent(publicId: string): void {
@@ -80,14 +133,17 @@ export class CloudinaryService {
     }
   }
 
-  private runUpload(buffer: Buffer): Promise<Record<string, unknown>> {
+  private runUpload(
+    buffer: Buffer,
+    options: CloudinaryUploadOptions,
+  ): Promise<Record<string, unknown>> {
     return new Promise((resolve, reject) => {
       try {
         const stream = this.client.uploader.upload_stream(
           {
-            folder: CLOUDINARY_UPLOAD_FOLDER,
+            folder: options.folder ?? CLOUDINARY_UPLOAD_FOLDER,
             resource_type: CLOUDINARY_RESOURCE_TYPE,
-            allowed_formats: [...CLOUDINARY_ALLOWED_FORMATS],
+            allowed_formats: [...(options.allowedFormats ?? CLOUDINARY_ALLOWED_FORMATS)],
             overwrite: false,
           },
           (error: unknown, result: unknown) => {

@@ -47,6 +47,7 @@ export type PosVariantRow = Prisma.ProductVariantGetPayload<{
 
 export interface FindPosVariantsPageParams {
   query?: string;
+  categoryId?: string;
   page: number;
   limit: number;
 }
@@ -92,7 +93,7 @@ export class PosRepository {
     params: FindPosVariantsPageParams,
   ): Promise<PosVariantsPage> {
     const { page, limit } = params;
-    const where = this.buildWhere(params.query);
+    const where = this.buildWhere(params.query, params.categoryId);
 
     const [total, items] = await Promise.all([
       this.prisma.productVariant.count({ where }),
@@ -114,7 +115,10 @@ export class PosRepository {
     return { items, total };
   }
 
-  private buildWhere(query: string | undefined): Prisma.ProductVariantWhereInput {
+  private buildWhere(
+    query: string | undefined,
+    categoryId: string | undefined,
+  ): Prisma.ProductVariantWhereInput {
     // Trim again here so a direct service/repository call behaves like the
     // validated HTTP path: whitespace alone is "no search", not a pattern.
     const term = query?.trim();
@@ -125,6 +129,7 @@ export class PosRepository {
       product: {
         isActive: true,
         status: PRODUCT_STATUS.ACTIVE,
+        ...(categoryId ? { categoryId } : {}),
       },
     };
 

@@ -49,6 +49,20 @@ export class StockAlertSummaryDto {
   totalReserved!: number;
   /** Total available units (on hand - reserved) across variants with a stock row. */
   totalAvailable!: number;
+  /**
+   * Known purchase value of physical on-hand inventory in USD base currency.
+   * Excludes variants whose purchase cost is missing.
+   */
+  stockPurchaseValueUsd!: string;
+  /**
+   * Potential sales value of currently available (on-hand minus reserved) inventory
+   * in USD base currency, using current variant selling price.
+   */
+  potentialSalesValueUsd!: string;
+  /** Variants with inventory row but missing purchase cost (excluded from purchase value). */
+  missingPurchaseCostCount!: number;
+  /** On-hand units whose purchase cost is missing (valuation incomplete for these units). */
+  missingPurchaseCostOnHandUnits!: number;
 }
 
 export class StockAlertsResponseDto {

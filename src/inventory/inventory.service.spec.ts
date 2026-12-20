@@ -81,9 +81,28 @@ describe('InventoryService.findStockAlerts', () => {
     );
   });
 
-  const paginated = (rows: RowInput[], counts: { inStock: number; lowStock: number; outOfStock: number; total: number }) => ({
+  const paginated = (
+    rows: RowInput[],
+    counts: { inStock: number; lowStock: number; outOfStock: number; total: number },
+    valuation: {
+      stockPurchaseValueUsd?: string;
+      potentialSalesValueUsd?: string;
+      missingPurchaseCostCount?: number;
+      missingPurchaseCostOnHandUnits?: number;
+      totalOnHand?: number;
+      totalReserved?: number;
+      totalAvailable?: number;
+    } = {},
+  ) => ({
     items: rows.map(buildRow),
     ...counts,
+    totalOnHand: valuation.totalOnHand ?? 0,
+    totalReserved: valuation.totalReserved ?? 0,
+    totalAvailable: valuation.totalAvailable ?? 0,
+    stockPurchaseValueUsd: valuation.stockPurchaseValueUsd ?? '0.00',
+    potentialSalesValueUsd: valuation.potentialSalesValueUsd ?? '0.00',
+    missingPurchaseCostCount: valuation.missingPurchaseCostCount ?? 0,
+    missingPurchaseCostOnHandUnits: valuation.missingPurchaseCostOnHandUnits ?? 0,
   });
 
   it('derives available and status from the counters and counts every row', async () => {
@@ -98,6 +117,13 @@ describe('InventoryService.findStockAlerts', () => {
       lowStock: 2,
       outOfStock: 1,
       total: 4,
+      totalOnHand: 0,
+      totalReserved: 0,
+      totalAvailable: 0,
+      stockPurchaseValueUsd: '0.00',
+      potentialSalesValueUsd: '0.00',
+      missingPurchaseCostCount: 0,
+      missingPurchaseCostOnHandUnits: 0,
     });
 
     const bySku = new Map(result.items.map((item) => [item.sku, item]));
@@ -207,6 +233,13 @@ describe('InventoryService.findStockAlerts', () => {
       inStock: 0,
       lowStock: 0,
       outOfStock: 0,
+      totalOnHand: 0,
+      totalReserved: 0,
+      totalAvailable: 0,
+      stockPurchaseValueUsd: '0.00',
+      potentialSalesValueUsd: '0.00',
+      missingPurchaseCostCount: 0,
+      missingPurchaseCostOnHandUnits: 0,
     });
 
     const result = await service.findStockAlerts({ page: 1, limit: 10 });
@@ -255,6 +288,34 @@ describe('InventoryService.findStockAlerts', () => {
     const result = await service.findStockAlerts({ page: 1, limit: 10 });
 
     expect(result.items.map((item) => item.sku)).toEqual(['GAMMA', 'DELTA', 'BETA']);
+  });
+
+  it('returns financial valuation summary (USD base) and missing-cost indicators', async () => {
+    repository.findStockAlertsPage.mockResolvedValue(
+      paginated(
+        STOCK_ROWS,
+        { inStock: 1, lowStock: 2, outOfStock: 1, total: 4 },
+        {
+          totalOnHand: 122,
+          totalReserved: 5,
+          totalAvailable: 117,
+          stockPurchaseValueUsd: '1250.50',
+          potentialSalesValueUsd: '3400.00',
+          missingPurchaseCostCount: 2,
+          missingPurchaseCostOnHandUnits: 15,
+        },
+      ),
+    );
+
+    const result = await service.findStockAlerts({ page: 1, limit: 10, status: 'all' });
+
+    expect(result.summary.totalOnHand).toBe(122);
+    expect(result.summary.totalReserved).toBe(5);
+    expect(result.summary.totalAvailable).toBe(117);
+    expect(result.summary.stockPurchaseValueUsd).toBe('1250.50');
+    expect(result.summary.potentialSalesValueUsd).toBe('3400.00');
+    expect(result.summary.missingPurchaseCostCount).toBe(2);
+    expect(result.summary.missingPurchaseCostOnHandUnits).toBe(15);
   });
 });
 

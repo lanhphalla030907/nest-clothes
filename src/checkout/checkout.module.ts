@@ -10,6 +10,7 @@ import { UsersModule } from '../users/users.module.js';
 import { LocationsModule } from '../locations/locations.module.js';
 import { PromotionsModule } from '../promotions/promotions.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
+import { StoreSettingsModule } from '../store-settings/store-settings.module.js';
 import { CheckoutController } from './checkout.controller.js';
 import { CheckoutService } from './checkout.service.js';
 import { CheckoutQuotesRepository } from './repositories/checkout-quotes.repository.js';
@@ -27,6 +28,7 @@ import { CheckoutQuotesRepository } from './repositories/checkout-quotes.reposit
     LocationsModule,
     PromotionsModule,
     NotificationsModule,
+    StoreSettingsModule,
   ],
   controllers: [CheckoutController],
   providers: [CheckoutService, CheckoutQuotesRepository],

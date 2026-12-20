@@ -4,6 +4,7 @@ import {
   Injectable,
   Logger,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   isPaywayConfigured,
@@ -120,8 +121,18 @@ export class PaywayService {
    * @throws BadGateway 502 when PayWay is configured but the call fails or answers
    *   with a non-success `status.code`.
    */
+  /**
+   * Public preflight used before creating a payment attempt so unsupported KHR is
+   * rejected before a pending row is written. USD remains operational.
+   */
+  assertCurrencyChargeable(currency: string): void {
+    const settings = this.requireSettings();
+    this.assertCurrencySupported(currency, settings);
+  }
+
   async generateQr(input: GenerateQrInput): Promise<PaywayQrResult> {
     const settings = this.requireSettings();
+    this.assertCurrencySupported(input.currency, settings);
     const reqTime = formatPaywayRequestTime();
     // The callback URL is *not* an input. It comes from validated configuration and is
     // Base64-encoded here, because the encoded form is both what gets signed and what
@@ -313,6 +324,21 @@ export class PaywayService {
       apv: nonEmptyString(data?.apv),
       transactionDate: nonEmptyString(data?.transaction_date),
     };
+  }
+
+  /**
+   * Enforces the config-based merchant capability guard for KHR. USD remains supported
+   * whenever PayWay is configured; KHR requires explicit operator enablement.
+   */
+  private assertCurrencySupported(
+    currency: string,
+    settings: PaywaySettings,
+  ): void {
+    if (currency.toUpperCase() === 'KHR' && !settings.khrEnabled) {
+      throw new UnprocessableEntityException(
+        'KHR PayWay payments are not enabled for this merchant account',
+      );
+    }
   }
 
   /**

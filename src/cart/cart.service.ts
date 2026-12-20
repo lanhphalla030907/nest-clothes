@@ -34,6 +34,7 @@ const POSTGRES_FOREIGN_KEY_VIOLATION = '23503';
 const CART_ITEMS_VARIANT_FK = 'cart_items_variant_id_fkey';
 
 const ADD_ATTEMPTS = 2;
+const MAX_CART_LINES = 100;
 
 const VARIANT_INACTIVE_MESSAGE =
   'Product variant is not active and cannot be added to a cart';
@@ -42,6 +43,7 @@ const INSUFFICIENT_STOCK_MESSAGE =
 const CART_CHANGED_MESSAGE = 'Cart changed concurrently; retry the request';
 const VARIANT_RESTRICTED_MESSAGE =
   'Product variant is referenced by a cart and cannot be deleted';
+const CART_LINE_LIMIT_MESSAGE = `Cart cannot contain more than ${MAX_CART_LINES} distinct items`;
 
 @Injectable()
 export class CartService {
@@ -72,6 +74,10 @@ export class CartService {
     for (let attempt = 1; attempt <= ADD_ATTEMPTS; attempt += 1) {
       try {
         return await this.cartRepository.runInTransaction(async (tx) => {
+          // Serialize per-cart mutations so the 100-distinct-line limit cannot be
+          // bypassed by concurrent add-item requests.
+          await this.cartRepository.lockCartById(cart.id, tx);
+
           const existing = await this.cartRepository.findItemByCartAndVariant(
             cart.id,
             variant.id,
@@ -92,6 +98,11 @@ export class CartService {
 
           if (dto.quantity > availableStock(inventory)) {
             throw new ConflictException(INSUFFICIENT_STOCK_MESSAGE);
+          }
+
+          const lineCount = await this.cartRepository.countItemsByCart(cart.id, tx);
+          if (lineCount >= MAX_CART_LINES) {
+            throw new BadRequestException(CART_LINE_LIMIT_MESSAGE);
           }
 
           const created = await this.cartRepository.createItem(

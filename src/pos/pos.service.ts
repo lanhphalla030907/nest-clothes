@@ -33,6 +33,7 @@ export class PosService {
 
     const result = await this.posRepository.findVariantsPage({
       query: query.query,
+      categoryId: query.categoryId,
       page,
       limit,
     });

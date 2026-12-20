@@ -47,6 +47,12 @@ export interface CreatePaymentData {
   status: string;
   amount: string;
   currency: string;
+  // Immutable USD-base snapshot (USD-only compatibility path).
+  baseCurrency: string;
+  amountUsd: string | null;
+  fxRateUsdToKhr: string | null;
+  fxRateCapturedAt: Date | null;
+  fxRateSource: string;
 }
 
 /**
@@ -159,6 +165,11 @@ export class PaymentRepository {
         status: data.status,
         amount: data.amount,
         currency: data.currency,
+        baseCurrency: data.baseCurrency,
+        amountUsd: data.amountUsd,
+        fxRateUsdToKhr: data.fxRateUsdToKhr,
+        fxRateCapturedAt: data.fxRateCapturedAt,
+        fxRateSource: data.fxRateSource,
       },
     });
   }

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtAuthModule } from '../auth/jwt/jwt-auth.module.js';
 import { OrderModule } from '../orders/order.module.js';
 import { OrderNumberGenerator } from '../orders/order-number.generator.js';
+import { StoreSettingsModule } from '../store-settings/store-settings.module.js';
 import { PosController } from './pos.controller.js';
 import { PosSalesController } from './pos-sales.controller.js';
 import { PosSaleService } from './pos-sale.service.js';
@@ -25,7 +26,7 @@ import { PosRepository } from './repositories/pos.repository.js';
  * `@Global`.
  */
 @Module({
-  imports: [JwtAuthModule, OrderModule],
+  imports: [JwtAuthModule, OrderModule, StoreSettingsModule],
   controllers: [PosController, PosSalesController],
   providers: [PosService, PosRepository, PosSaleService, OrderNumberGenerator],
 })

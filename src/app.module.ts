@@ -29,6 +29,7 @@ import { PostersModule } from './posters/posters.module.js';
 import { ReceiptModule } from './receipts/receipt.module.js';
 import { LocationsModule } from './locations/locations.module.js';
 import { CollectionsModule } from './collections/collections.module.js';
+import { StoreSettingsModule } from './store-settings/store-settings.module.js';
 import { FeedbackModule } from './feedback/feedback.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { APP_GUARD } from '@nestjs/core';
@@ -50,6 +51,7 @@ import { CspReportController } from './common/csp-report/csp-report.controller.j
     CodAreasModule,
     LocationsModule,
     CollectionsModule,
+    StoreSettingsModule,
     FeedbackModule,
     NotificationsModule,
     ProductsModule,

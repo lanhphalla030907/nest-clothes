@@ -33,6 +33,7 @@ export interface ResolvedFinanceRange {
 export interface FinanceRangeInput {
   from?: string;
   to?: string;
+  allTime?: boolean;
   basis?: FinanceBasis | string;
   currency?: string;
 }
@@ -105,9 +106,29 @@ export function todayInReportingTimeZone(now: Date = new Date()): string {
 export function resolveFinanceRange(
   input: FinanceRangeInput = {},
 ): ResolvedFinanceRange {
-  const to = input.to ?? todayInReportingTimeZone();
-  const from =
-    input.from ?? addCalendarDays(to, -(FINANCE_DEFAULT_RANGE_DAYS - 1));
+  const allTime = input.allTime === true;
+  const hasExplicitFrom = input.from !== undefined;
+  const hasExplicitTo = input.to !== undefined;
+
+  if (allTime && (hasExplicitFrom || hasExplicitTo)) {
+    throw new BadRequestException(
+      'from/to must not be provided when allTime is true',
+    );
+  }
+
+  const basis = (input.basis ?? FINANCE_DEFAULT_BASIS) as FinanceBasis;
+  if (basis !== 'delivered' && basis !== 'booked') {
+    throw new BadRequestException('basis must be delivered or booked');
+  }
+
+  const to = allTime
+    ? todayInReportingTimeZone()
+    : input.to ?? todayInReportingTimeZone();
+  // For allTime the real start is applied by the service from recorded data.
+  // Use `to` as a safe placeholder so a missing service step yields an empty range, not a wrong one.
+  const from = allTime
+    ? to
+    : input.from ?? addCalendarDays(to, -(FINANCE_DEFAULT_RANGE_DAYS - 1));
 
   const fromCalendar = parseCalendarDate(from);
   const toCalendar = parseCalendarDate(to);
@@ -116,20 +137,17 @@ export function resolveFinanceRange(
     throw new BadRequestException('from must not be after to');
   }
 
-  const inclusiveDays =
-    Math.floor(
-      (toCalendar.getTime() - fromCalendar.getTime()) / MILLISECONDS_PER_DAY,
-    ) + 1;
+  if (!allTime) {
+    const inclusiveDays =
+      Math.floor(
+        (toCalendar.getTime() - fromCalendar.getTime()) / MILLISECONDS_PER_DAY,
+      ) + 1;
 
-  if (inclusiveDays > FINANCE_MAX_RANGE_DAYS) {
-    throw new BadRequestException(
-      `reporting range must not exceed ${FINANCE_MAX_RANGE_DAYS} days`,
-    );
-  }
-
-  const basis = (input.basis ?? FINANCE_DEFAULT_BASIS) as FinanceBasis;
-  if (basis !== 'delivered' && basis !== 'booked') {
-    throw new BadRequestException('basis must be delivered or booked');
+    if (inclusiveDays > FINANCE_MAX_RANGE_DAYS) {
+      throw new BadRequestException(
+        `reporting range must not exceed ${FINANCE_MAX_RANGE_DAYS} days`,
+      );
+    }
   }
 
   return {
@@ -140,6 +158,27 @@ export function resolveFinanceRange(
     basis,
     timezone: FINANCE_REPORTING_TIMEZONE,
     currency: input.currency?.trim().toUpperCase() || undefined,
+  };
+}
+
+/**
+ * Applies the real earliest-recorded boundary for an all-time window.
+ *
+ * The earliest date is a reporting-calendar label (YYYY-MM-DD) in
+ * `Asia/Phnom_Penh`. When no records exist, the window collapses to today so the
+ * report remains a valid, empty range instead of an error.
+ */
+export function applyAllTimeStart(
+  range: ResolvedFinanceRange,
+  earliestDate: string | null | undefined,
+): ResolvedFinanceRange {
+  const from = earliestDate ?? range.to;
+  parseCalendarDate(from);
+  return {
+    ...range,
+    from,
+    fromUtc: startOfReportingDayUtc(from),
+    // to/toExclusiveUtc stay anchored to "today" (reporting timezone).
   };
 }
 

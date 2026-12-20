@@ -1335,12 +1335,106 @@ describe('OrderService', () => {
           unitPrice: '129.00',
           quantity: 1,
           lineTotal: '129.00',
+          currency: 'USD',
+          baseCurrency: 'USD',
+          fxRateUsdToKhr: null,
+          fxRateCapturedAt: null,
+          fxRateSource: 'USD_BASE_NO_CONVERSION',
+          unitPriceUsd: '129.00',
+          lineTotalUsd: '129.00',
           unitCostSnapshot: null,
           costCurrency: null,
           costSource: 'UNKNOWN',
           costCapturedAt: null,
         },
       ]);
+    });
+
+    it('copies a KHR quote snapshot onto the order and each line', async () => {
+      const capturedAt = new Date('2026-12-18T12:00:00.000Z');
+      await service.placeOrder(
+        buildInput({
+          shippingFee: '7.50',
+          discountAmount: '0.00',
+          currency: 'KHR',
+          currencySnapshot: {
+            subtotal: '0.00',
+            shippingFee: '0.00',
+            discountAmount: '0.00',
+            totalAmount: '0.00',
+            subtotalUsd: '129.00',
+            shippingFeeUsd: '7.50',
+            discountAmountUsd: '0.00',
+            totalAmountUsd: '136.50',
+            baseCurrency: 'USD',
+            fxRateUsdToKhr: '4100',
+            fxRateCapturedAt: capturedAt,
+            fxRateSource: 'MANUAL_ADMIN_RATE',
+          },
+        }),
+      );
+
+      const data = orderCreateOrder.mock.calls[0][0];
+      expect(data).toMatchObject({
+        currency: 'KHR',
+        baseCurrency: 'USD',
+        fxRateUsdToKhr: '4100.0000',
+        fxRateCapturedAt: capturedAt,
+        fxRateSource: 'MANUAL_ADMIN_RATE',
+        subtotal: '528900.00',
+        shippingFee: '30750.00',
+        discountAmount: '0.00',
+        totalAmount: '559650.00',
+        subtotalUsd: '129.00',
+        shippingFeeUsd: '7.50',
+        discountAmountUsd: '0.00',
+        totalAmountUsd: '136.50',
+      });
+      expect(data.items.create[0]).toMatchObject({
+        unitPrice: '528900.00',
+        lineTotal: '528900.00',
+        unitPriceUsd: '129.00',
+        lineTotalUsd: '129.00',
+        currency: 'KHR',
+        baseCurrency: 'USD',
+        fxRateUsdToKhr: '4100.0000',
+        fxRateCapturedAt: capturedAt,
+        fxRateSource: 'MANUAL_ADMIN_RATE',
+      });
+    });
+
+    it('refuses a KHR order that has no quote snapshot', async () => {
+      await expect(
+        service.placeOrder(buildInput({ currency: 'KHR', shippingFee: '7.50' })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(orderCreateOrder).not.toHaveBeenCalled();
+    });
+
+    it('rejects a snapshot whose USD mirrors do not match the catalogue lines', async () => {
+      const capturedAt = new Date('2026-12-18T12:00:00.000Z');
+      await expect(
+        service.placeOrder(
+          buildInput({
+            shippingFee: '7.50',
+            currency: 'KHR',
+            currencySnapshot: {
+              subtotal: '4100.00',
+              shippingFee: '30750.00',
+              discountAmount: '0.00',
+              totalAmount: '34850.00',
+              subtotalUsd: '1.00',
+              shippingFeeUsd: '7.50',
+              discountAmountUsd: '0.00',
+              totalAmountUsd: '8.50',
+              baseCurrency: 'USD',
+              fxRateUsdToKhr: '4100',
+              fxRateCapturedAt: capturedAt,
+              fxRateSource: 'MANUAL_ADMIN_RATE',
+            },
+          }),
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(orderCreateOrder).not.toHaveBeenCalled();
     });
 
     it('snapshots the current internal variant cost with the order line', async () => {

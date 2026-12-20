@@ -604,13 +604,56 @@ export class DeliveryService {
           }
         }
 
+        // Copy immutable currency/FX snapshot from the original order. Never use
+        // current store settings rate for historical COD collections.
+        const orderCurrency = order.currency.toUpperCase();
+        const amount =
+          orderCurrency === 'KHR'
+            ? new Prisma.Decimal(dto.amount).toFixed(0)
+            : new Prisma.Decimal(dto.amount).toFixed(2);
+
+        if (orderCurrency !== 'USD' && orderCurrency !== 'KHR') {
+          throw new BadRequestException(
+            'COD collection is only supported for USD or KHR orders',
+          );
+        }
+
+        const baseCurrency = (order.baseCurrency ?? 'USD').toUpperCase();
+        const amountUsd =
+          order.totalAmountUsd == null
+            ? (orderCurrency === 'USD' ? amount : null)
+            : new Prisma.Decimal(order.totalAmountUsd).toFixed(2);
+        const fxRateUsdToKhr =
+          orderCurrency === 'KHR' && order.fxRateUsdToKhr != null
+            ? new Prisma.Decimal(order.fxRateUsdToKhr).toFixed(4)
+            : null;
+        const fxRateCapturedAt =
+          orderCurrency === 'KHR' ? (order.fxRateCapturedAt ?? null) : null;
+        const fxRateSource =
+          order.fxRateSource ??
+          (orderCurrency === 'USD' ? 'USD_BASE_NO_CONVERSION' : 'MANUAL_ADMIN_RATE');
+
+        if (
+          orderCurrency === 'KHR' &&
+          (amountUsd === null || fxRateUsdToKhr === null || fxRateCapturedAt === null)
+        ) {
+          throw new ConflictException(
+            'KHR order is missing its original FX snapshot; COD collection cannot be recorded safely',
+          );
+        }
+
         return this.deliveryRepo.createCodCollection(
           {
             orderId: order.id,
             paymentId: payment?.id ?? null,
             collectedById: staffId,
-            amount: dto.amount,
-            currency: dto.currency,
+            amount,
+            currency: orderCurrency,
+            baseCurrency,
+            amountUsd,
+            fxRateUsdToKhr,
+            fxRateCapturedAt,
+            fxRateSource,
             notes: dto.notes,
             receiptProof,
           },

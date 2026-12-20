@@ -928,3 +928,12 @@ export type PromotionUsage = Prisma.PromotionUsageModel
  * destroying the drop or the referenced row.
  */
 export type NextDrop = Prisma.NextDropModel
+/**
+ * Model StoreSetting
+ * Singleton row for storefront/admin-managed store identity and contact settings.
+ * 
+ * There is exactly one logical settings record (`id = "default"`). The service
+ * creates it on first read and rejects any attempt to operate on another row.
+ * Currency is an ISO 4217 code (e.g. USD), never a display symbol.
+ */
+export type StoreSetting = Prisma.StoreSettingModel

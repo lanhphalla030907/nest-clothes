@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import {
   addCalendarDays,
+  applyAllTimeStart,
   formatCalendarDate,
   grossProfitFromKnownCost,
   isCoveragePartial,
@@ -120,6 +121,46 @@ describe('resolveFinanceRange', () => {
     expect(() =>
       resolveFinanceRange({ from: '2026-09-01', to: '2026-02-31' }),
     ).toThrow(BadRequestException);
+  });
+
+  it('allows an all-time range without the 366-day cap and anchors end to today', () => {
+    const range = resolveFinanceRange({
+      allTime: true,
+      basis: 'delivered',
+      currency: 'usd',
+    });
+
+    expect(range.to).toBe(todayInReportingTimeZone());
+    expect(range.basis).toBe('delivered');
+    expect(range.currency).toBe('USD');
+    // from is a placeholder until service applies earliest recorded activity
+    expect(range.from).toBe(range.to);
+  });
+
+  it('rejects explicit from/to when allTime is requested', () => {
+    expect(() =>
+      resolveFinanceRange({ allTime: true, from: '2020-01-01' }),
+    ).toThrow(/allTime/);
+    expect(() =>
+      resolveFinanceRange({ allTime: true, to: '2020-01-01' }),
+    ).toThrow(/allTime/);
+  });
+});
+
+describe('applyAllTimeStart', () => {
+  it('uses earliest recorded business day and keeps end exclusive boundary', () => {
+    const base = resolveFinanceRange({ allTime: true });
+    const resolved = applyAllTimeStart(base, '2024-01-15');
+    expect(resolved.from).toBe('2024-01-15');
+    expect(resolved.fromUtc.toISOString()).toBe('2024-01-14T17:00:00.000Z');
+    expect(resolved.to).toBe(base.to);
+    expect(resolved.toExclusiveUtc).toEqual(base.toExclusiveUtc);
+  });
+
+  it('falls back to today when there is no recorded activity', () => {
+    const base = resolveFinanceRange({ allTime: true });
+    const resolved = applyAllTimeStart(base, null);
+    expect(resolved.from).toBe(base.to);
   });
 });
 

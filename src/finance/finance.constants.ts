@@ -21,7 +21,7 @@ export const FINANCE_REPORTING_UTC_OFFSET_MINUTES = 7 * 60;
 /** The default reporting window, in days, when the caller supplies no dates. */
 export const FINANCE_DEFAULT_RANGE_DAYS = 30;
 
-/** The largest reporting window an administrator may request. */
+/** The largest reporting window an administrator may request for an explicit custom/bounded range. */
 export const FINANCE_MAX_RANGE_DAYS = 366;
 
 /** The only revenue-recognition bases the finance endpoints expose. */

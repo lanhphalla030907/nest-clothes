@@ -80,6 +80,9 @@ export type OrderItemAvgAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   quantity: number | null
   lineTotal: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  unitPriceUsd: runtime.Decimal | null
+  lineTotalUsd: runtime.Decimal | null
   unitCostSnapshot: runtime.Decimal | null
 }
 
@@ -87,6 +90,9 @@ export type OrderItemSumAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   quantity: number | null
   lineTotal: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  unitPriceUsd: runtime.Decimal | null
+  lineTotalUsd: runtime.Decimal | null
   unitCostSnapshot: runtime.Decimal | null
 }
 
@@ -99,6 +105,13 @@ export type OrderItemMinAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   quantity: number | null
   lineTotal: runtime.Decimal | null
+  currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  unitPriceUsd: runtime.Decimal | null
+  lineTotalUsd: runtime.Decimal | null
   unitCostSnapshot: runtime.Decimal | null
   costCurrency: string | null
   costSource: string | null
@@ -115,6 +128,13 @@ export type OrderItemMaxAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   quantity: number | null
   lineTotal: runtime.Decimal | null
+  currency: string | null
+  baseCurrency: string | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
+  unitPriceUsd: runtime.Decimal | null
+  lineTotalUsd: runtime.Decimal | null
   unitCostSnapshot: runtime.Decimal | null
   costCurrency: string | null
   costSource: string | null
@@ -132,6 +152,13 @@ export type OrderItemCountAggregateOutputType = {
   unitPrice: number
   quantity: number
   lineTotal: number
+  currency: number
+  baseCurrency: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
+  unitPriceUsd: number
+  lineTotalUsd: number
   unitCostSnapshot: number
   costCurrency: number
   costSource: number
@@ -145,6 +172,9 @@ export type OrderItemAvgAggregateInputType = {
   unitPrice?: true
   quantity?: true
   lineTotal?: true
+  fxRateUsdToKhr?: true
+  unitPriceUsd?: true
+  lineTotalUsd?: true
   unitCostSnapshot?: true
 }
 
@@ -152,6 +182,9 @@ export type OrderItemSumAggregateInputType = {
   unitPrice?: true
   quantity?: true
   lineTotal?: true
+  fxRateUsdToKhr?: true
+  unitPriceUsd?: true
+  lineTotalUsd?: true
   unitCostSnapshot?: true
 }
 
@@ -164,6 +197,13 @@ export type OrderItemMinAggregateInputType = {
   unitPrice?: true
   quantity?: true
   lineTotal?: true
+  currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  unitPriceUsd?: true
+  lineTotalUsd?: true
   unitCostSnapshot?: true
   costCurrency?: true
   costSource?: true
@@ -180,6 +220,13 @@ export type OrderItemMaxAggregateInputType = {
   unitPrice?: true
   quantity?: true
   lineTotal?: true
+  currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  unitPriceUsd?: true
+  lineTotalUsd?: true
   unitCostSnapshot?: true
   costCurrency?: true
   costSource?: true
@@ -197,6 +244,13 @@ export type OrderItemCountAggregateInputType = {
   unitPrice?: true
   quantity?: true
   lineTotal?: true
+  currency?: true
+  baseCurrency?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
+  unitPriceUsd?: true
+  lineTotalUsd?: true
   unitCostSnapshot?: true
   costCurrency?: true
   costSource?: true
@@ -301,6 +355,13 @@ export type OrderItemGroupByOutputType = {
   unitPrice: runtime.Decimal
   quantity: number
   lineTotal: runtime.Decimal
+  currency: string
+  baseCurrency: string
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
+  unitPriceUsd: runtime.Decimal | null
+  lineTotalUsd: runtime.Decimal | null
   unitCostSnapshot: runtime.Decimal | null
   costCurrency: string | null
   costSource: string | null
@@ -341,6 +402,13 @@ export type OrderItemWhereInput = {
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   lineTotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFilter<"OrderItem"> | string
+  baseCurrency?: Prisma.StringFilter<"OrderItem"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"OrderItem"> | string
+  unitPriceUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   costSource?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -360,6 +428,13 @@ export type OrderItemOrderByWithRelationInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   costCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
   costSource?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -382,6 +457,13 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   lineTotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFilter<"OrderItem"> | string
+  baseCurrency?: Prisma.StringFilter<"OrderItem"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"OrderItem"> | string
+  unitPriceUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   costSource?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -401,6 +483,13 @@ export type OrderItemOrderByWithAggregationInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   costCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
   costSource?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -426,6 +515,13 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   lineTotal?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
+  unitPriceUsd?: Prisma.DecimalNullableWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.DecimalNullableWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.DecimalNullableWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   costSource?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
@@ -441,6 +537,13 @@ export type OrderItemCreateInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -460,6 +563,13 @@ export type OrderItemUncheckedCreateInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -475,6 +585,13 @@ export type OrderItemUpdateInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -494,6 +611,13 @@ export type OrderItemUncheckedUpdateInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -511,6 +635,13 @@ export type OrderItemCreateManyInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -526,6 +657,13 @@ export type OrderItemUpdateManyMutationInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -543,6 +681,13 @@ export type OrderItemUncheckedUpdateManyInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -570,6 +715,13 @@ export type OrderItemCountOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrder
   costCurrency?: Prisma.SortOrder
   costSource?: Prisma.SortOrder
@@ -581,6 +733,9 @@ export type OrderItemAvgOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrder
 }
 
@@ -593,6 +748,13 @@ export type OrderItemMaxOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrder
   costCurrency?: Prisma.SortOrder
   costSource?: Prisma.SortOrder
@@ -609,6 +771,13 @@ export type OrderItemMinOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrder
   costCurrency?: Prisma.SortOrder
   costSource?: Prisma.SortOrder
@@ -620,6 +789,9 @@ export type OrderItemSumOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   lineTotal?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  unitPriceUsd?: Prisma.SortOrder
+  lineTotalUsd?: Prisma.SortOrder
   unitCostSnapshot?: Prisma.SortOrder
 }
 
@@ -715,6 +887,13 @@ export type OrderItemCreateWithoutVariantInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -732,6 +911,13 @@ export type OrderItemUncheckedCreateWithoutVariantInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -778,6 +964,13 @@ export type OrderItemScalarWhereInput = {
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   lineTotal?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFilter<"OrderItem"> | string
+  baseCurrency?: Prisma.StringFilter<"OrderItem"> | string
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"OrderItem"> | string
+  unitPriceUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.DecimalNullableFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   costSource?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -793,6 +986,13 @@ export type OrderItemCreateWithoutOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -810,6 +1010,13 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -852,6 +1059,13 @@ export type OrderItemCreateManyVariantInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -867,6 +1081,13 @@ export type OrderItemUpdateWithoutVariantInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -884,6 +1105,13 @@ export type OrderItemUncheckedUpdateWithoutVariantInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -900,6 +1128,13 @@ export type OrderItemUncheckedUpdateManyWithoutVariantInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -916,6 +1151,13 @@ export type OrderItemCreateManyOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity: number
   lineTotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  baseCurrency?: string
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
+  unitPriceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: string | null
   costSource?: string | null
@@ -931,6 +1173,13 @@ export type OrderItemUpdateWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -948,6 +1197,13 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -964,6 +1220,13 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  lineTotalUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unitCostSnapshot?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   costCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -983,6 +1246,13 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   unitPrice?: boolean
   quantity?: boolean
   lineTotal?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  unitPriceUsd?: boolean
+  lineTotalUsd?: boolean
   unitCostSnapshot?: boolean
   costCurrency?: boolean
   costSource?: boolean
@@ -1002,6 +1272,13 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   unitPrice?: boolean
   quantity?: boolean
   lineTotal?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  unitPriceUsd?: boolean
+  lineTotalUsd?: boolean
   unitCostSnapshot?: boolean
   costCurrency?: boolean
   costSource?: boolean
@@ -1021,6 +1298,13 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   unitPrice?: boolean
   quantity?: boolean
   lineTotal?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  unitPriceUsd?: boolean
+  lineTotalUsd?: boolean
   unitCostSnapshot?: boolean
   costCurrency?: boolean
   costSource?: boolean
@@ -1040,6 +1324,13 @@ export type OrderItemSelectScalar = {
   unitPrice?: boolean
   quantity?: boolean
   lineTotal?: boolean
+  currency?: boolean
+  baseCurrency?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
+  unitPriceUsd?: boolean
+  lineTotalUsd?: boolean
   unitCostSnapshot?: boolean
   costCurrency?: boolean
   costSource?: boolean
@@ -1047,7 +1338,7 @@ export type OrderItemSelectScalar = {
   createdAt?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "variantId" | "productName" | "sku" | "variantOptionsSnapshot" | "unitPrice" | "quantity" | "lineTotal" | "unitCostSnapshot" | "costCurrency" | "costSource" | "costCapturedAt" | "createdAt", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "variantId" | "productName" | "sku" | "variantOptionsSnapshot" | "unitPrice" | "quantity" | "lineTotal" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "unitPriceUsd" | "lineTotalUsd" | "unitCostSnapshot" | "costCurrency" | "costSource" | "costCapturedAt" | "createdAt", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
@@ -1077,6 +1368,30 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     unitPrice: runtime.Decimal
     quantity: number
     lineTotal: runtime.Decimal
+    /**
+     * Transaction currency of this line, copied from the order. The two canonical
+     * amounts above are in this currency; no duplicate `*_Transaction` fields exist.
+     */
+    currency: string
+    /**
+     * USD is the permanent base currency for the two snapshot amounts below.
+     */
+    baseCurrency: string
+    /**
+     * FX snapshot copied from the order for explicit legacy classification/audit.
+     * NULL for USD rows and legacy unknown-FX KHR rows.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    /**
+     * Explicit FX provenance/classification (includes LEGACY_KHR_FX_UNKNOWN).
+     */
+    fxRateSource: string
+    /**
+     * USD-base mirrors. NULL only for legacy KHR rows with unknown historical FX.
+     */
+    unitPriceUsd: runtime.Decimal | null
+    lineTotalUsd: runtime.Decimal | null
     /**
      * Cost is frozen at sale time; null remains an explicit unknown for legacy
      * orders and variants without a recorded cost.
@@ -1520,6 +1835,13 @@ export interface OrderItemFieldRefs {
   readonly unitPrice: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly lineTotal: Prisma.FieldRef<"OrderItem", 'Decimal'>
+  readonly currency: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"OrderItem", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly unitPriceUsd: Prisma.FieldRef<"OrderItem", 'Decimal'>
+  readonly lineTotalUsd: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly unitCostSnapshot: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly costCurrency: Prisma.FieldRef<"OrderItem", 'String'>
   readonly costSource: Prisma.FieldRef<"OrderItem", 'String'>

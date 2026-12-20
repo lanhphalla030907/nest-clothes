@@ -48,10 +48,14 @@ export type AggregateCodCollection = {
 
 export type CodCollectionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
 }
 
 export type CodCollectionSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
 }
 
 export type CodCollectionMinAggregateOutputType = {
@@ -61,6 +65,11 @@ export type CodCollectionMinAggregateOutputType = {
   collectedById: string | null
   amount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
   collectedAt: Date | null
   notes: string | null
 }
@@ -72,6 +81,11 @@ export type CodCollectionMaxAggregateOutputType = {
   collectedById: string | null
   amount: runtime.Decimal | null
   currency: string | null
+  baseCurrency: string | null
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string | null
   collectedAt: Date | null
   notes: string | null
 }
@@ -83,6 +97,11 @@ export type CodCollectionCountAggregateOutputType = {
   collectedById: number
   amount: number
   currency: number
+  baseCurrency: number
+  amountUsd: number
+  fxRateUsdToKhr: number
+  fxRateCapturedAt: number
+  fxRateSource: number
   collectedAt: number
   notes: number
   receiptProof: number
@@ -92,10 +111,14 @@ export type CodCollectionCountAggregateOutputType = {
 
 export type CodCollectionAvgAggregateInputType = {
   amount?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
 }
 
 export type CodCollectionSumAggregateInputType = {
   amount?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
 }
 
 export type CodCollectionMinAggregateInputType = {
@@ -105,6 +128,11 @@ export type CodCollectionMinAggregateInputType = {
   collectedById?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   collectedAt?: true
   notes?: true
 }
@@ -116,6 +144,11 @@ export type CodCollectionMaxAggregateInputType = {
   collectedById?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   collectedAt?: true
   notes?: true
 }
@@ -127,6 +160,11 @@ export type CodCollectionCountAggregateInputType = {
   collectedById?: true
   amount?: true
   currency?: true
+  baseCurrency?: true
+  amountUsd?: true
+  fxRateUsdToKhr?: true
+  fxRateCapturedAt?: true
+  fxRateSource?: true
   collectedAt?: true
   notes?: true
   receiptProof?: true
@@ -226,6 +264,11 @@ export type CodCollectionGroupByOutputType = {
   collectedById: string
   amount: runtime.Decimal
   currency: string
+  baseCurrency: string
+  amountUsd: runtime.Decimal | null
+  fxRateUsdToKhr: runtime.Decimal | null
+  fxRateCapturedAt: Date | null
+  fxRateSource: string
   collectedAt: Date
   notes: string | null
   receiptProof: runtime.JsonValue | null
@@ -261,6 +304,11 @@ export type CodCollectionWhereInput = {
   collectedById?: Prisma.UuidFilter<"CodCollection"> | string
   amount?: Prisma.DecimalFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CodCollection"> | string
+  baseCurrency?: Prisma.StringFilter<"CodCollection"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CodCollection"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CodCollection"> | string
   collectedAt?: Prisma.DateTimeFilter<"CodCollection"> | Date | string
   notes?: Prisma.StringNullableFilter<"CodCollection"> | string | null
   receiptProof?: Prisma.JsonNullableFilter<"CodCollection">
@@ -276,6 +324,11 @@ export type CodCollectionOrderByWithRelationInput = {
   collectedById?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   collectedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptProof?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -294,6 +347,11 @@ export type CodCollectionWhereUniqueInput = Prisma.AtLeast<{
   collectedById?: Prisma.UuidFilter<"CodCollection"> | string
   amount?: Prisma.DecimalFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CodCollection"> | string
+  baseCurrency?: Prisma.StringFilter<"CodCollection"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CodCollection"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CodCollection"> | string
   collectedAt?: Prisma.DateTimeFilter<"CodCollection"> | Date | string
   notes?: Prisma.StringNullableFilter<"CodCollection"> | string | null
   receiptProof?: Prisma.JsonNullableFilter<"CodCollection">
@@ -309,6 +367,11 @@ export type CodCollectionOrderByWithAggregationInput = {
   collectedById?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   collectedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptProof?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -329,6 +392,11 @@ export type CodCollectionScalarWhereWithAggregatesInput = {
   collectedById?: Prisma.UuidWithAggregatesFilter<"CodCollection"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"CodCollection"> | string
+  baseCurrency?: Prisma.StringWithAggregatesFilter<"CodCollection"> | string
+  amountUsd?: Prisma.DecimalNullableWithAggregatesFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableWithAggregatesFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CodCollection"> | Date | string | null
+  fxRateSource?: Prisma.StringWithAggregatesFilter<"CodCollection"> | string
   collectedAt?: Prisma.DateTimeWithAggregatesFilter<"CodCollection"> | Date | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"CodCollection"> | string | null
   receiptProof?: Prisma.JsonNullableWithAggregatesFilter<"CodCollection">
@@ -338,6 +406,11 @@ export type CodCollectionCreateInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -353,6 +426,11 @@ export type CodCollectionUncheckedCreateInput = {
   collectedById: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -362,6 +440,11 @@ export type CodCollectionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -377,6 +460,11 @@ export type CodCollectionUncheckedUpdateInput = {
   collectedById?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -389,6 +477,11 @@ export type CodCollectionCreateManyInput = {
   collectedById: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -398,6 +491,11 @@ export type CodCollectionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -410,6 +508,11 @@ export type CodCollectionUncheckedUpdateManyInput = {
   collectedById?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -437,6 +540,11 @@ export type CodCollectionCountOrderByAggregateInput = {
   collectedById?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   collectedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   receiptProof?: Prisma.SortOrder
@@ -444,6 +552,8 @@ export type CodCollectionCountOrderByAggregateInput = {
 
 export type CodCollectionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
 }
 
 export type CodCollectionMaxOrderByAggregateInput = {
@@ -453,6 +563,11 @@ export type CodCollectionMaxOrderByAggregateInput = {
   collectedById?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   collectedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
 }
@@ -464,12 +579,19 @@ export type CodCollectionMinOrderByAggregateInput = {
   collectedById?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  baseCurrency?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
+  fxRateCapturedAt?: Prisma.SortOrder
+  fxRateSource?: Prisma.SortOrder
   collectedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
 }
 
 export type CodCollectionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  amountUsd?: Prisma.SortOrder
+  fxRateUsdToKhr?: Prisma.SortOrder
 }
 
 export type CodCollectionCreateNestedManyWithoutCollectedByInput = {
@@ -592,6 +714,11 @@ export type CodCollectionCreateWithoutCollectedByInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -605,6 +732,11 @@ export type CodCollectionUncheckedCreateWithoutCollectedByInput = {
   paymentId?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -646,6 +778,11 @@ export type CodCollectionScalarWhereInput = {
   collectedById?: Prisma.UuidFilter<"CodCollection"> | string
   amount?: Prisma.DecimalFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"CodCollection"> | string
+  baseCurrency?: Prisma.StringFilter<"CodCollection"> | string
+  amountUsd?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.DecimalNullableFilter<"CodCollection"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.DateTimeNullableFilter<"CodCollection"> | Date | string | null
+  fxRateSource?: Prisma.StringFilter<"CodCollection"> | string
   collectedAt?: Prisma.DateTimeFilter<"CodCollection"> | Date | string
   notes?: Prisma.StringNullableFilter<"CodCollection"> | string | null
   receiptProof?: Prisma.JsonNullableFilter<"CodCollection">
@@ -655,6 +792,11 @@ export type CodCollectionCreateWithoutOrderInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -668,6 +810,11 @@ export type CodCollectionUncheckedCreateWithoutOrderInput = {
   collectedById: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -703,6 +850,11 @@ export type CodCollectionCreateWithoutPaymentInput = {
   id?: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -716,6 +868,11 @@ export type CodCollectionUncheckedCreateWithoutPaymentInput = {
   collectedById: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -741,6 +898,11 @@ export type CodCollectionUpdateWithoutPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -754,6 +916,11 @@ export type CodCollectionUncheckedUpdateWithoutPaymentInput = {
   collectedById?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -765,6 +932,11 @@ export type CodCollectionCreateManyCollectedByInput = {
   paymentId?: string | null
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -774,6 +946,11 @@ export type CodCollectionUpdateWithoutCollectedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -787,6 +964,11 @@ export type CodCollectionUncheckedUpdateWithoutCollectedByInput = {
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -798,6 +980,11 @@ export type CodCollectionUncheckedUpdateManyWithoutCollectedByInput = {
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -809,6 +996,11 @@ export type CodCollectionCreateManyOrderInput = {
   collectedById: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
+  baseCurrency?: string
+  amountUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Date | string | null
+  fxRateSource: string
   collectedAt?: Date | string
   notes?: string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -818,6 +1010,11 @@ export type CodCollectionUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -831,6 +1028,11 @@ export type CodCollectionUncheckedUpdateWithoutOrderInput = {
   collectedById?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -842,6 +1044,11 @@ export type CodCollectionUncheckedUpdateManyWithoutOrderInput = {
   collectedById?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  baseCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateUsdToKhr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fxRateCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fxRateSource?: Prisma.StringFieldUpdateOperationsInput | string
   collectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptProof?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -856,6 +1063,11 @@ export type CodCollectionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   collectedById?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   collectedAt?: boolean
   notes?: boolean
   receiptProof?: boolean
@@ -871,6 +1083,11 @@ export type CodCollectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   collectedById?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   collectedAt?: boolean
   notes?: boolean
   receiptProof?: boolean
@@ -886,6 +1103,11 @@ export type CodCollectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   collectedById?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   collectedAt?: boolean
   notes?: boolean
   receiptProof?: boolean
@@ -901,12 +1123,17 @@ export type CodCollectionSelectScalar = {
   collectedById?: boolean
   amount?: boolean
   currency?: boolean
+  baseCurrency?: boolean
+  amountUsd?: boolean
+  fxRateUsdToKhr?: boolean
+  fxRateCapturedAt?: boolean
+  fxRateSource?: boolean
   collectedAt?: boolean
   notes?: boolean
   receiptProof?: boolean
 }
 
-export type CodCollectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "paymentId" | "collectedById" | "amount" | "currency" | "collectedAt" | "notes" | "receiptProof", ExtArgs["result"]["codCollection"]>
+export type CodCollectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "paymentId" | "collectedById" | "amount" | "currency" | "baseCurrency" | "amountUsd" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "collectedAt" | "notes" | "receiptProof", ExtArgs["result"]["codCollection"]>
 export type CodCollectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   payment?: boolean | Prisma.CodCollection$paymentArgs<ExtArgs>
@@ -937,6 +1164,23 @@ export type $CodCollectionPayload<ExtArgs extends runtime.Types.Extensions.Inter
     collectedById: string
     amount: runtime.Decimal
     currency: string
+    /**
+     * USD is the permanent base currency for the audit snapshot below.
+     */
+    baseCurrency: string
+    /**
+     * USD-base amount copied from the order. NULL only for legacy KHR rows with unknown historical FX.
+     */
+    amountUsd: runtime.Decimal | null
+    /**
+     * Immutable FX snapshot copied from the order. NULL for USD rows and legacy unknown-FX KHR rows.
+     */
+    fxRateUsdToKhr: runtime.Decimal | null
+    fxRateCapturedAt: Date | null
+    /**
+     * FX provenance/classification (LEGACY_USD_RATE_UNKNOWN, USD_BASE_NO_CONVERSION, LEGACY_KHR_FX_UNKNOWN, MANUAL_ADMIN_RATE).
+     */
+    fxRateSource: string
     collectedAt: Date
     notes: string | null
     receiptProof: runtime.JsonValue | null
@@ -1372,6 +1616,11 @@ export interface CodCollectionFieldRefs {
   readonly collectedById: Prisma.FieldRef<"CodCollection", 'String'>
   readonly amount: Prisma.FieldRef<"CodCollection", 'Decimal'>
   readonly currency: Prisma.FieldRef<"CodCollection", 'String'>
+  readonly baseCurrency: Prisma.FieldRef<"CodCollection", 'String'>
+  readonly amountUsd: Prisma.FieldRef<"CodCollection", 'Decimal'>
+  readonly fxRateUsdToKhr: Prisma.FieldRef<"CodCollection", 'Decimal'>
+  readonly fxRateCapturedAt: Prisma.FieldRef<"CodCollection", 'DateTime'>
+  readonly fxRateSource: Prisma.FieldRef<"CodCollection", 'String'>
   readonly collectedAt: Prisma.FieldRef<"CodCollection", 'DateTime'>
   readonly notes: Prisma.FieldRef<"CodCollection", 'String'>
   readonly receiptProof: Prisma.FieldRef<"CodCollection", 'Json'>
