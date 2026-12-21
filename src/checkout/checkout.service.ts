@@ -178,6 +178,7 @@ export class CheckoutService {
         );
         const shippingFee = new Prisma.Decimal(provider.baseFee);
         const requestedCouponCode = normalizePromotionCode(dto.couponCode);
+        const customerNote = this.normalizeCustomerNote(dto.customerNote);
         const evaluation = await this.promotionEvaluator.evaluate(
           {
             userId,
@@ -250,6 +251,7 @@ export class CheckoutService {
             discountAmount: discountAmountValue,
             totalAmount: totalAmountValue,
             couponCode,
+            customerNote,
             appliedPromotions: this.promotionSnapshotJson(
               evaluation.appliedPromotions,
             ),
@@ -297,6 +299,7 @@ export class CheckoutService {
           discountAmountUsd: pricing.discountAmountUsd,
           totalAmountUsd: pricing.totalAmountUsd,
           expiresAt,
+          customerNote,
         });
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -652,6 +655,7 @@ export class CheckoutService {
     input.codAreaId = codArea?.id ?? null;
     input.codAreaCode = codArea?.code ?? null;
     input.codAreaName = codArea?.name ?? null;
+    input.customerNote = quote.customerNote ?? null;
 
     const order = await this.orderService.writeOrder(
       input,
@@ -1044,6 +1048,16 @@ export class CheckoutService {
       variantId: item.variantId,
       quantity: item.quantity,
     }));
+  }
+
+  private normalizeCustomerNote(note: unknown): string | null {
+    if (typeof note !== 'string') return null;
+    const trimmed = note.trim();
+    if (trimmed.length === 0) return null;
+    if (trimmed.length > 500) {
+      throw new BadRequestException('Customer note must be 500 characters or fewer');
+    }
+    return trimmed;
   }
 
   private buildOrderInput(

@@ -148,6 +148,7 @@ export type OrderMinAggregateOutputType = {
   shippingLocationPcode: string | null
   shippingPostalCode: string | null
   shippingCountryCode: string | null
+  customerNote: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -187,6 +188,7 @@ export type OrderMaxAggregateOutputType = {
   shippingLocationPcode: string | null
   shippingPostalCode: string | null
   shippingCountryCode: string | null
+  customerNote: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -227,6 +229,7 @@ export type OrderCountAggregateOutputType = {
   shippingLocationSnapshot: number
   shippingPostalCode: number
   shippingCountryCode: number
+  customerNote: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -292,6 +295,7 @@ export type OrderMinAggregateInputType = {
   shippingLocationPcode?: true
   shippingPostalCode?: true
   shippingCountryCode?: true
+  customerNote?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -331,6 +335,7 @@ export type OrderMaxAggregateInputType = {
   shippingLocationPcode?: true
   shippingPostalCode?: true
   shippingCountryCode?: true
+  customerNote?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -371,6 +376,7 @@ export type OrderCountAggregateInputType = {
   shippingLocationSnapshot?: true
   shippingPostalCode?: true
   shippingCountryCode?: true
+  customerNote?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -498,6 +504,7 @@ export type OrderGroupByOutputType = {
   shippingLocationSnapshot: runtime.JsonValue | null
   shippingPostalCode: string | null
   shippingCountryCode: string
+  customerNote: string | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -561,6 +568,7 @@ export type OrderWhereInput = {
   shippingLocationSnapshot?: Prisma.JsonNullableFilter<"Order">
   shippingPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingCountryCode?: Prisma.StringFilter<"Order"> | string
+  customerNote?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -613,6 +621,7 @@ export type OrderOrderByWithRelationInput = {
   shippingLocationSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingCountryCode?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -668,6 +677,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   shippingLocationSnapshot?: Prisma.JsonNullableFilter<"Order">
   shippingPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingCountryCode?: Prisma.StringFilter<"Order"> | string
+  customerNote?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -720,6 +730,7 @@ export type OrderOrderByWithAggregationInput = {
   shippingLocationSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
   shippingCountryCode?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -768,6 +779,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   shippingLocationSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   shippingPostalCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   shippingCountryCode?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  customerNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -804,6 +816,7 @@ export type OrderCreateInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -856,6 +869,7 @@ export type OrderUncheckedCreateInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -900,6 +914,7 @@ export type OrderUpdateInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -952,6 +967,7 @@ export type OrderUncheckedUpdateInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -1000,6 +1016,7 @@ export type OrderCreateManyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1036,6 +1053,7 @@ export type OrderUpdateManyMutationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1076,6 +1094,7 @@ export type OrderUncheckedUpdateManyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1131,6 +1150,7 @@ export type OrderCountOrderByAggregateInput = {
   shippingLocationSnapshot?: Prisma.SortOrder
   shippingPostalCode?: Prisma.SortOrder
   shippingCountryCode?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1182,6 +1202,7 @@ export type OrderMaxOrderByAggregateInput = {
   shippingLocationPcode?: Prisma.SortOrder
   shippingPostalCode?: Prisma.SortOrder
   shippingCountryCode?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1221,6 +1242,7 @@ export type OrderMinOrderByAggregateInput = {
   shippingLocationPcode?: Prisma.SortOrder
   shippingPostalCode?: Prisma.SortOrder
   shippingCountryCode?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1558,6 +1580,7 @@ export type OrderCreateWithoutUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -1608,6 +1631,7 @@ export type OrderUncheckedCreateWithoutUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -1685,6 +1709,7 @@ export type OrderScalarWhereInput = {
   shippingLocationSnapshot?: Prisma.JsonNullableFilter<"Order">
   shippingPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
   shippingCountryCode?: Prisma.StringFilter<"Order"> | string
+  customerNote?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -1721,6 +1746,7 @@ export type OrderCreateWithoutTelegramOrderAlertInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -1772,6 +1798,7 @@ export type OrderUncheckedCreateWithoutTelegramOrderAlertInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -1831,6 +1858,7 @@ export type OrderUpdateWithoutTelegramOrderAlertInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -1882,6 +1910,7 @@ export type OrderUncheckedUpdateWithoutTelegramOrderAlertInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -1925,6 +1954,7 @@ export type OrderCreateWithoutShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -1975,6 +2005,7 @@ export type OrderUncheckedCreateWithoutShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2045,6 +2076,7 @@ export type OrderCreateWithoutShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2095,6 +2127,7 @@ export type OrderUncheckedCreateWithoutShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2165,6 +2198,7 @@ export type OrderCreateWithoutCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2215,6 +2249,7 @@ export type OrderUncheckedCreateWithoutCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2285,6 +2320,7 @@ export type OrderCreateWithoutDeliveryAssignmentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2336,6 +2372,7 @@ export type OrderUncheckedCreateWithoutDeliveryAssignmentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2395,6 +2432,7 @@ export type OrderUpdateWithoutDeliveryAssignmentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -2446,6 +2484,7 @@ export type OrderUncheckedUpdateWithoutDeliveryAssignmentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -2489,6 +2528,7 @@ export type OrderCreateWithoutPosSaleIdempotencyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2540,6 +2580,7 @@ export type OrderUncheckedCreateWithoutPosSaleIdempotencyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2599,6 +2640,7 @@ export type OrderUpdateWithoutPosSaleIdempotencyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -2650,6 +2692,7 @@ export type OrderUncheckedUpdateWithoutPosSaleIdempotencyInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -2693,6 +2736,7 @@ export type OrderCreateWithoutCheckoutQuoteInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2744,6 +2788,7 @@ export type OrderUncheckedCreateWithoutCheckoutQuoteInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -2803,6 +2848,7 @@ export type OrderUpdateWithoutCheckoutQuoteInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -2854,6 +2900,7 @@ export type OrderUncheckedUpdateWithoutCheckoutQuoteInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -2897,6 +2944,7 @@ export type OrderCreateWithoutItemsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -2948,6 +2996,7 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
@@ -3007,6 +3056,7 @@ export type OrderUpdateWithoutItemsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -3058,6 +3108,7 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
@@ -3101,6 +3152,7 @@ export type OrderCreateWithoutPaymentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -3152,6 +3204,7 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -3211,6 +3264,7 @@ export type OrderUpdateWithoutPaymentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -3262,6 +3316,7 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -3305,6 +3360,7 @@ export type OrderCreateWithoutCodCollectionsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -3356,6 +3412,7 @@ export type OrderUncheckedCreateWithoutCodCollectionsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -3415,6 +3472,7 @@ export type OrderUpdateWithoutCodCollectionsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -3466,6 +3524,7 @@ export type OrderUncheckedUpdateWithoutCodCollectionsInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -3509,6 +3568,7 @@ export type OrderCreateWithoutPromotionUsagesInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -3560,6 +3620,7 @@ export type OrderUncheckedCreateWithoutPromotionUsagesInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -3619,6 +3680,7 @@ export type OrderUpdateWithoutPromotionUsagesInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -3670,6 +3732,7 @@ export type OrderUncheckedUpdateWithoutPromotionUsagesInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -3716,6 +3779,7 @@ export type OrderCreateManyUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3752,6 +3816,7 @@ export type OrderUpdateWithoutUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -3802,6 +3867,7 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -3849,6 +3915,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3888,6 +3955,7 @@ export type OrderCreateManyShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3924,6 +3992,7 @@ export type OrderUpdateWithoutShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -3974,6 +4043,7 @@ export type OrderUncheckedUpdateWithoutShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -4021,6 +4091,7 @@ export type OrderUncheckedUpdateManyWithoutShippingLocationInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4060,6 +4131,7 @@ export type OrderCreateManyShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4096,6 +4168,7 @@ export type OrderUpdateWithoutShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -4146,6 +4219,7 @@ export type OrderUncheckedUpdateWithoutShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -4193,6 +4267,7 @@ export type OrderUncheckedUpdateManyWithoutShippingProviderInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4232,6 +4307,7 @@ export type OrderCreateManyCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: string | null
   shippingCountryCode: string
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4268,6 +4344,7 @@ export type OrderUpdateWithoutCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -4318,6 +4395,7 @@ export type OrderUncheckedUpdateWithoutCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -4365,6 +4443,7 @@ export type OrderUncheckedUpdateManyWithoutCodAreaInput = {
   shippingLocationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shippingPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shippingCountryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4472,6 +4551,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   shippingLocationSnapshot?: boolean
   shippingPostalCode?: boolean
   shippingCountryCode?: boolean
+  customerNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -4525,6 +4605,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingLocationSnapshot?: boolean
   shippingPostalCode?: boolean
   shippingCountryCode?: boolean
+  customerNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -4569,6 +4650,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shippingLocationSnapshot?: boolean
   shippingPostalCode?: boolean
   shippingCountryCode?: boolean
+  customerNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -4613,11 +4695,12 @@ export type OrderSelectScalar = {
   shippingLocationSnapshot?: boolean
   shippingPostalCode?: boolean
   shippingCountryCode?: boolean
+  customerNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderNumber" | "status" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "paymentMethod" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "shippingRecipientName" | "shippingPhone" | "shippingAddressLine1" | "shippingAddressLine2" | "shippingCity" | "shippingStateProvince" | "shippingLocationPcode" | "shippingLocationSnapshot" | "shippingPostalCode" | "shippingCountryCode" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "orderNumber" | "status" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "paymentMethod" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "shippingRecipientName" | "shippingPhone" | "shippingAddressLine1" | "shippingAddressLine2" | "shippingCity" | "shippingStateProvince" | "shippingLocationPcode" | "shippingLocationSnapshot" | "shippingPostalCode" | "shippingCountryCode" | "customerNote" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -4738,6 +4821,10 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     shippingLocationSnapshot: runtime.JsonValue | null
     shippingPostalCode: string | null
     shippingCountryCode: string
+    /**
+     * Optional customer delivery instructions entered at checkout. Immutable after order creation.
+     */
+    customerNote: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -5210,6 +5297,7 @@ export interface OrderFieldRefs {
   readonly shippingLocationSnapshot: Prisma.FieldRef<"Order", 'Json'>
   readonly shippingPostalCode: Prisma.FieldRef<"Order", 'String'>
   readonly shippingCountryCode: Prisma.FieldRef<"Order", 'String'>
+  readonly customerNote: Prisma.FieldRef<"Order", 'String'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }

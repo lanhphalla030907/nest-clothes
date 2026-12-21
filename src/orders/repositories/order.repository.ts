@@ -64,6 +64,7 @@ export interface CreateOrderData {
   codAreaName?: string | null;
   /** The normalised coupon that actually discounted this order, if any. */
   couponCode?: string | null;
+  customerNote?: string | null;
   shippingRecipientName: string;
   shippingPhone: string;
   shippingAddressLine1: string;
@@ -278,6 +279,8 @@ const ADMIN_ORDER_DETAIL_SELECT = {
   orderNumber: true,
   status: true,
   paymentMethod: true,
+  shippingProviderCode: true,
+  customerNote: true,
   subtotal: true,
   shippingFee: true,
   discountAmount: true,
@@ -341,6 +344,24 @@ const ADMIN_ORDER_DETAIL_SELECT = {
   codCollections: {
     take: 1,
     select: ADMIN_ORDER_COD_COLLECTION_SELECT,
+  },
+  /**
+   * POS sale idempotency record stores the authenticated cashier who processed
+   * the in-store sale. Present only for POS orders created through that flow;
+   * historical POS orders may have no record.
+   */
+  posSaleIdempotency: {
+    select: {
+      cashier: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+        },
+      },
+    },
   },
 } satisfies Prisma.OrderSelect;
 

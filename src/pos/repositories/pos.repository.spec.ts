@@ -17,11 +17,16 @@ const buildRepository = () => {
     count: vi.fn(),
     findMany: vi.fn(),
   };
-  const prisma = { productVariant } as unknown as PrismaService;
+  const product = {
+    count: vi.fn(),
+    findMany: vi.fn(),
+  };
+  const prisma = { productVariant, product } as unknown as PrismaService;
 
   return {
     repository: new PosRepository(prisma),
     productVariant,
+    product,
   };
 };
 
@@ -110,5 +115,37 @@ describe('PosRepository', () => {
       { sku: 'asc' },
       { id: 'asc' },
     ]);
+  });
+
+  it('paginates distinct eligible products and fetches all matching variants per page', async () => {
+    const { repository, product, productVariant } = buildRepository();
+    product.count.mockResolvedValue(18);
+    product.findMany.mockResolvedValue([{ id: 'p-1' }, { id: 'p-2' }]);
+    productVariant.findMany.mockResolvedValue([{ id: 'v-1' }, { id: 'v-2' }, { id: 'v-3' }]);
+
+    const result = await repository.findProductsVariantsPage({
+      page: 2,
+      limit: 15,
+      categoryId: 'cat-1',
+    });
+
+    expect(product.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skip: 15,
+        take: 15,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      }),
+    );
+    expect(productVariant.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          productId: { in: ['p-1', 'p-2'] },
+        }),
+      }),
+    );
+    expect(result).toEqual({
+      items: [{ id: 'v-1' }, { id: 'v-2' }, { id: 'v-3' }],
+      total: 18,
+    });
   });
 });

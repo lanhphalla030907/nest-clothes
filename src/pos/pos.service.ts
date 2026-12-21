@@ -31,12 +31,20 @@ export class PosService {
     const page = query.page ?? DEFAULT_POS_VARIANT_PAGE;
     const limit = query.limit ?? DEFAULT_POS_VARIANT_LIMIT;
 
-    const result = await this.posRepository.findVariantsPage({
-      query: query.query,
-      categoryId: query.categoryId,
-      page,
-      limit,
-    });
+    const result =
+      query.groupBy === 'product'
+        ? await this.posRepository.findProductsVariantsPage({
+            query: query.query,
+            categoryId: query.categoryId,
+            page,
+            limit,
+          })
+        : await this.posRepository.findVariantsPage({
+            query: query.query,
+            categoryId: query.categoryId,
+            page,
+            limit,
+          });
 
     return PosVariantsResponseDto.fromResult(result, page, limit);
   }

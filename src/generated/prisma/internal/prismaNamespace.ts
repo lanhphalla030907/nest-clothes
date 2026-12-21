@@ -4690,6 +4690,7 @@ export const OrderScalarFieldEnum = {
   shippingLocationSnapshot: 'shippingLocationSnapshot',
   shippingPostalCode: 'shippingPostalCode',
   shippingCountryCode: 'shippingCountryCode',
+  customerNote: 'customerNote',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4759,6 +4760,7 @@ export const CheckoutQuoteScalarFieldEnum = {
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
   idempotencyKey: 'idempotencyKey',
+  customerNote: 'customerNote',
   orderId: 'orderId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

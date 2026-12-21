@@ -1354,6 +1354,8 @@ model Order {
   shippingLocationSnapshot Json?     @map("shipping_location_snapshot") @db.JsonB
   shippingPostalCode       String?   @map("shipping_postal_code") @db.VarChar(20)
   shippingCountryCode      String    @map("shipping_country_code") @db.Char(2)
+  /// Optional customer delivery instructions entered at checkout. Immutable after order creation.
+  customerNote             String?   @map("customer_note") @db.VarChar(500)
   createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -1523,6 +1525,8 @@ model CheckoutQuote {
   expiresAt              DateTime  @map("expires_at") @db.Timestamptz
   consumedAt             DateTime? @map("consumed_at") @db.Timestamptz
   idempotencyKey         String?   @map("idempotency_key") @db.VarChar(100)
+  /// Optional customer delivery instructions entered at checkout. Copied to Order on consumption.
+  customerNote           String?   @map("customer_note") @db.VarChar(500)
   orderId                String?   @unique @map("order_id") @db.Uuid
   createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz

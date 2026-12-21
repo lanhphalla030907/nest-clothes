@@ -76,6 +76,8 @@ export class OrderResponseDto {
   codAreaName: string | null;
   /** The normalised coupon that discounted this order, or null. */
   couponCode: string | null;
+  /** Optional customer delivery instructions captured at checkout (read-only). */
+  customerNote: string | null;
   shippingRecipientName: string;
   shippingPhone: string;
   shippingAddressLine1: string;
@@ -114,6 +116,7 @@ export class OrderResponseDto {
     dto.codAreaCode = order.codAreaCode;
     dto.codAreaName = order.codAreaName;
     dto.couponCode = order.couponCode;
+    dto.customerNote = order.customerNote ?? null;
     dto.shippingRecipientName = order.shippingRecipientName;
     dto.shippingPhone = order.shippingPhone;
     dto.shippingAddressLine1 = order.shippingAddressLine1;

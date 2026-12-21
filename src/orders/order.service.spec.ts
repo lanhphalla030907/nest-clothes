@@ -119,6 +119,7 @@ const buildAdminOrderRow = (overrides: Record<string, unknown> = {}) => ({
 const buildAdminDetailRow = (overrides: Record<string, unknown> = {}) => ({
   ...buildOrder(),
   paymentMethod: 'ABA_PAYWAY',
+  shippingProviderCode: null,
   user: {
     id: USER_ID,
     firstName: 'Ada',
@@ -140,6 +141,7 @@ const buildAdminDetailRow = (overrides: Record<string, unknown> = {}) => ({
     },
   ],
   codCollections: [],
+  posSaleIdempotency: null,
   ...overrides,
 });
 
@@ -755,6 +757,131 @@ describe('OrderService', () => {
       });
       expect(JSON.stringify(result)).not.toContain('passwordHash');
       expect(JSON.stringify(result)).not.toContain('receiptProof');
+    });
+
+    it('returns POS cashier attribution for POS orders', async () => {
+      orderFindAdminById.mockResolvedValue(
+        buildAdminDetailRow({
+          shippingProviderCode: 'POS',
+          posSaleIdempotency: {
+            cashier: {
+              id: 'cashier-1',
+              firstName: 'Lanh',
+              lastName: 'Phalla',
+              email: 'lanh@example.test',
+              role: 'CASHIER',
+            },
+          },
+        }),
+      );
+
+      const result = await service.getOrderForAdmin(ORDER_ID);
+
+      expect(result.shippingProviderCode).toBe('POS');
+      expect(result.processedBy).toEqual({
+        id: 'cashier-1',
+        firstName: 'Lanh',
+        lastName: 'Phalla',
+        role: 'CASHIER',
+      });
+      // never expose cashier email/password in this admin order detail DTO
+      expect(JSON.stringify(result)).not.toContain('lanh@example.test');
+    });
+
+    it('returns no cashier attribution for historical POS orders without a record', async () => {
+      orderFindAdminById.mockResolvedValue(
+        buildAdminDetailRow({
+          shippingProviderCode: 'POS',
+          posSaleIdempotency: null,
+        }),
+      );
+
+      const result = await service.getOrderForAdmin(ORDER_ID);
+
+      expect(result.shippingProviderCode).toBe('POS');
+      expect(result.processedBy).toBeNull();
+    });
+
+    it('does not add cashier attribution to online orders', async () => {
+      orderFindAdminById.mockResolvedValue(
+        buildAdminDetailRow({
+          shippingProviderCode: null,
+          paymentMethod: 'ABA_PAYWAY',
+          posSaleIdempotency: null,
+        }),
+      );
+
+      const result = await service.getOrderForAdmin(ORDER_ID);
+
+      expect(result.shippingProviderCode).toBeNull();
+      expect(result.processedBy).toBeNull();
+    });
+
+    it('returns customer note when present and null when absent (read-only snapshot)', async () => {
+      orderFindAdminById.mockResolvedValueOnce(
+        buildAdminDetailRow({ customerNote: 'Please call before delivery.' } as any),
+      );
+      const withNote = await service.getOrderForAdmin(ORDER_ID);
+      expect((withNote as any).customerNote).toBe('Please call before delivery.');
+
+      orderFindAdminById.mockResolvedValueOnce(
+        buildAdminDetailRow({ customerNote: null } as any),
+      );
+      const withoutNote = await service.getOrderForAdmin(ORDER_ID);
+      expect((withoutNote as any).customerNote).toBeNull();
+    });
+
+  it('returns the correct cashier for each POS order (two different cashiers)', async () => {
+      orderFindAdminById
+        .mockResolvedValueOnce(
+          buildAdminDetailRow({
+            id: 'order-pos-1',
+            orderNumber: 'ORD-POS-0001',
+            shippingProviderCode: 'POS',
+            posSaleIdempotency: {
+              cashier: {
+                id: 'cashier-1',
+                firstName: 'Lanh',
+                lastName: 'Phalla',
+                email: 'lanh@example.test',
+                role: 'CASHIER',
+              },
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          buildAdminDetailRow({
+            id: 'order-pos-2',
+            orderNumber: 'ORD-POS-0002',
+            shippingProviderCode: 'POS',
+            posSaleIdempotency: {
+              cashier: {
+                id: 'cashier-2',
+                firstName: 'Sok',
+                lastName: 'Dara',
+                email: 'dara@example.test',
+                role: 'CASHIER',
+              },
+            },
+          }),
+        );
+
+      const first = await service.getOrderForAdmin('order-pos-1');
+      const second = await service.getOrderForAdmin('order-pos-2');
+
+      expect(first.processedBy).toEqual({
+        id: 'cashier-1',
+        firstName: 'Lanh',
+        lastName: 'Phalla',
+        role: 'CASHIER',
+      });
+      expect(second.processedBy).toEqual({
+        id: 'cashier-2',
+        firstName: 'Sok',
+        lastName: 'Dara',
+        role: 'CASHIER',
+      });
+      expect(first.processedBy?.id).not.toBe(second.processedBy?.id);
     });
 
     it('404s an unknown order', async () => {

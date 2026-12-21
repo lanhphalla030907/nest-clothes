@@ -5,6 +5,7 @@ import { AdminOrderCustomerDto } from './admin-order-customer.dto.js';
 import { AdminOrderCodCollectionDto } from './admin-order-cod-collection.dto.js';
 import { OrderItemResponseDto } from './order-item-response.dto.js';
 import { AdminOrderPaymentDto } from './admin-order-payment.dto.js';
+import { AdminOrderProcessedByDto } from './admin-order-processed-by.dto.js';
 import {
   toShippingLocationPath,
   type ShippingLocationSnapshotEntry,
@@ -52,11 +53,23 @@ export class AdminOrderDetailResponseDto {
   updatedAt: Date;
   /** The payment channel selected at checkout, independent of any attempt. */
   paymentMethod: string | null;
+  /** Optional customer delivery instructions captured at checkout (read-only). */
+  customerNote: string | null;
   /**
    * The actual COD collection record, or `NOT_COLLECTED` for a COD order with
    * none. `null` for a non-COD order with no collection.
    */
   codCollection: AdminOrderCodCollectionDto | null;
+  /**
+   * Order source for admin display. `POS` when created via in-store POS flow.
+   * Null/other values mean the order is treated as an online order.
+   */
+  shippingProviderCode: string | null;
+  /**
+   * The authenticated cashier who processed a POS sale. Null for online orders
+   * and for historical POS orders with no recorded cashier.
+   */
+  processedBy: AdminOrderProcessedByDto | null;
 
   static fromEntity(order: AdminOrderDetailRow): AdminOrderDetailResponseDto {
     const dto = new AdminOrderDetailResponseDto();
@@ -94,9 +107,14 @@ export class AdminOrderDetailResponseDto {
     dto.createdAt = order.createdAt;
     dto.updatedAt = order.updatedAt;
     dto.paymentMethod = order.paymentMethod ?? null;
+    dto.customerNote = order.customerNote ?? null;
     dto.codCollection = AdminOrderCodCollectionDto.fromOrder(
       dto.paymentMethod,
       order.codCollections,
+    );
+    dto.shippingProviderCode = order.shippingProviderCode ?? null;
+    dto.processedBy = AdminOrderProcessedByDto.fromEntity(
+      order.posSaleIdempotency?.cashier ?? null,
     );
     return dto;
   }

@@ -79,6 +79,7 @@ export type CheckoutQuoteMinAggregateOutputType = {
   expiresAt: Date | null
   consumedAt: Date | null
   idempotencyKey: string | null
+  customerNote: string | null
   orderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -112,6 +113,7 @@ export type CheckoutQuoteMaxAggregateOutputType = {
   expiresAt: Date | null
   consumedAt: Date | null
   idempotencyKey: string | null
+  customerNote: string | null
   orderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -148,6 +150,7 @@ export type CheckoutQuoteCountAggregateOutputType = {
   expiresAt: number
   consumedAt: number
   idempotencyKey: number
+  customerNote: number
   orderId: number
   createdAt: number
   updatedAt: number
@@ -207,6 +210,7 @@ export type CheckoutQuoteMinAggregateInputType = {
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
+  customerNote?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -240,6 +244,7 @@ export type CheckoutQuoteMaxAggregateInputType = {
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
+  customerNote?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -276,6 +281,7 @@ export type CheckoutQuoteCountAggregateInputType = {
   expiresAt?: true
   consumedAt?: true
   idempotencyKey?: true
+  customerNote?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -399,6 +405,7 @@ export type CheckoutQuoteGroupByOutputType = {
   expiresAt: Date
   consumedAt: Date | null
   idempotencyKey: string | null
+  customerNote: string | null
   orderId: string | null
   createdAt: Date
   updatedAt: Date
@@ -458,6 +465,7 @@ export type CheckoutQuoteWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
+  customerNote?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
   orderId?: Prisma.UuidNullableFilter<"CheckoutQuote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
@@ -496,6 +504,7 @@ export type CheckoutQuoteOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -539,6 +548,7 @@ export type CheckoutQuoteWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
+  customerNote?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -576,6 +586,7 @@ export type CheckoutQuoteOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -620,6 +631,7 @@ export type CheckoutQuoteScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"CheckoutQuote"> | string | null
+  customerNote?: Prisma.StringNullableWithAggregatesFilter<"CheckoutQuote"> | string | null
   orderId?: Prisma.UuidNullableWithAggregatesFilter<"CheckoutQuote"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CheckoutQuote"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CheckoutQuote"> | Date | string
@@ -655,6 +667,7 @@ export type CheckoutQuoteCreateInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCheckoutQuotesInput
@@ -692,6 +705,7 @@ export type CheckoutQuoteUncheckedCreateInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -727,6 +741,7 @@ export type CheckoutQuoteUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCheckoutQuotesNestedInput
@@ -764,6 +779,7 @@ export type CheckoutQuoteUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -800,6 +816,7 @@ export type CheckoutQuoteCreateManyInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -835,6 +852,7 @@ export type CheckoutQuoteUpdateManyMutationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -870,6 +888,7 @@ export type CheckoutQuoteUncheckedUpdateManyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -926,6 +945,7 @@ export type CheckoutQuoteCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -971,6 +991,7 @@ export type CheckoutQuoteMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1004,6 +1025,7 @@ export type CheckoutQuoteMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  customerNote?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1125,6 +1147,7 @@ export type CheckoutQuoteCreateWithoutUserInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   order?: Prisma.OrderCreateNestedOneWithoutCheckoutQuoteInput
@@ -1160,6 +1183,7 @@ export type CheckoutQuoteUncheckedCreateWithoutUserInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1225,6 +1249,7 @@ export type CheckoutQuoteScalarWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"CheckoutQuote"> | Date | string | null
   idempotencyKey?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
+  customerNote?: Prisma.StringNullableFilter<"CheckoutQuote"> | string | null
   orderId?: Prisma.UuidNullableFilter<"CheckoutQuote"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CheckoutQuote"> | Date | string
@@ -1260,6 +1285,7 @@ export type CheckoutQuoteCreateWithoutOrderInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCheckoutQuotesInput
@@ -1296,6 +1322,7 @@ export type CheckoutQuoteUncheckedCreateWithoutOrderInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1346,6 +1373,7 @@ export type CheckoutQuoteUpdateWithoutOrderInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCheckoutQuotesNestedInput
@@ -1382,6 +1410,7 @@ export type CheckoutQuoteUncheckedUpdateWithoutOrderInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1416,6 +1445,7 @@ export type CheckoutQuoteCreateManyUserInput = {
   expiresAt: Date | string
   consumedAt?: Date | string | null
   idempotencyKey?: string | null
+  customerNote?: string | null
   orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1451,6 +1481,7 @@ export type CheckoutQuoteUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneWithoutCheckoutQuoteNestedInput
@@ -1486,6 +1517,7 @@ export type CheckoutQuoteUncheckedUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1521,6 +1553,7 @@ export type CheckoutQuoteUncheckedUpdateManyWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1559,6 +1592,7 @@ export type CheckoutQuoteSelect<ExtArgs extends runtime.Types.Extensions.Interna
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
+  customerNote?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1597,6 +1631,7 @@ export type CheckoutQuoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
+  customerNote?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1635,6 +1670,7 @@ export type CheckoutQuoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
+  customerNote?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1673,12 +1709,13 @@ export type CheckoutQuoteSelectScalar = {
   expiresAt?: boolean
   consumedAt?: boolean
   idempotencyKey?: boolean
+  customerNote?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CheckoutQuoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "addressSnapshot" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "paymentMethod" | "cartSnapshot" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "appliedPromotions" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "expiresAt" | "consumedAt" | "idempotencyKey" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["checkoutQuote"]>
+export type CheckoutQuoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "addressId" | "addressSnapshot" | "shippingProviderId" | "shippingProviderCode" | "shippingProviderName" | "codAreaId" | "codAreaCode" | "codAreaName" | "paymentMethod" | "cartSnapshot" | "subtotal" | "shippingFee" | "discountAmount" | "couponCode" | "appliedPromotions" | "totalAmount" | "currency" | "baseCurrency" | "fxRateUsdToKhr" | "fxRateCapturedAt" | "fxRateSource" | "subtotalUsd" | "shippingFeeUsd" | "discountAmountUsd" | "totalAmountUsd" | "expiresAt" | "consumedAt" | "idempotencyKey" | "customerNote" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["checkoutQuote"]>
 export type CheckoutQuoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   order?: boolean | Prisma.CheckoutQuote$orderArgs<ExtArgs>
@@ -1755,6 +1792,10 @@ export type $CheckoutQuotePayload<ExtArgs extends runtime.Types.Extensions.Inter
     expiresAt: Date
     consumedAt: Date | null
     idempotencyKey: string | null
+    /**
+     * Optional customer delivery instructions entered at checkout. Copied to Order on consumption.
+     */
+    customerNote: string | null
     orderId: string | null
     createdAt: Date
     updatedAt: Date
@@ -2213,6 +2254,7 @@ export interface CheckoutQuoteFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
   readonly consumedAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
   readonly idempotencyKey: Prisma.FieldRef<"CheckoutQuote", 'String'>
+  readonly customerNote: Prisma.FieldRef<"CheckoutQuote", 'String'>
   readonly orderId: Prisma.FieldRef<"CheckoutQuote", 'String'>
   readonly createdAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CheckoutQuote", 'DateTime'>

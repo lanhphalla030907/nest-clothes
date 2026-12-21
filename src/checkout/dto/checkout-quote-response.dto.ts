@@ -49,6 +49,8 @@ export class CheckoutQuoteResponseDto {
   discountAmountUsd: string;
   totalAmountUsd: string;
   expiresAt: Date;
+  /** Optional customer delivery instructions (trimmed). */
+  customerNote: string | null;
 
   static fromValues(values: {
     quoteId: string;
@@ -85,6 +87,7 @@ export class CheckoutQuoteResponseDto {
     discountAmountUsd: { toString(): string };
     totalAmountUsd: { toString(): string };
     expiresAt: Date;
+    customerNote?: string | null;
   }): CheckoutQuoteResponseDto {
     const dto = new CheckoutQuoteResponseDto();
     dto.quoteId = values.quoteId;
@@ -124,6 +127,7 @@ export class CheckoutQuoteResponseDto {
     dto.discountAmountUsd = toMoneyString(values.discountAmountUsd);
     dto.totalAmountUsd = toMoneyString(values.totalAmountUsd);
     dto.expiresAt = values.expiresAt;
+    dto.customerNote = values.customerNote ?? null;
     return dto;
   }
 }

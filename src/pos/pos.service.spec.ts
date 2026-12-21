@@ -25,16 +25,18 @@ const buildRow = (): PosVariantRow =>
 describe('PosService', () => {
   let service: PosService;
   let findVariantsPage: ReturnType<typeof vi.fn>;
+  let findProductsVariantsPage: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     findVariantsPage = vi.fn();
+    findProductsVariantsPage = vi.fn();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PosService,
         {
           provide: PosRepository,
-          useValue: { findVariantsPage },
+          useValue: { findVariantsPage, findProductsVariantsPage },
         },
       ],
     }).compile();
@@ -82,6 +84,29 @@ describe('PosService', () => {
       page: 2,
       limit: 10,
       total: 11,
+      totalPages: 2,
+    });
+  });
+
+  it('paginates by product when groupBy is product', async () => {
+    findProductsVariantsPage.mockResolvedValue({ items: [buildRow()], total: 16 });
+
+    const response = await service.findVariants({
+      page: 1,
+      limit: 15,
+      groupBy: 'product',
+    });
+
+    expect(findProductsVariantsPage).toHaveBeenCalledWith({
+      query: undefined,
+      categoryId: undefined,
+      page: 1,
+      limit: 15,
+    });
+    expect(response.pagination).toEqual({
+      page: 1,
+      limit: 15,
+      total: 16,
       totalPages: 2,
     });
   });

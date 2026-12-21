@@ -115,6 +115,70 @@ export class PosRepository {
     return { items, total };
   }
 
+  /**
+   * Paginates by distinct eligible products and returns all matching eligible
+   * variants for the selected page of products so no product's variants are
+   * split across pages.
+   */
+  async findProductsVariantsPage(
+    params: FindPosVariantsPageParams,
+  ): Promise<PosVariantsPage> {
+    const { page, limit } = params;
+    const term = params.query?.trim();
+
+    const matchingVariantWhere: Prisma.ProductVariantWhereInput = {
+      isActive: true,
+      price: { gt: 0 },
+      inventory: { isNot: null },
+      ...(term
+        ? {
+            OR: [
+              { sku: { contains: term, mode: 'insensitive' } },
+              { product: { name: { contains: term, mode: 'insensitive' } } },
+              { product: { slug: { contains: term, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
+
+    const productWhere: Prisma.ProductWhereInput = {
+      isActive: true,
+      status: PRODUCT_STATUS.ACTIVE,
+      ...(params.categoryId ? { categoryId: params.categoryId } : {}),
+      variants: { some: matchingVariantWhere },
+    };
+
+    const [total, products] = await Promise.all([
+      this.prisma.product.count({ where: productWhere }),
+      this.prisma.product.findMany({
+        where: productWhere,
+        select: { id: true },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    if (products.length === 0) {
+      return { items: [], total };
+    }
+
+    const items = await this.prisma.productVariant.findMany({
+      where: {
+        productId: { in: products.map((product) => product.id) },
+        ...matchingVariantWhere,
+      },
+      include: POS_VARIANT_INCLUDE,
+      orderBy: [
+        { product: { name: 'asc' } },
+        { sku: 'asc' },
+        { id: 'asc' },
+      ],
+    });
+
+    return { items, total };
+  }
+
   private buildWhere(
     query: string | undefined,
     categoryId: string | undefined,

@@ -111,6 +111,8 @@ export interface PlaceOrderInput {
   codAreaName?: string | null;
   /** The normalised coupon that actually applied, supplied by checkout. */
   couponCode?: string | null;
+  /** Optional customer delivery instructions. Trimmed; null/empty = none. */
+  customerNote?: string | null;
 }
 
 export interface ResolvedOrderLine {
@@ -436,12 +438,23 @@ async shipOrderForAdmin(
   }
 
  
+  private normalizeCustomerNote(note: unknown): string | null {
+    if (typeof note !== 'string') return null;
+    const trimmed = note.trim();
+    if (trimmed.length === 0) return null;
+    if (trimmed.length > 500) {
+      throw new BadRequestException('Customer note must be 500 characters or fewer');
+    }
+    return trimmed;
+  }
+
   async writeOrder(
     input: PlaceOrderInput,
     lines: ResolvedOrderLine[],
     orderNumber: string,
     tx: OrderTransactionClient,
   ): Promise<OrderWithItems> {
+    const customerNote = this.normalizeCustomerNote(input.customerNote);
     const shippingFee = toNonNegativeDecimal(
       input.shippingFee ?? 0,
       'shippingFee',
@@ -490,6 +503,7 @@ async shipOrderForAdmin(
         codAreaCode: input.codAreaCode ?? null,
         codAreaName: input.codAreaName ?? null,
         couponCode: input.couponCode ?? null,
+        customerNote,
         shippingRecipientName: input.shipping.recipientName,
         shippingPhone: input.shipping.phone,
         shippingAddressLine1: input.shipping.addressLine1,

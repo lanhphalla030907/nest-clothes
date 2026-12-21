@@ -41,4 +41,13 @@ export class CreateCheckoutQuoteDto {
   @IsString()
   @MaxLength(50)
   couponCode?: string;
+
+  /**
+   * Optional customer delivery instructions. Trimmed server-side; empty/whitespace
+   * becomes absent. Max 500 chars. Stored on the quote and copied to the order.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  customerNote?: string;
 }

@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 /** Page size used when the caller does not send `limit`. */
 export const DEFAULT_POS_VARIANT_LIMIT = 10;
@@ -9,6 +9,9 @@ export const DEFAULT_POS_VARIANT_PAGE = 1;
 
 /** Upper bound so one scan cannot ask for the whole catalogue. */
 export const MAX_POS_VARIANT_LIMIT = 100;
+
+export const POS_VARIANT_GROUP_BY = ['variant', 'product'] as const;
+export type PosVariantGroupBy = (typeof POS_VARIANT_GROUP_BY)[number];
 
 /**
  * The catalogue search a cashier performs before starting a sale.
@@ -53,4 +56,13 @@ export class PosVariantQueryDto {
   @Min(1)
   @Max(MAX_POS_VARIANT_LIMIT)
   limit: number = DEFAULT_POS_VARIANT_LIMIT;
+
+  /**
+   * Pagination unit: `variant` (default) paginates individual variant rows;
+   * `product` paginates distinct eligible products and returns all matching
+   * variants for those products on the page.
+   */
+  @IsOptional()
+  @IsIn(POS_VARIANT_GROUP_BY)
+  groupBy?: PosVariantGroupBy;
 }
