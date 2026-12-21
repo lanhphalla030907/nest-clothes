@@ -76,15 +76,16 @@ export class FeedbackRepository {
     limit: number,
   ): Promise<FeedbackCustomerPage> {
     const skip = (page - 1) * limit;
+    const where = { customerId };
 
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total] = await Promise.all([
       this.prisma.feedback.findMany({
-        where: { customerId },
+        where,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip,
         take: limit,
       }),
-      this.prisma.feedback.count({ where: { customerId } }),
+      this.prisma.feedback.count({ where }),
     ]);
 
     return { items, total };
@@ -114,7 +115,7 @@ export class FeedbackRepository {
       ];
     }
 
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total] = await Promise.all([
       this.prisma.feedback.findMany({
         where,
         include: {
@@ -154,16 +155,17 @@ export class FeedbackRepository {
     limit: number,
   ): Promise<FeedbackPublicPage> {
     const skip = (page - 1) * limit;
+    const where = { status: FEEDBACK_STATUS_PUBLISHED };
 
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total] = await Promise.all([
       this.prisma.feedback.findMany({
-        where: { status: FEEDBACK_STATUS_PUBLISHED },
+        where,
         select: PUBLIC_FEEDBACK_SELECT,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip,
         take: limit,
       }),
-      this.prisma.feedback.count({ where: { status: FEEDBACK_STATUS_PUBLISHED } }),
+      this.prisma.feedback.count({ where }),
     ]);
 
     return { items, total };
