@@ -196,4 +196,145 @@ describe('GoogleAuthService', () => {
       'Invalid or unverified Google token',
     );
   });
+
+  describe('GOOGLE_CLIENT_ID configuration', () => {
+    const originalEnvClientId = process.env['GOOGLE_CLIENT_ID'];
+
+    afterEach(() => {
+      if (originalEnvClientId === undefined) {
+        delete process.env['GOOGLE_CLIENT_ID'];
+      } else {
+        process.env['GOOGLE_CLIENT_ID'] = originalEnvClientId;
+      }
+    });
+
+    it('trims leading and trailing whitespace from ConfigService GOOGLE_CLIENT_ID', async () => {
+      delete process.env['GOOGLE_CLIENT_ID'];
+      const now = Math.floor(Date.now() / 1000);
+      mockVerifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          sub: 'google-sub-12345',
+          email: 'user@gmail.com',
+          email_verified: true,
+          iss: 'https://accounts.google.com',
+          exp: now + 3600,
+        }),
+      });
+
+      const configService = {
+        get: vi.fn((key: string) =>
+          key === 'GOOGLE_CLIENT_ID' ? `  ${clientId}\n\t ` : undefined,
+        ),
+      } as unknown as ConfigService;
+
+      const trimmedService = new GoogleAuthService(configService);
+      await trimmedService.verifyToken('valid.jwt.token');
+
+      expect(OAuth2Client).toHaveBeenLastCalledWith(clientId);
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid.jwt.token',
+        audience: clientId,
+      });
+    });
+
+    it('trims leading and trailing whitespace from process.env GOOGLE_CLIENT_ID', async () => {
+      process.env['GOOGLE_CLIENT_ID'] = `  ${clientId}  `;
+      const now = Math.floor(Date.now() / 1000);
+      mockVerifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          sub: 'google-sub-12345',
+          email: 'user@gmail.com',
+          email_verified: true,
+          iss: 'https://accounts.google.com',
+          exp: now + 3600,
+        }),
+      });
+
+      const envService = new GoogleAuthService();
+      await envService.verifyToken('valid.jwt.token');
+
+      expect(OAuth2Client).toHaveBeenLastCalledWith(clientId);
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid.jwt.token',
+        audience: clientId,
+      });
+    });
+
+    it('treats empty string GOOGLE_CLIENT_ID as missing configuration (undefined)', async () => {
+      process.env['GOOGLE_CLIENT_ID'] = '';
+      const now = Math.floor(Date.now() / 1000);
+      mockVerifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          sub: 'google-sub-12345',
+          email: 'user@gmail.com',
+          email_verified: true,
+          iss: 'https://accounts.google.com',
+          exp: now + 3600,
+        }),
+      });
+
+      const configService = {
+        get: vi.fn((key: string) => (key === 'GOOGLE_CLIENT_ID' ? '' : undefined)),
+      } as unknown as ConfigService;
+
+      const emptyService = new GoogleAuthService(configService);
+      await emptyService.verifyToken('valid.jwt.token');
+
+      expect(OAuth2Client).toHaveBeenLastCalledWith(undefined);
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid.jwt.token',
+        audience: undefined,
+      });
+    });
+
+    it('treats whitespace-only GOOGLE_CLIENT_ID as missing configuration (undefined)', async () => {
+      process.env['GOOGLE_CLIENT_ID'] = '   \n\t  ';
+      const now = Math.floor(Date.now() / 1000);
+      mockVerifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          sub: 'google-sub-12345',
+          email: 'user@gmail.com',
+          email_verified: true,
+          iss: 'https://accounts.google.com',
+          exp: now + 3600,
+        }),
+      });
+
+      const whitespaceService = new GoogleAuthService();
+      await whitespaceService.verifyToken('valid.jwt.token');
+
+      expect(OAuth2Client).toHaveBeenLastCalledWith(undefined);
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid.jwt.token',
+        audience: undefined,
+      });
+    });
+
+    it('falls back to trimmed process.env GOOGLE_CLIENT_ID when ConfigService returns whitespace only', async () => {
+      process.env['GOOGLE_CLIENT_ID'] = `  ${clientId}  `;
+      const now = Math.floor(Date.now() / 1000);
+      mockVerifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          sub: 'google-sub-12345',
+          email: 'user@gmail.com',
+          email_verified: true,
+          iss: 'https://accounts.google.com',
+          exp: now + 3600,
+        }),
+      });
+
+      const configService = {
+        get: vi.fn((key: string) => (key === 'GOOGLE_CLIENT_ID' ? '   ' : undefined)),
+      } as unknown as ConfigService;
+
+      const fallbackService = new GoogleAuthService(configService);
+      await fallbackService.verifyToken('valid.jwt.token');
+
+      expect(OAuth2Client).toHaveBeenLastCalledWith(clientId);
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid.jwt.token',
+        audience: clientId,
+      });
+    });
+  });
 });

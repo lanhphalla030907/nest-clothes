@@ -20,9 +20,10 @@ export class GoogleAuthService {
   private readonly clientId: string | undefined;
 
   constructor(@Optional() private readonly configService?: ConfigService) {
-    this.clientId =
-      this.configService?.get<string>('GOOGLE_CLIENT_ID') ||
-      process.env['GOOGLE_CLIENT_ID'];
+    const rawClientId =
+      this.configService?.get<string>('GOOGLE_CLIENT_ID')?.trim() ||
+      process.env['GOOGLE_CLIENT_ID']?.trim();
+    this.clientId = rawClientId || undefined;
 
     this.client = new OAuth2Client(this.clientId);
   }
