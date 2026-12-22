@@ -114,46 +114,21 @@ WITH due_jobs AS (
   SELECT j.id
   FROM "push_delivery_jobs" j
   WHERE j.status = $1
-    AND j."nextAttemptAt" <= $2
+    AND j.next_attempt_at <= $2
     AND j.attempts < j."maxAttempts"
-  ORDER BY j."nextAttemptAt" ASC, j."createdAt" ASC, j.id ASC
+  ORDER BY j.next_attempt_at ASC, j.created_at ASC, j.id ASC
   FOR UPDATE SKIP LOCKED
   LIMIT $3
 )
 UPDATE "push_delivery_jobs" j
 SET status = $4,
-    "lockedAt" = $5,
-    "lockedBy" = $6,
-    "leaseExpiresAt" = $7,
-    "updatedAt" = $8
+    locked_at = $5,
+    locked_by = $6,
+    lease_expires_at = $7,
+    updated_at = $8
 FROM due_jobs d
 WHERE j.id = d.id
-RETURNING
-  j.id,
-  j."notificationId",
-  j."userId",
-  j."pushSubscriptionId",
-  j.status,
-  j.attempts,
-  j."maxAttempts",
-  j."nextAttemptAt",
-  j."lockedAt",
-  j."lockedBy",
-  j."leaseExpiresAt",
-  j."lastErrorCode",
-  j."lastErrorMessage",
-  j.payload,
-  j."sentAt",
-  j."createdAt",
-  j."updatedAt",
-  s.id AS subscription_id,
-  s."userId" AS subscription_user_id,
-  s."isActive" AS subscription_is_active,
-  s."revokedAt" AS subscription_revoked_at,
-  s."endpoint" AS subscription_endpoint,
-  s."p256dh" AS subscription_p256dh,
-  s."auth" AS subscription_auth,
-  n."userId" AS notification_user_id
+RETURNING j.id
 `,
       PushDeliveryStatus.PENDING,
       now,
@@ -165,8 +140,7 @@ RETURNING
       now,
     );
 
-    // The RETURNING from the UPDATE doesn't include the JOIN data we need.
-    // Re-query the claimed jobs with their related data.
+    // Re-query claimed rows with related subscription/notification data.
     const ids = raw.map((r) => r.id as string);
     if (ids.length === 0) return [];
 
@@ -303,14 +277,14 @@ RETURNING
     const recovered = await this.client(client).$executeRawUnsafe(
       `UPDATE "push_delivery_jobs"
        SET status = $1,
-           "nextAttemptAt" = $2,
-           "lockedAt" = NULL,
-           "lockedBy" = NULL,
-           "leaseExpiresAt" = NULL,
-           "updatedAt" = $3
+           next_attempt_at = $2,
+           locked_at = NULL,
+           locked_by = NULL,
+           lease_expires_at = NULL,
+           updated_at = $3
        WHERE status = $4
          AND locked_by IS DISTINCT FROM $5
-         AND "leaseExpiresAt" < $6
+         AND lease_expires_at < $6
          AND attempts < "maxAttempts"`,
       PushDeliveryStatus.PENDING,
       now,
@@ -326,13 +300,13 @@ RETURNING
        SET status = $1,
            last_error_code = $2,
            last_error_message = $3,
-           "lockedAt" = NULL,
-           "lockedBy" = NULL,
-           "leaseExpiresAt" = NULL,
-           "updatedAt" = $4
+           locked_at = NULL,
+           locked_by = NULL,
+           lease_expires_at = NULL,
+           updated_at = $4
        WHERE status = $5
          AND locked_by IS DISTINCT FROM $6
-         AND "leaseExpiresAt" < $7
+         AND lease_expires_at < $7
          AND attempts >= "maxAttempts"`,
       PushDeliveryStatus.FAILED,
       'MAX_ATTEMPTS',
@@ -349,7 +323,7 @@ RETURNING
        SET status = $1,
            last_error_code = $2,
            last_error_message = $3,
-           "updatedAt" = $4
+           updated_at = $4
        WHERE status = $5
          AND attempts >= "maxAttempts"`,
       PushDeliveryStatus.FAILED,
